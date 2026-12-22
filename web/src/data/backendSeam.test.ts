@@ -28,6 +28,13 @@ function sources() {
 
 describe('backend boundary', () => {
   const files = sources()
+  it('keeps the retired v1 data modules out of the register and cloud builds', () => {
+    const retired = /(?:^|\/)(?:repository\w*|wizardStore)(?:\.|$)|\badoptPhoneImages\b/
+    expect(files.filter(({ path, imports }) =>
+      retired.test(path) || imports.some(id => retired.test(id)) ||
+      /\badoptPhoneImages\b/.test(readFileSync('src/' + path, 'utf8')))).toEqual([])
+  })
+
   it('restricts Supabase to the cloud backend and the four cloud-only modules', () => {
     const offenders: string[] = []
     for (const { path, imports } of files) {

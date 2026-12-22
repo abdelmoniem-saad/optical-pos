@@ -31,11 +31,12 @@ function useSessionReady(): boolean {
   return !loading && !!session
 }
 
-export type LicenseState = 'active' | 'grace' | 'expired' | 'none'
+export type LicenseState = 'pending' | 'active' | 'grace' | 'expired' | 'none'
 
 export type MyLicense = {
   state: LicenseState
   plan: string | null
+  starts_at?: string | null
   expires_at: string | null
   store_name: string | null
 }

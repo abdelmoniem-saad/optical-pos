@@ -2,7 +2,7 @@
 
 Read this first if you are picking the project up with no history. It says what
 is live, what is waiting, what comes next and how to work in this repository
-without tripping over its quirks. Last updated 2026-12-22 (Phase 3a built locally).
+without tripping over its quirks. Last updated 2026-12-22 (Phases 3a and 2 built locally).
 
 ## 1. What the project is
 
@@ -71,8 +71,8 @@ Other background in `docs/offline-v2/`: `critique.md` (review of revision 1) and
 | 1a | 032 + 033 + read-only phone client + create-user 409 | - | Live (PR #5) |
 | 1b | 034 `register_ingest` (23 writers, undo log, revert, export) - written and tested, kept on its branch, applied only in Phase 4 | - | Built (draft PR #7) |
 | 3a | Cloud half of the data seam | 6-9 | Built locally on `codex/offline-v2-phase3a`, pending review and release |
-| 2 | PC database and rules (`lib/register/*`) | 12-16 | **Next development milestone** |
-| 3b | Register shell, PIN lock screen, local backend | 12-18 | |
+| 2 | PC database and rules (`lib/register/*`) | 12-16 | Built and tested locally on `codex/offline-v2-phase2` |
+| 3b | Register shell, PIN lock screen, local backend | 12-18 | **Next development milestone** |
 | 4 | Sync, setup, backup/restore, phone status, QR photo drop, parity test; then 034 applied | 15-21 | |
 | - | Dry run on a test store, cutover, 2-week pilot | - | |
 | 5 | Thumbnails, paging, docs | 2-5 | |
@@ -104,7 +104,7 @@ user and Chrome profile. Unanswered items keep the defaults in brackets.
 - Later branches that need 034 (Phase 4's parity test) should branch from or
   merge `offline-v2-phase1b`.
 
-### Phase 3a release and Phase 2 development
+### Phase 3a release
 
 - Phase 3a starts from `origin/main` at `bfe76c6`. It requires schema 33 and
   has no SQL, Edge Function or register provisioning step. Keep 034 on PR #7.
@@ -122,11 +122,39 @@ user and Chrome profile. Unanswered items keep the defaults in brackets.
 - Review via PR and wait for CI. Deploy the cloud client at closing with every
   checkout journal empty. Verify a reload, sign-in, invoice reopening and Lab
   with the shop online. Never clear browser data to empty a journal.
-- Phase 2 can proceed independently. Start with exact money calculations and
-  shared SQL parity vectors, then the IndexedDB transaction that writes the
-  operation, sequence and local changes together. Follow design sections 2.3–2.7,
-  the Phase 2 tests in section 8 and `docs/offline-v2/034-contract.md`.
-  Keep this code out of the cloud build.
+
+### Phase 2 local implementation
+
+- `codex/offline-v2-phase2` builds on local Phase 3a commit `ac8f706`. Both
+  branches still need review and CI. The live schema stays at 33. No setup,
+  register sign-in, background replication or change to the live shop yet.
+- The PC modules are in `web/src/lib/register/`. `db.ts` opens the database.
+  `commit.ts` accepts the actor, session, kind and input. It checks the live
+  data, applies the rules and writes the mirror and outbox atomically.
+  `applyOp.ts` is also the recovery fold. It handles all 39 operation kinds,
+  including replay of `noop`. Only the future sync panel can initiate Skip.
+- Local checks passed with 435 Vitest tests, two isolated QA checks and 756
+  pgTAP assertions through 033. A separate temporary database with 034 from
+  PR #7 accepted 38 synthetic operations. The expected clock-reset flag was
+  the only flag and 222 compared fields matched. This was a sample. The full
+  Phase 4 parity gate and pilot are still required.
+- A temporary Chrome profile retained the draft, invoice, split ledger, stock
+  and outbox after a browser restart. A retry returned the same sale and two
+  concurrent database connections reserved 50 distinct invoice numbers.
+- Large collections and receipts of supplier shipments can span multiple
+  operations in one local transaction. The 128 KiB limit rejects oversized
+  indivisible writes without changing local state. See design section 2.3.
+
+### Next development milestone, Phase 3b
+
+Implement the local `Backend` against the contract in
+`web/src/data/backend/types.ts`, with a register-only entry point, per-window
+PIN sessions and the local permissions provider. Use `reserveInvoice` at cart
+entry, `editRevision` when opening an existing invoice and the commit event to
+refresh other windows. The UI must surface a changed invoice number before
+printing and use the stored receipt totals. See design sections 2.1–2.9 and 8.
+Confirm the fixed register domain before hosting the test build. Keep the shop
+online and keep 034 separate until Phase 4.
 
 ## 4. How to work here
 
@@ -141,6 +169,8 @@ messages end with the Co-Authored-By line; PR bodies with the Claude Code line.
 cd web
 npx tsc -b && npx vitest run && npx oxlint && npm run build
 npx vitest run --config qa/vite.config.ts qa/cloud.test.ts
+node scripts/gen-rules-parity.mjs
+git -c safe.directory=D:/Projects/optical-pos/optical-pos diff --exit-code -- supabase/tests/rules_parity_test.sql
 npm run db:local          # once: starts a throwaway local Postgres (Windows, embedded)
 npm run test:db:local     # recreates database "lensy", applies 000-NNN, runs every gate
 ```

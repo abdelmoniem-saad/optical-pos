@@ -25,6 +25,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Check register rule fixtures against the generated SQL gate
+        run: |
+          node scripts/gen-rules-parity.mjs
+          git diff --exit-code -- supabase/tests/rules_parity_test.sql
+
       - name: Lint (oxlint)
         run: npm run lint
 

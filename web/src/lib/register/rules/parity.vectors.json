@@ -1,0 +1,63 @@
+{
+  "round": [
+    ["1.005", 101],
+    ["-1.005", -101],
+    ["2.675", 268],
+    ["1000.005", 100001],
+    ["0.30000000000000004", 30],
+    ["1e-7", 0],
+    ["0.005", 1],
+    ["-0.0049", 0]
+  ],
+  "tender": [
+    [null, "cash"],
+    ["", "cash"],
+    ["   ", "cash"],
+    [" Cash ", "cash"],
+    ["INstaPay", "instapay"],
+    ["Cash + InstaPay", "cash + instapay"],
+    ["\tCard\t", "\tcard\t"]
+  ],
+  "prices": [
+    [100, 2, 10, 180, 200, 20, 180],
+    [100, 1, 0, 100.01, 100, 0, 100],
+    [100, 1, 0, 100.02, 100.02, 0, 100.02],
+    [0.01, 3, 0, 0.015, 0.03, 0.01, 0.02],
+    [25.55, 2, 5.1, 0, 51.1, 51.1, 0]
+  ],
+  "costs": [
+    [10, 400, 10, 600, 500],
+    [0, 500, 3, 700, 700],
+    [-2, 500, 3, 700, 700],
+    [1, 1, 1, 2, 2]
+  ],
+  "moneyKinds": ["payment.collect", "purchase.payment.add", "purchase.payment.delete", "purchase.receive", "sale.create", "sale.recheckout", "sale.refund", "sale.void", "shift.close", "stock.adjust"],
+  "shift": {
+    "zone": "Africa/Cairo",
+    "from": "2026-02-01T22:00:00.000Z",
+    "to": "2026-02-02T22:00:00.000Z",
+    "counted": 88,
+    "variance": -2,
+    "payments": [
+      ["Cash", 100, "2026-02-01T22:00:00.000Z"],
+      ["Cash", -10, "2026-02-02T02:00:00.000Z"],
+      [" cash ", 5, "2026-02-02T10:00:00.000Z"],
+      ["card", 12.35, "2026-02-02T21:59:59.999Z"],
+      ["cash", 1, "2026-02-02T22:00:00.000Z"]
+    ],
+    "expected": {
+      "expected_cash": 90,
+      "expected_total": 107.35,
+      "expected_by_tender": {
+        "Cash": 90,
+        " cash ": 5,
+        "card": 12.35
+      },
+      "order_count": 1,
+      "prescription_count": 0,
+      "void_count": 0,
+      "lab_delivered": 0,
+      "refund_total": 10
+    }
+  }
+}

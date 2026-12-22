@@ -80,6 +80,8 @@ The cloud build's Phase 0 offline queue stays as built and is **not** extended (
 
 ### 2.3 Local store (IndexedDB `lensy-register`)
 
+Phase 2 is implemented locally on `codex/offline-v2-phase2`. See [the register implementation notes](../../web/src/lib/register/README.md) for the write API, recovery boundary and test commands. Phase 3b will connect the screens to this database.
+
 `src/lib/register/db.ts`:
 - **Versioned upgrade ladder** on `oldVersion` (`if (oldVersion < 1) …; if (oldVersion < 2) …`) keyed on `LOCAL_SCHEMA_VERSION`. A database newer than the build opens a "this computer's data is newer than this app; update the app" screen with no writes (v1's fixed `DB_VERSION=1`, `v1:db.ts:11`, never upgraded).
 - **Mirror stores** (key `id`): customers, inventory (`stock_qty` is a local cache; removed from `NON_COLUMN_PROPS`, `v1:schema.ts:86`), stock_movements, sales (unique index on invoice_no, index on idempotency_key and lab_status_changed_at), sale_items, sale_payments (index paid_at), order_examinations, shift_closes (unique from_at+to_at), suppliers, purchases, purchase_items, purchase_payments, lens_types, frame_colors, frame_types, notes, settings, users, roles, role_permissions, user_permissions, permissions, plus local-only `note_seen`.
@@ -102,7 +104,9 @@ The cloud build's Phase 0 offline queue stays as built and is **not** extended (
 8. any throw aborts the transaction, so a failed rule consumes no seq;
 9. after `oncomplete`, notify and broadcast.
 
-`applyOp` is the **only** code that turns an op into mirror rows. Restore re-hydration (§6.2) uses it too, and the golden parity test checks it. A payload is at most 128 KB; a builder over that splits items into follow-up ops of the same kind.
+`applyOp` is the **only** code that turns an op into mirror rows. Restore re-hydration (§6.2) uses it too, and the golden parity test checks it.
+
+The payload limit is 128 KiB of UTF-8 JSON. Phase 2 splits appendable collections and purchase receipts into consecutive operations in the same transaction. Each part sees the previous part's ledger or cost changes. Migration 034 creates a whole invoice or replaces a whole set of items. Splitting those writes would duplicate the invoice or erase earlier items. An oversized indivisible write therefore fails before commit and keeps the draft. Supporting larger single invoices would require a protocol change.
 
 ### 2.4 Rules engine (`src/lib/register/rules/`)
 
@@ -535,8 +539,8 @@ Developer-days for one developer, remaining after the built Phase 0. Global gate
 | 0 | PR #3 (merged ad23a6b, 030 applied 2026-11-27) | done | Live |
 | 0b | 031 (incl. `referenced_image_paths`) + `settings.ts` + create-user active seats + paged orphan scan with 14-day age gate; EXPECTED 31 (PR #4, 1283587) | done | Live |
 | 1 | 032 (live once every device has reloaded the 0b client), 033 (live, dark) + phone read-only client (EXPECTED 33) + create-user 409 + orphan scan skips `register_only`; 034 (working number, §4) written with the undo log and `register_revert_ops` but kept on the branch | 15-22 | 032/033 live |
-| 3a | Cloud half of the seam (§2.2), auth area, frozen checkout key | 6-9 | Live (pure refactor) |
-| 2 | `lib/register/db.ts`, `money.ts`, `rules/*`, `ops.ts`, `applyOp`, clock, licence, invoice, drafts | 12-16 | Not shipped |
+| 3a | Cloud half of the seam (§2.2), auth area, frozen checkout key | 6-9 | Built locally, cloud release pending |
+| 2 | `lib/register/db.ts`, `rules/*`, `ops.ts`, `applyOp`, clock, licence, invoice, drafts | 12-16 | Built locally, excluded from the cloud bundle |
 | 3b | Local backend, register shell, lock screen and PINs, local PermissionsProvider, register site created first | 12-18 | Register origin, test store only |
 | 4 | Sync, setup, backup/restore/takeover/reclaim (incl. invoice renumbering at re-claim), phone banner with last-sync time and Flags page, commands, photo compression, QR photo drop, golden parity | 15-21 | Then 034 applied under the next free number (§4); create-register deployed |
 | — | Dry run on the test store; cutover; pilot 1-2 calendar weeks | — | Real shop |
