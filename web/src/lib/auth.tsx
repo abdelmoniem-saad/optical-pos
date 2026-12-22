@@ -7,7 +7,7 @@ import {
 } from 'react'
 import type { AppSession, Actor } from '../data/backend/types'
 import { backend } from '@backend'
-import { queryClient } from './queryClient'
+import { queryClient } from '@cache'
 import { clearPosDraft } from './posDraft'
 
 /* eslint-disable react-refresh/only-export-components */
@@ -43,6 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function signOut() {
     await backend.auth.signOut()
+    if (import.meta.env.VITE_DATA_MODE === 'register') return
     // Don't leave another staff member's data cached on a shared tablet.
     clearPosDraft()
     queryClient.clear()

@@ -32,8 +32,9 @@ const SuppliersPage = named(() => import('../features/suppliers/SuppliersPage'),
 const NotesPage = named(() => import('../features/notes/NotesPage'), 'NotesPage')
 const StaffPage = named(() => import('../features/staff/StaffPage'), 'StaffPage')
 const SettingsPage = named(() => import('../features/settings/SettingsPage'), 'SettingsPage')
-const MUploadPage = named(() => import('../features/mobile/MUploadPage'), 'MUploadPage')
-const PlatformPage = named(() => import('../features/platform/PlatformPage'), 'PlatformPage')
+const register = import.meta.env.VITE_DATA_MODE === 'register'
+const MUploadPage = register ? null : named(() => import('../features/mobile/MUploadPage'), 'MUploadPage')
+const PlatformPage = register ? null : named(() => import('../features/platform/PlatformPage'), 'PlatformPage')
 
 /** Route-level permission gate. Renders a friendly notice instead of the page
  *  when the signed-in user lacks `<resource>.view`. */
@@ -73,9 +74,9 @@ function IndexGate() {
 }
 
 const router = createBrowserRouter([
-  { path: '/login', element: <LoginPage /> },
+  { path: '/login', element: register ? <Navigate to="/" replace /> : <LoginPage /> },
   // Standalone mobile upload page: own minimal layout, own login gate.
-  { path: '/m-upload', element: <PermissionsProvider><MUploadPage /></PermissionsProvider> },
+  ...(!MUploadPage ? [] : [{ path: '/m-upload', element: <PermissionsProvider><MUploadPage /></PermissionsProvider> }]),
   {
     path: '/',
     element: <AppLayout />,
@@ -170,10 +171,10 @@ const router = createBrowserRouter([
           </RequirePermission>
         ),
       },
-      {
+      ...(!PlatformPage ? [] : [{
         path: 'platform',
         element: <PlatformPage />,
-      },
+      }]),
     ],
   },
 ])

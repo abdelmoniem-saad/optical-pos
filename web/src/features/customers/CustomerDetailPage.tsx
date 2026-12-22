@@ -5,7 +5,7 @@ import { useCustomer, useUpdateCustomer } from '../../data/customers'
 import { useCustomerBalance } from '../../data/customerLedger'
 import { useCustomerOrders } from '../../data/sales'
 import { useI18n } from '../../i18n/LanguageContext'
-import { prescriptionImageUrl } from '../../lib/storage'
+import { prescriptionImageUrl, useOrderPhotos } from '../../lib/storage'
 import { ExamList } from '../../components/ExamView'
 import { OrderReceiptDialog } from '../../components/OrderReceiptDialog'
 import type { Customer, Sale } from '../../lib/database.types'
@@ -69,6 +69,7 @@ export function CustomerDetailPage() {
 
   const c = customer.data
   const orderList = orders.data ?? []
+  useOrderPhotos(orderList.filter(o => o.id === open).flatMap(o => [o.rx_image_path, o.frame_image_path]))
 
   return (
     <div className="mx-auto max-w-4xl p-6">

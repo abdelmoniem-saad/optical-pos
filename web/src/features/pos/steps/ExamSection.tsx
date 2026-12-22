@@ -9,7 +9,7 @@ import { rxArrowNav } from '../enterNav'
 import { SearchableSelect } from '../../../components/SearchableSelect'
 import { emptyExam, type Exam } from '../types'
 import { usePermissions } from '../../../data/permissions'
-import { prescriptionImageUrl, uploadOrderImage } from '../../../lib/storage'
+import { prescriptionImageUrl, uploadOrderImage, useOrderPhotos } from '../../../lib/storage'
 import { QrDialog } from '../../../components/QrDialog'
 import { useToast } from '../../../components/Feedback'
 
@@ -302,17 +302,17 @@ export function ExamSection() {
           </span>
           <OrderImageSlot slot="rx" label={t('Rx paper photo')} />
           <OrderImageSlot slot="frame" label={t('Frame photo')} />
-          <button
+          {import.meta.env.VITE_DATA_MODE !== 'register' && <button
             type="button"
             onClick={() => setQrOpen(true)}
             className="rounded-md border border-line px-2 py-1.5 text-xs text-brand hover:bg-surface"
           >
             📱 {t('Attach from mobile')}
-          </button>
+          </button>}
         </div>
       </div>
 
-      {qrOpen && (
+      {import.meta.env.VITE_DATA_MODE !== 'register' && qrOpen && (
         <QrDialog
           url={`${window.location.origin}/m-upload?inv=${encodeURIComponent(state.invoiceNo)}`}
           title={`${t('Invoice')} #${state.invoiceNo}`}
@@ -349,6 +349,7 @@ function OrderImageSlot({ slot, label }: { slot: 'rx' | 'frame'; label: string }
   const { data: storeId } = useStoreId()
   const notify = useToast()
   const path = slot === 'rx' ? state.rxImagePath : state.frameImagePath
+  useOrderPhotos([path])
   const [busy, setBusy] = useState(false)
   const replaceLocked = !!path && !!state.savedSale && !perms.isAdmin
 

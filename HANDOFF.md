@@ -2,7 +2,7 @@
 
 Read this first if you are picking the project up with no history. It says what
 is live, what is waiting, what comes next and how to work in this repository
-without tripping over its quirks. Last updated 2026-12-22 (Phases 3a and 2 built locally).
+without tripping over its quirks. Last updated 2026-12-22 (Phases 3a, 2 and 3b built locally).
 
 ## 1. What the project is
 
@@ -72,8 +72,8 @@ Other background in `docs/offline-v2/`: `critique.md` (review of revision 1) and
 | 1b | 034 `register_ingest` (23 writers, undo log, revert, export) - written and tested, kept on its branch, applied only in Phase 4 | - | Built (draft PR #7) |
 | 3a | Cloud half of the data seam | 6-9 | Built locally on `codex/offline-v2-phase3a`, pending review and release |
 | 2 | PC database and rules (`lib/register/*`) | 12-16 | Built and tested locally on `codex/offline-v2-phase2` |
-| 3b | Register shell, PIN lock screen, local backend | 12-18 | **Next development milestone** |
-| 4 | Sync, setup, backup/restore, phone status, QR photo drop, parity test; then 034 applied | 15-21 | |
+| 3b | Register shell, PIN lock screen, local backend | 12-18 | Built locally on `codex/offline-v2-phase3b`. Hosting pending. |
+| 4 | Sync, setup, backup/restore, phone status, QR photo drop, parity test; then 034 applied | 15-21 | **Next development milestone** |
 | - | Dry run on a test store, cutover, 2-week pilot | - | |
 | 5 | Thumbnails, paging, docs | 2-5 | |
 
@@ -111,7 +111,7 @@ user and Chrome profile. Unanswered items keep the defaults in brackets.
 - Shared screens and hooks use `@backend`. The contract lives in
   `web/src/data/backend/types.ts`. `web/backendPlugin.ts` selects the cloud
   implementation for the app, tests and QA. Omit `VITE_DATA_MODE` or use
-  `cloud`. Register builds are refused until Phase 3b.
+  `cloud`. Phase 3b adds a separate register build. Keep Render on the cloud default.
 - Preserve `sale-checkout`, the checkout variables, `lensy-query-cache` and
   `access-029`. `checkoutUpgrade.test.ts` replays a synthetic checkout persisted
   with the previous build. `backendSeam.test.ts` enforces the four documented
@@ -145,16 +145,49 @@ user and Chrome profile. Unanswered items keep the defaults in brackets.
   operations in one local transaction. The 128 KiB limit rejects oversized
   indivisible writes without changing local state. See design section 2.3.
 
-### Next development milestone, Phase 3b
+### Phase 3b local implementation
 
-Implement the local `Backend` against the contract in
-`web/src/data/backend/types.ts`, with a register-only entry point, per-window
-PIN sessions and the local permissions provider. Use `reserveInvoice` at cart
-entry, `editRevision` when opening an existing invoice and the commit event to
-refresh other windows. The UI must surface a changed invoice number before
-printing and use the stored receipt totals. See design sections 2.1–2.9 and 8.
-Confirm the fixed register domain before hosting the test build. Keep the shop
-online and keep 034 separate until Phase 4.
+- `codex/offline-v2-phase3b` starts at Phase 2 commit `de939d8`. The stacked
+  branches still need review and remote CI. No live database or deployment
+  changes. The register site and permanent custom domain are still pending.
+- From `web/`, `npm run build:register` builds the prompt-update PWA into
+  `dist-register/`. `npm run build` keeps producing the web client in `dist/`.
+  The register boot guard refuses a cloud cache or checkout journal. Never use
+  the shop's web origin to preview the register or clear data to bypass it.
+- `npm run test:register:browser` tests the compiled register on a new loopback
+  origin, in a disposable Chrome profile with synthetic records. It refuses to
+  seed an existing store and shuts off asset serving after PWA installation.
+  A normal fresh profile shows **Register setup required**. Do not manually
+  populate a shop PC. Provisioning and backup belong to Phase 4.
+- `web/src/data/backend/local/` implements the shared backend. `registerMain.ts`
+  opens IndexedDB before importing `registerApp.tsx`. Vite must normalize
+  Windows paths so boot and shared screens use the same instance. Session
+  revocation, draft recovery, PIN policy, clock and storage warnings, local
+  photos and the checkout flow are described in
+  [the register notes](web/src/lib/register/README.md).
+- The one online action in the register UI is changing the owner's PIN.
+  A temporary client verifies the owner password, matching user id and
+  `my_permissions().is_owner` from 033. Tested with a simulated verifier.
+  No live account was used.
+- Local validation passed with 447 application tests, two isolated cloud QA
+  checks and 756 database assertions through 033 on disposable PostgreSQL 18.
+  Both production builds, TypeScript and the generated SQL check passed.
+  The existing shim lint warning remains. Chrome verified a cached boot with
+  asset serving disabled, a locked reload, two windows sharing one committed
+  receipt, draft recovery, re-checkout and a local exam photo. The backend
+  test also covers refund, void and close with network calls forbidden.
+
+### Next development milestone, Phase 4
+
+1. Build the local sync worker and golden trading-day test against the 034
+   contract. Use disposable databases and test data. Keep 034 on PR #7 until
+   the Phase 4 parity gate is green and the release is coordinated.
+2. Implement owner setup, export and snapshot import, backup, restore,
+   takeover and re-claim. Setup must check the permanent address, installed
+   Chrome profile, persistent storage and device marker before any conversion.
+3. Connect owner phone status, commands, photo uploads and QR drop. Rehearse
+   on a separate test store before considering a shop cutover. Review design
+   sections 3, 4, 6 and 8 and the owner notes above.
 
 ## 4. How to work here
 
@@ -169,6 +202,8 @@ messages end with the Co-Authored-By line; PR bodies with the Claude Code line.
 cd web
 npx tsc -b && npx vitest run && npx oxlint && npm run build
 npx vitest run --config qa/vite.config.ts qa/cloud.test.ts
+npm run build:register
+npm run test:register:browser
 node scripts/gen-rules-parity.mjs
 git -c safe.directory=D:/Projects/optical-pos/optical-pos diff --exit-code -- supabase/tests/rules_parity_test.sql
 npm run db:local          # once: starts a throwaway local Postgres (Windows, embedded)

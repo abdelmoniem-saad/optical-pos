@@ -3,12 +3,14 @@ import {
   createContext,
   useContext,
   useEffect,
+  useEffectEvent,
   useReducer,
+  useState,
   useRef,
   type ReactNode,
 } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { backend } from '@backend'
+import { backend, device } from '@backend'
 import { findCheckout, isCheckoutQueued, whenCheckoutQueued } from '../../lib/offlineMutations'
 import { wasQueued } from '../../lib/checkoutJournal'
 import {
@@ -62,6 +64,7 @@ export function localDateISO(d: Date = new Date()): string {
 }
 
 function plusDays(days: number): string {
+  if (device) return new Date(Date.parse(device.today()) + days * 86400000).toISOString().slice(0, 10)
   const d = new Date()
   d.setDate(d.getDate() + days)
   return localDateISO(d)
@@ -94,6 +97,7 @@ export type CustomerDraft = {
 const emptyDraft: CustomerDraft = { name: '', phone: '', city: '', email: '', address: '' }
 
 export type CompletedOrder = {
+  changedNumber?: boolean
   sale: Sale
   customer: Customer | null
   cartItems: CartLine[]
@@ -107,6 +111,8 @@ export type CompletedOrder = {
 }
 
 type State = {
+  editRevision?: number
+  previousInvoice?: string
   step: POSStep
   category: Category | null
   customer: Customer | null
@@ -251,7 +257,10 @@ type POSApi = {
 const Ctx = createContext<POSApi | undefined>(undefined)
 
 export function POSProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, undefined, () => memoryState ?? initialState())
+  const [state, dispatch] = useReducer(reducer, undefined, () => device ? initialState() : memoryState ?? initialState())
+  const [restored, setRestored] = useState(!device)
+  const closedReceipt = useRef(false)
+  const [incompatible, setIncompatible] = useState<string | null>(null)
   const ref = useRef(state)
   ref.current = state
   // One idempotency key per checkout attempt: a REF so a double-click on
@@ -270,7 +279,7 @@ export function POSProvider({ children }: { children: ReactNode }) {
 
   // Mirror every change into the module-level snapshot (tab-switch survival).
   useEffect(() => {
-    memoryState = state
+    if (!device) memoryState = state
   }, [state])
 
   const qc = useQueryClient()
@@ -283,6 +292,28 @@ export function POSProvider({ children }: { children: ReactNode }) {
   // Restore a sessionStorage draft once auth + the store key are known (a draft
   // from another account or store is ignored).
   useEffect(() => {
+    if (device) {
+      if (!user) return
+      const local = device
+      let active = true
+      void local.readDraft(user.id).then(row => {
+        if (!active) return
+        if (row?.readOnly) {
+          setIncompatible(row.draft.invoiceNo)
+          return
+        }
+        if (row?.draft.state) {
+          const draft = draftSafe(row.draft.state as State)
+          idemRef.current = draft.idempotencyKey
+          dispatch({ type: 'PATCH', patch: draft })
+        }
+        setRestored(true)
+      }).catch(local.warn)
+      return () => { active = false; void local.drafts.flush().catch(local.warn) }
+    }
+  }, [user])
+  useEffect(() => {
+    if (device) return
     if (hydrated.current || hadMemory.current) {
       hydrated.current = true
       return
@@ -298,9 +329,18 @@ export function POSProvider({ children }: { children: ReactNode }) {
 
   // Persist every change: sessionStorage survives a reload (not closing the tab).
   useEffect(() => {
+    if (device) {
+      if (closedReceipt.current) { closedReceipt.current = false; return }
+      if (!restored || !user || state.completed || state.step === 'category' && !state.category) return
+      const photoPaths = [state.rxImagePath, state.frameImagePath, ...state.examinations.map(e => e.image_path)]
+        .filter((path): path is string => !!path)
+      device.schedule({ userId: user.id, invoiceNo: state.invoiceNo, idempotencyKey: state.savedSale ? null : state.idempotencyKey,
+        saleId: state.savedSale?.id, editRevision: state.editRevision, state: draftSafe(state), photoPaths })
+      return
+    }
     if (!hydrated.current) return
     writePosDraft(user?.id ?? null, myStoreId ?? null, draftSafe(state))
-  }, [state, user, myStoreId])
+  }, [state, user, myStoreId, restored])
 
   const patch = (p: Partial<State>) => dispatch({ type: 'PATCH', patch: p })
   const totals = computeTotals(state.cartItems, {
@@ -364,6 +404,10 @@ export function POSProvider({ children }: { children: ReactNode }) {
     const invoiceNo = savedSale && previous
       ? previous
       : await backend.sales.reserveInvoice(user?.id ?? null, previous)
+    if (device && !savedSale) {
+      idemRef.current ??= newIdempotencyKey()
+      patch({ idempotencyKey: idemRef.current, ...(previous && previous !== invoiceNo ? { previousInvoice: previous } : {}) })
+    }
     patch({ customer, invoiceNo, step: 'cart' })
   }
 
@@ -528,6 +572,7 @@ export function POSProvider({ children }: { children: ReactNode }) {
   // read from the mutation cache whenever it changes, and once on mount.
   const settledRef = useRef<number | null>(null)
   useEffect(() => {
+    if (import.meta.env.VITE_DATA_MODE === 'register') return
     const settle = () => {
       const s = ref.current
       const key = s.idempotencyKey
@@ -583,7 +628,7 @@ export function POSProvider({ children }: { children: ReactNode }) {
     const tr = t
     // Already held in the offline queue: pressing Finish again must not queue
     // the same sale a second time.
-    if (!s.savedSale && isCheckoutQueued(qc, idempotencyKey)) {
+    if (import.meta.env.VITE_DATA_MODE !== 'register' && !s.savedSale && isCheckoutQueued(qc, idempotencyKey)) {
       patch({ busy: false, error: queuedMessage })
       return
     }
@@ -637,7 +682,7 @@ export function POSProvider({ children }: { children: ReactNode }) {
         s.examinations.find((e) => (e.image_path ?? '').trim())?.image_path ?? null
       let rxImagePath = s.rxImagePath ?? legacyRxImage
       let frameImagePath = s.frameImagePath
-      if (!rxImagePath || !frameImagePath) {
+      if (!device && (!rxImagePath || !frameImagePath)) {
         const found = await findOrderImages(myStoreId ?? '', s.invoiceNo)
         rxImagePath = rxImagePath ?? found.rx ?? null
         frameImagePath = frameImagePath ?? found.frame ?? null
@@ -671,10 +716,12 @@ export function POSProvider({ children }: { children: ReactNode }) {
           customerId: s.customer?.id ?? null,
           userId: null,
           expectedAmountPaid: Number(s.savedSale.amount_paid ?? 0),
-          expectedTenders: s.savedTenders ?? undefined,
+          expectedTenders: s.savedTenders ?? (device && !s.savedSale.amount_paid ? [] : undefined),
           ...payload,
         }
-        patch(savedPatch(await updateSale.mutateAsync(input), input, s, t, isUpdate))
+        const updated = await updateSale.mutateAsync(input)
+        if (device) await loadSale(updated.id, 'update')
+        else patch(savedPatch(updated, input, s, t, isUpdate))
         return
       }
       // First checkout: attribute the invoice to the signed-in staff member.
@@ -690,6 +737,11 @@ export function POSProvider({ children }: { children: ReactNode }) {
       }
       const applySaved = (sale: Sale) => patch(savedPatch(sale, input, s, t, isUpdate))
       const pending = createSale.mutateAsync(input)
+      if (import.meta.env.VITE_DATA_MODE === 'register') {
+        const saved = await pending
+        await loadSale(saved.id, 'first')
+        return
+      }
       // Offline queue: a checkout made (or retried) while offline is PAUSED,
       // not rejected, so `pending` does not settle. Race it against the pause
       // and say the true thing - held on this device, not saved yet - but only
@@ -728,9 +780,11 @@ export function POSProvider({ children }: { children: ReactNode }) {
    * order untouched; on success the wizard sits on the order step with
    * savedSale set, so Finish Checkout re-checkouts THIS invoice in place.
    */
-  const loadSale = async (saleId: string) => {
+  const loadSale = async (saleId: string, receipt?: 'update' | 'first') => {
+    const previous = ref.current
     patch({ busy: true, error: null })
     try {
+      const editRevision = device && user ? await device.revision(user.id) : undefined
       const { sale, itemRows, examRows, payRows, cust, productCat } = await backend.sales.load(saleId)
 
       // Line discounts are NOT restored into the cart: sales.discount is the
@@ -769,9 +823,11 @@ export function POSProvider({ children }: { children: ReactNode }) {
           : []
 
       // Saved safely: the next checkout is a NEW attempt (new key).
+      if (device) device.drafts.cancel()
       idemRef.current = null
       dispatch({ type: 'RESET' })
       patch({
+        editRevision,
         step: 'cart',
         category,
         customer: cust,
@@ -789,7 +845,7 @@ export function POSProvider({ children }: { children: ReactNode }) {
         discount: Number(sale.discount ?? 0),
         grossOverride: gross !== itemsTotal ? gross : null,
         payments: tenders,
-        savedTenders: payRows?.length ? tenders : null,
+        savedTenders: payRows?.length || device ? tenders : null,
         doctorName: sale.doctor_name ?? '',
         deliveryDate: (sale.delivery_date ?? '').slice(0, 10) || plusDays(3),
         rxImagePath: sale.rx_image_path,
@@ -797,7 +853,13 @@ export function POSProvider({ children }: { children: ReactNode }) {
         invoiceNo: sale.invoice_no,
         savedSale: sale,
         savedHadExams: (examRows?.length ?? 0) > 0,
-        completed: null,
+        completed: receipt ? {
+          customer: cust, sale, cartItems, examinations: examList, invoiceNo: sale.invoice_no,
+          isUpdate: receipt === 'update', doctorName: sale.doctor_name ?? '', deliveryDate: (sale.delivery_date ?? '').slice(0, 10),
+          changedNumber: !!previous.previousInvoice || (!!previous.invoiceNo && previous.invoiceNo !== sale.invoice_no),
+          totals: { itemsTotal, gross, discount: Number(sale.discount ?? 0), net: Number(sale.net_amount ?? 0),
+            amountPaid, balance: Math.round((Number(sale.net_amount ?? 0) - amountPaid) * 100) / 100 },
+        } : null,
         busy: false,
         error: null,
       })
@@ -807,12 +869,35 @@ export function POSProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  // Another window may have finished this exact draft. Check the index
+  // after sleep too, since a suspended window can miss a notification.
+  const showCommitted = useEffectEvent((id: string) => loadSale(id, 'first'))
+  useEffect(() => {
+    if (!device || !restored) return
+    const local = device
+    let active = true
+    const check = async () => {
+      const s = ref.current
+      if (!s.idempotencyKey || s.savedSale || s.busy) return
+      const id = await local.db.getKeyFromIndex('sales', 'idempotency_key', s.idempotencyKey)
+      if (active && id && ref.current === s) await showCommitted(String(id))
+    }
+    const run = () => { void check().catch(local.warn) }
+    run()
+    const unsubscribe = local.subscribe(event => { if (!event || event.kind === 'sale.create') run() })
+    return () => { active = false; unsubscribe() }
+  }, [restored, state.idempotencyKey])
+
   // Done closes the receipt but leaves the finished order OPEN on the order
   // tab: every field stays editable and Finish Checkout can be pressed again
   // to update the SAME invoice.
-  const closeReceipt = () => patch({ completed: null })
+  const closeReceipt = () => {
+    closedReceipt.current = true
+    patch({ completed: null })
+  }
   const startNewSale = () => {
-    clearPosDraft()
+    if (device && user) void device.discard(user.id, state.savedSale ? null : state.idempotencyKey, state.savedSale?.id).catch(device.warn)
+    else clearPosDraft()
     idemRef.current = null
     dispatch({ type: 'RESET' })
   }
@@ -847,6 +932,11 @@ export function POSProvider({ children }: { children: ReactNode }) {
     loadSale,
   }
 
+  if (incompatible !== null) return <div className="p-5" role="alert">
+    <h2 className="font-semibold">{t('Unfinished orders')} #{incompatible}</h2>
+    {t('Update required to edit this draft')}
+  </div>
+  if (!restored) return <p className="p-5">{t('Loading…')}</p>
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>
 }
 

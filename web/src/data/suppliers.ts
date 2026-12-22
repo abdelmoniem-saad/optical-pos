@@ -87,7 +87,7 @@ export function usePurchases(supplierId?: string) {
 export function useAddPurchase() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: backend.suppliers.addPurchase,
+    mutationFn: (input: PurchaseInsert) => backend.suppliers.addPurchase(input),
     onSuccess: () => invalidatePurchases(qc),
   })
 }
@@ -159,14 +159,16 @@ export function useAddPurchaseWithItems() {
       purchase: PurchaseInsert
       items: PurchaseItem[]
     }): Promise<{ purchase: Purchase; received: number }> => {
-      const purchase = await addPurchase.mutateAsync(input.purchase)
+      const local = import.meta.env.VITE_DATA_MODE === 'register'
+      const purchase = local ? await backend.suppliers.addPurchase(input.purchase, input.items)
+        : await addPurchase.mutateAsync(input.purchase)
       if (!input.items.length) return { purchase, received: 0 }
 
       const rows: PurchaseItemInsert[] = input.items.map((i) => ({
         ...i,
         purchase_id: purchase.id,
       }))
-      await backend.suppliers.addItems(rows)
+      if (!local) await backend.suppliers.addItems(rows)
 
       const received = await receive.mutateAsync(purchase.id)
       return { purchase, received }

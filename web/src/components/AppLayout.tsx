@@ -81,8 +81,9 @@ function AppShell() {
 
   // License gate: an expired (or missing) license blocks the whole app.
   const licenseState = license.data?.state
-  const licenseGrace = !isPlatform && licenseState === 'grace'
-  if (!isPlatform && license.data && (licenseState === 'expired' || licenseState === 'none')) {
+  const cloud = import.meta.env.VITE_DATA_MODE !== 'register'
+  const licenseGrace = cloud && !isPlatform && licenseState === 'grace'
+  if (cloud && !isPlatform && license.data && (licenseState === 'expired' || licenseState === 'none')) {
     return (
       <div dir={lang === 'ar' ? 'rtl' : 'ltr'} className="flex h-full flex-col items-center justify-center bg-surface p-6 text-center">
         <div className="max-w-md rounded-2xl bg-white p-8 shadow-sm">

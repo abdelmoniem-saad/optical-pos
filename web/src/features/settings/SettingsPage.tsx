@@ -10,6 +10,7 @@ const FIELDS: { key: string; label: string; multiline?: boolean }[] = [
   { key: 'currency', label: 'Currency' },
   // Used to address the WhatsApp share when a phone is stored in national form.
   { key: 'country_code', label: 'Country Code' },
+  ...(import.meta.env.VITE_DATA_MODE === 'register' ? [{ key: 'idle_lock_minutes', label: 'Lock after inactivity (minutes)' }] : []),
 ]
 
 export function SettingsPage() {
@@ -20,13 +21,15 @@ export function SettingsPage() {
   const canEdit = perms.isAdmin || perms.can('settings.edit' as never)
   const [form, setForm] = useState<Record<string, string>>({})
   const [saved, setSaved] = useState(false)
+  const invalidIdle = import.meta.env.VITE_DATA_MODE === 'register' && !!form.idle_lock_minutes &&
+    (!/^\d+$/.test(form.idle_lock_minutes) || Number(form.idle_lock_minutes) < 1 || Number(form.idle_lock_minutes) > 1440)
 
   useEffect(() => {
     if (settings.data) setForm(settings.data)
   }, [settings.data])
 
   async function save() {
-    if (!canEdit || setSetting.isPending) return
+    if (!canEdit || setSetting.isPending || invalidIdle) return
     setSaved(false)
     try {
       await Promise.all(FIELDS.map((f) => setSetting.mutateAsync({ key: f.key, value: form[f.key] ?? '' })))
@@ -58,6 +61,7 @@ export function SettingsPage() {
             ) : (
               <input
                 readOnly={!canEdit}
+                placeholder={f.key === 'idle_lock_minutes' ? '5' : undefined}
                 className={cls}
                 value={form[f.key] ?? ''}
                 onChange={(e) => setForm((s) => ({ ...s, [f.key]: e.target.value }))}
@@ -67,10 +71,11 @@ export function SettingsPage() {
         ))}
 
         <div className="flex items-center gap-3">
+          {invalidIdle && <p role="alert" className="text-sm text-danger">{t('Enter 1 to 1440 minutes')}</p>}
           {setSetting.isError && <p role="alert" className="text-sm text-danger">{String(setSetting.error.message)}</p>}
           <button
             onClick={save}
-            disabled={setSetting.isPending || !canEdit}
+            disabled={setSetting.isPending || !canEdit || invalidIdle}
             title={canEdit ? undefined : t('You do not have access to this page.')}
             className="rounded-lg bg-brand px-5 py-2.5 font-semibold text-white disabled:opacity-60"
           >

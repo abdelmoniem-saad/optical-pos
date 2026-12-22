@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import QRCode from 'qrcode'
 import { useI18n } from '../i18n/LanguageContext'
 
 /**
@@ -11,7 +10,7 @@ export function QrDialog({ url, title, onClose }: { url: string; title: string; 
   const [qr, setQr] = useState('')
 
   useEffect(() => {
-    QRCode.toDataURL(url, { width: 320, margin: 1 })
+    import('qrcode').then(({ default: QRCode }) => QRCode.toDataURL(url, { width: 320, margin: 1 }))
       .then(setQr)
       .catch(() => setQr(''))
   }, [url])

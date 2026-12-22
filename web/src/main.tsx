@@ -7,11 +7,18 @@ try {
   // No readable device marker in this browser.
 }
 
-const error = cloudBootError(import.meta.env.VITE_DATA_MODE, marker)
+const register = import.meta.env.VITE_DATA_MODE === 'register'
+const error = register ? null : cloudBootError(import.meta.env.VITE_DATA_MODE, marker)
 if (error) {
   const root = document.getElementById('root')!
   root.setAttribute('role', 'alert')
   root.textContent = error
+} else if (register) {
+  void import('./registerMain').then(m => m.boot(marker)).catch(err => {
+    const root = document.getElementById('root')!
+    root.setAttribute('role', 'alert')
+    root.textContent = 'Cannot open the register. Do not clear site data. ' + err.message
+  })
 } else {
   window.addEventListener('vite:preloadError', reloadAfterDeploy)
   void import('./cloudApp')

@@ -14,6 +14,7 @@ export interface Role {
 }
 
 export interface User {
+  protected?: boolean
   id: string
   username: string
   full_name: string | null

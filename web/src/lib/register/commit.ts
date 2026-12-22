@@ -17,16 +17,19 @@ export type RegisterChange = {
   commitSeq: number; kind: WriteKind; idempotencyKey?: string; saleId?: string; endSessionsFor?: string
 }
 
-const listeners = new Set<(event: RegisterChange) => void>()
-export function onCommit(listener: (event: RegisterChange) => void) {
-  listeners.add(listener)
-  return () => { listeners.delete(listener) }
+const listeners = new Set<(event: RegisterChange, name: string) => void>()
+export function onCommit(listener: (event: RegisterChange) => void, database?: string) {
+  const scoped = (event: RegisterChange, name?: string) => {
+    if (!database || name === database) listener(event)
+  }
+  listeners.add(scoped)
+  return () => { listeners.delete(scoped) }
 }
 
 function notify(db: RegisterDB, change: RegisterChange) {
   // A failed notification must never turn a durable sale into a failed checkout.
   for (const listener of listeners) {
-    try { listener(change) } catch (e) { console.warn('Register listener failed', e) }
+    try { listener(change, db.name) } catch (e) { console.warn('Register listener failed', e) }
   }
   if (typeof BroadcastChannel === 'undefined') return
   try {
@@ -57,13 +60,31 @@ function counter(n: number, minimum: number) {
  * intent, never computed balances, stock movements or an outbox sequence. */
 export async function commit<K extends WriteKind>(
   db: RegisterDB, session: Session, kind: K, input: Input<K>,
+  local?: (tx: Tx) => Promise<void>,
 ): Promise<Result<K>> {
-  const { actor, sid } = session
   const req = structuredClone({ k: kind, p: input }) as Request
-  const result = await atomic<Committed<WriteKind> | Replay>(db, COMMIT_STORES, async tx => {
+  // Regular writes share the lock (IDB still serializes them). Applying a
+  // waiting service worker takes it exclusively across all register windows.
+  const run = () => transact(db, session, kind, req, local)
+  return typeof window !== 'undefined' && navigator.locks
+    ? navigator.locks.request(db.name + ':commits', { mode: 'shared' }, run)
+    : run()
+}
+
+async function transact<K extends WriteKind>(db: RegisterDB, session: Session, kind: K, req: Request,
+  local?: (tx: Tx) => Promise<void>): Promise<Result<K>> {
+  const { actor, sid } = session
+  const stores = local ? [...COMMIT_STORES, 'credentials'] : COMMIT_STORES
+  const result = await atomic<Committed<WriteKind> | Replay>(db, stores, async tx => {
     const meta = tx.objectStore('meta')
     const store: Store = await meta.get('store')
     if (!store?.id) throw new Error('Register setup required')
+    // A reset or deactivation invalidates every live window in the same
+    // transaction, even if BroadcastChannel delivery is delayed.
+    if (session.managed && kind !== 'session.end') {
+      const current = await meta.get('session:' + sid)
+      if (current?.actor !== actor || current.revoked) throw new Error('Register locked')
+    }
     // A second Finish by another window for a completed checkout has no
     // side effects, even if access or the licence changed in the meantime.
     if (req.k === 'sale.create') {
@@ -136,6 +157,28 @@ export async function commit<K extends WriteKind>(
     const empty = !(await outbox.count())
     await append(req)
     const [op, ...followUps] = ops
+    // Device-only identity state is atomic with its audit record. Never
+    // spread a verifier into a request, notification or recovery operation.
+    if (local) await local(tx)
+    if (op.k === 'staff.create' && local) {
+      const user_id = op.p.id
+      const p = { user_id, by: actor, kind: 'initial' }
+      const audit: Operation<'credential.set'> = {
+        ...op, k: 'credential.set', v: OP_FORMAT['credential.set'], i: crypto.randomUUID(),
+        s: counter(next + ops.length, 1), p,
+      }
+      validateOperation(audit)
+      await outbox.add(audit)
+      ops.push(audit)
+    }
+    if (op.k === 'session.start') await meta.put({ actor }, 'session:' + sid)
+    if (op.k === 'session.end') await meta.delete('session:' + sid)
+    if (op.k === 'credential.set' || op.k === 'staff.set_access') {
+      const range = IDBKeyRange.bound('session:', 'session:~')
+      for (let cursor = await meta.openCursor(range); cursor; cursor = await cursor.continue()) {
+        if (cursor.value.actor === op.p.user_id) await cursor.update({ ...cursor.value, revoked: true })
+      }
+    }
     if (op.k === 'sale.create') await finishDraft(tx, actor, { idempotencyKey: op.p.idempotency_key })
     if (op.k === 'sale.recheckout') await finishDraft(tx, actor, { saleId: op.p.sale_id })
     if (command) await meta.delete('pendingCommand:' + command)
@@ -158,7 +201,7 @@ export async function commit<K extends WriteKind>(
       change.idempotencyKey = op.p.idempotency_key
     }
     if (op.k === 'sale.recheckout') change.saleId = op.p.sale_id
-    if ((op.k === 'staff.set_access' && !op.p.active) || op.k === 'credential.set') change.endSessionsFor = op.p.user_id
+    if (op.k === 'staff.set_access' || op.k === 'credential.set') change.endSessionsFor = op.p.user_id
     notify(db, change)
   }
   return result as Result<K>

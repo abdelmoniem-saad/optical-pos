@@ -22,14 +22,14 @@ const Ctx = createContext<I18n | undefined>(undefined)
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(() => {
-    const saved = localStorage.getItem(STORAGE_KEY)
+    const saved = import.meta.env.VITE_DATA_MODE === 'register' ? null : localStorage.getItem(STORAGE_KEY)
     return saved === 'en' || saved === 'ar' ? saved : 'ar' // Arabic by default
   })
 
   useEffect(() => {
     document.documentElement.lang = lang
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
-    localStorage.setItem(STORAGE_KEY, lang)
+    if (import.meta.env.VITE_DATA_MODE !== 'register') localStorage.setItem(STORAGE_KEY, lang)
   }, [lang])
 
   const setLang = useCallback((l: Lang) => setLangState(l), [])

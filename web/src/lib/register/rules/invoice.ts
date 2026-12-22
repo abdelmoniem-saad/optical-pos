@@ -44,10 +44,9 @@ export function reserveInvoice(db: RegisterDB, userId: string, previous = '') {
     if (draft && draft.draftVersion !== DRAFT_VERSION) throw new Error('Update required to edit this draft')
     const free = previous && !(await tx.objectStore('sales').index('invoice_no').getKey(previous))
     const invoiceNo = free ? previous : await allocate(tx)
-    const clock = await tx.objectStore('meta').get('clock')
     await drafts.put({
       draftVersion: DRAFT_VERSION, idempotencyKey: null, state: null, photoPaths: [],
-      ...draft, userId, invoiceNo, updatedAt: Date.now() + clock.offsetMs,
+      ...draft, userId, invoiceNo, updatedAt: Date.now(),
     })
     return invoiceNo
   })

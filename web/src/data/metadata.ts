@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { backend } from '@backend'
-import { queryClient } from '../lib/queryClient'
+import { queryClient } from '@cache'
 
 export type NamedRow = { id: string; name: string; sort_order?: number | null }
 

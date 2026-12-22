@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { device } from '@backend'
 import { useI18n } from '../../i18n/LanguageContext'
 import { usePermissions } from '../../data/permissions'
 import { useConfirm, useToast } from '../../components/Feedback'
@@ -21,6 +22,7 @@ const money = (n: number) => n.toFixed(2)
  *  store_day_range regardless, so a tablet with the wrong clock cannot move the
  *  books - but picking a DIFFERENT day is exact, and that is what this is for. */
 function todayLocal(): string {
+  if (device) return device.today()
   const d = new Date()
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
     d.getDate(),

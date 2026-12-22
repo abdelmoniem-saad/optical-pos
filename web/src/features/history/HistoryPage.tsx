@@ -14,7 +14,7 @@ import { EditOrderForm } from './EditOrderForm'
 import { SalePayments } from './SalePayments'
 import { VoidSaleButton } from './VoidSaleButton'
 import { usePermissions } from '../../data/permissions'
-import { prescriptionImageUrl, uploadOrderImage } from '../../lib/storage'
+import { prescriptionImageUrl, uploadOrderImage, useOrderPhotos } from '../../lib/storage'
 import { useStoreId } from '../../lib/licensing'
 import { useToast } from '../../components/Feedback'
 import type { Sale } from '../../lib/database.types'
@@ -215,7 +215,7 @@ export function HistoryPage() {
       )}
 
       {reprint && <OrderReceiptDialog sale={reprint} onClose={() => setReprint(null)} />}
-      {qrFor && (
+      {import.meta.env.VITE_DATA_MODE !== 'register' && qrFor && (
         <QrDialog
           url={`${window.location.origin}/m-upload?inv=${encodeURIComponent(qrFor.invoice_no)}`}
           title={`${t('Invoice')} #${qrFor.invoice_no}`}
@@ -232,6 +232,7 @@ export function HistoryPage() {
  * button opens the mobile upload page for this invoice on a phone.
  */
 function OrderImages({ sale, onQr }: { sale: Sale; onQr: () => void }) {
+  useOrderPhotos([sale.rx_image_path, sale.frame_image_path])
   const { t } = useI18n()
   const perms = usePermissions()
   const setImg = useSetOrderImage()
@@ -309,7 +310,7 @@ function OrderImages({ sale, onQr }: { sale: Sale; onQr: () => void }) {
       <span className="text-xs font-semibold text-faint">{t('Order images')}</span>
       {renderSlot('rx', t('Rx paper photo'))}
       {renderSlot('frame', t('Frame photo'))}
-      {canAttach && (
+      {import.meta.env.VITE_DATA_MODE !== 'register' && canAttach && (
         <button
           onClick={onQr}
           className="ms-auto rounded-md border border-line px-2 py-1 text-xs text-brand hover:bg-surface"

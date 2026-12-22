@@ -1,25 +1,42 @@
 import { fileURLToPath } from 'node:url'
-import type { Plugin } from 'vite'
+import { normalizePath, type Plugin } from 'vite'
 
-// One static entry point for production, Vitest and the isolated QA build.
-// Register mode gets its own implementation in Phase 3b. Until then an
-// explicit request for it must fail before a cloud build can be published.
+export function dataMode(env: Record<string, unknown>) {
+  const mode = env.VITE_DATA_MODE ?? 'cloud'
+  for (const key of Object.keys(env)) {
+    if (/^VITE_(DATA|D[A-Z]{2,3}_?MOD|REGISTER|OFFLINE|READ_ONLY|CLOUD_URL)/i.test(key) && key !== 'VITE_DATA_MODE') {
+      throw new Error('Unexpected build flag ' + key + '. Use VITE_DATA_MODE.')
+    }
+  }
+  if (mode !== 'cloud' && mode !== 'register') throw new Error('Invalid VITE_DATA_MODE')
+  return mode
+}
+
+// Resolve before importing any application code. Never switch data stores
+// in response to an outage, a query parameter or a user preference.
 export function backendPlugin(): Plugin {
+  let register = false
   return {
     name: 'lensy-backend',
     enforce: 'pre',
     configResolved({ env }) {
-      const mode = env.VITE_DATA_MODE ?? 'cloud'
-      if (mode !== 'cloud') {
-        throw new Error('Unsupported VITE_DATA_MODE. Only "cloud" is available in this build.')
-      }
+      register = dataMode(env) === 'register'
     },
     resolveId(id) {
-      if (id === '@backend') return fileURLToPath(new URL('./src/data/backend/cloud/index.ts', import.meta.url))
+      const path = id === '@backend' ? (register ? 'data/backend/local/index' : 'data/backend/cloud/index')
+        : id === '@cache' ? (register ? 'lib/register/cache' : 'lib/queryClient') : null
+      // Match Vite's canonical IDs on Windows too. Two spellings of one
+      // module would create two independent session and cache singletons.
+      if (path) return normalizePath(fileURLToPath(new URL('./src/' + path + '.ts', import.meta.url)))
     },
     generateBundle(_, bundle) {
       for (const entry of Object.values(bundle)) {
-        if (entry.type === 'chunk' && /\bindexedDB\b|lensy-register/.test(entry.code)) {
+        if (entry.type !== 'chunk') continue
+        if (register && Object.keys(entry.modules).some(path =>
+          /\/src\/(data\/backend\/cloud\/|lib\/(supabase|queryClient|checkoutJournal)\.ts|features\/(mobile|platform)\/|cloudApp\.tsx)|\/node_modules\/qrcode\//.test(path.replaceAll('\\', '/')))) {
+          this.error('Cloud module found in register chunk ' + entry.fileName)
+        }
+        if (!register && /\bindexedDB\b|lensy-register/.test(entry.code)) {
           this.error(`Register code found in cloud bundle ${entry.fileName}`)
         }
       }

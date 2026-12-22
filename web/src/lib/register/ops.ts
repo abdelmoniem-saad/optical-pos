@@ -2,7 +2,7 @@ import type { OrderExamination } from '../database.types'
 import type { Payment, expectation } from './rules/tender'
 import type { priceCart } from './rules/pricing'
 
-export type Session = { actor: string; sid: string | null }
+export type Session = { actor: string; sid: string | null; managed?: boolean }
 export type Store = { id: string; owner_uid: string; time_zone?: string; allow_negative_stock?: boolean }
 export type Identified = { id: string }
 type Named = Identified & { name: string }

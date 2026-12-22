@@ -33,6 +33,8 @@ it('opens the seller lab and the POS through the cloud app without a network req
   localStorage.setItem('lensy-lang', 'en')
   history.replaceState({}, '', '/lab?qaRole=seller')
   await import('../src/main')
+  // Wait for the lazy app import itself before timing the DOM assertion.
+  await vi.dynamicImportSettled()
 
   await vi.waitFor(() => {
     const status = document.querySelector<HTMLSelectElement>('select[aria-label="Lab Status: DEMO029"]')
@@ -42,8 +44,9 @@ it('opens the seller lab and the POS through the cloud app without a network req
 
   history.pushState({}, '', '/')
   window.dispatchEvent(new PopStateEvent('popstate'))
+  await vi.dynamicImportSettled()
   await vi.waitFor(() => {
     expect(document.body.textContent).toContain('Select Product Category')
   }, { timeout: 5000 })
   expect(fetch).not.toHaveBeenCalled()
-}, 14000)
+}, 30000)

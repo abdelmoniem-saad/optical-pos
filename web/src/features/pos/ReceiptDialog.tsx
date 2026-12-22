@@ -43,6 +43,9 @@ export function ReceiptDialog({ order }: { order: CompletedOrder }) {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
       <div className="w-full max-w-2xl rounded-2xl bg-white p-5 shadow-xl">
         <div className="mb-3 text-center">
+          {order.changedNumber && <p role="alert" className="mb-2 rounded-lg bg-warning-bg p-2 text-sm font-semibold text-amber-900">
+            {t('Order number changed to')} #{order.invoiceNo}
+          </p>}
           <div className="text-lg font-bold text-success">
             ✓ {order.isUpdate ? t('Order Updated') : t('Order Saved')}
           </div>

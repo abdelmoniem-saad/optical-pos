@@ -1,7 +1,55 @@
 # Register storage and rules
 
-Phase 2 supplies the local write path. The cloud build does not open this database.
-The register UI, PIN verification and authenticated sync worker come later.
+Phase 2 supplies the local write path and Phase 3b connects the screens.
+The cloud build does not open this database. Setup, backups and the authenticated
+sync worker are Phase 4 work. Keep test data separate from the shop.
+
+## Running Phase 3b
+
+From `web/`, `npm run dev:register` uses loopback port 5175. A new profile
+shows the setup notice. `npm run build:register` produces `dist-register/`
+and `npm run test:register:browser` uses that build in headless Chrome.
+Set `CHROME_PATH` if Chrome is installed elsewhere. The smoke test uses a
+temporary profile, creates a sample shop and then refuses HTTP requests for
+the application files. It exercises a cached boot, PIN lock, two windows,
+draft recovery, checkout, re-checkout, an exam, a local photo and a reload.
+There is no demo account, seeding route or sample PIN in the shipping app.
+
+The default `npm run build` remains the cloud build. Keep the register on
+its own permanent origin and Chrome profile when provisioning becomes available.
+The same Windows user, hostname, scheme and port matter for every launch.
+An empty profile does not mean the old profile's data was erased.
+
+## Identity and UI
+
+- Each window creates one local backend and one non-persisted TanStack client.
+  The shared permissions provider reads the live local permissions. Expired
+  and stranded registers retain viewing and reprints. The write transaction
+  rechecks permissions and licence independently.
+- Only active staff with a local store role are listed. The PIN is verified
+  with PBKDF2-SHA256 and a random salt. Only the `credentials` store contains
+  the verifier. Five failures start a one-minute lockout, doubling to 30
+  minutes. PIN reset and access changes revoke live sessions atomically.
+  The user signs in again after a reset. Staff can change their own PIN with
+  their current PIN. Staff editors can reset non-admins. Only the owner can
+  reset other admins. The owner's own change requires online reauthentication
+  and a matching owner id through migration 033.
+- An open `session:<sid>` in `meta` supports revocation and audit recovery
+  only. It cannot sign in a window. Boot waits 500 ms for live claims before
+  closing unclaimed sessions. Phase 4 should call `device.reap()` when acquiring
+  the sync lock. Exclude session markers and credentials from backups.
+- The default lock delay is five minutes. Settings accepts a custom number of
+  minutes. Locking, changing routes and hiding the page flush the draft.
+  Successful checkout prints from stored rows. An open second window with the
+  same checkout key receives the saved receipt. A different checkout using a
+  taken number gets a new number and a visible receipt notice.
+- Local photos use random paths, a JPEG and a 320-pixel thumbnail. A referenced
+  photo becomes pending at commit. Voiding never removes it. Photo upload,
+  retention and QR capture are deferred to Phase 4. Note read receipts are
+  local only.
+- The update prompt takes the sync lock and an exclusive commit lock. The
+  future sync worker must release its lock for an update. A window must
+  never wait for the network to commit a sale.
 
 ## Integration
 
@@ -12,6 +60,8 @@ The register UI, PIN verification and authenticated sync worker come later.
    and the server's sequence floor. Seed `nextSeq` from `ackedSeq + 1`.
    Import the protected staff markers and use `seedInvoices` to raise the
    invoice counter. The defaults in an empty database are for a new log.
+   Seed PINs only after authenticated setup. The owner's own credential
+   must be a fresh PIN. Set the register device marker at provisioning.
 3. Pass the signed-in window's `{actor, sid}` to
    `commit(db, session, kind, input)`. The TypeScript input for each kind
    lives in `build.ts`. The resulting wire types live in `ops.ts`. Use
@@ -57,6 +107,7 @@ The SQL runner requires an empty, disposable database.
 
 ```sh
 npx vitest run src/lib/register
+npx vitest run src/data/backend/local
 node scripts/gen-rules-parity.mjs
 npm run test:db:local
 ```

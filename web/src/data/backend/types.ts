@@ -15,7 +15,7 @@ import type {
 } from '../sales'
 import type { SearchResults } from '../search'
 import type {
-  Purchase, PurchaseInsert, PurchaseItemInsert, PurchaseItemRow, PurchasePayment,
+  Purchase, PurchaseInsert, PurchaseItem, PurchaseItemInsert, PurchaseItemRow, PurchasePayment,
   PurchasePaymentInsert, Supplier, SupplierInsert,
 } from '../suppliers'
 import type { DayBounds, ShiftClose, ZReportResult } from '../zreport'
@@ -23,6 +23,7 @@ import type { DayBounds, ShiftClose, ZReportResult } from '../zreport'
 // Only the identity fields used by the shared screens. Local sign-in will
 // supply an actor without manufacturing a cloud access token.
 export type Actor = { id: string; email?: string; user_metadata?: Record<string, unknown> }
+export type LocalDevice = ReturnType<typeof import('./local/index').createLocal>
 export type AppSession = { user: Actor }
 export type NewStaff = {
   username: string
@@ -146,7 +147,7 @@ export interface Backend {
     update(input: Update<SupplierInsert>): Promise<void>
     remove(id: string): Promise<number>
     purchases(supplierId?: string): Promise<Purchase[]>
-    addPurchase(input: PurchaseInsert): Promise<Purchase>
+    addPurchase(input: PurchaseInsert, items?: PurchaseItem[]): Promise<Purchase>
     items(purchaseId: string): Promise<PurchaseItemRow[]>
     addItems(rows: PurchaseItemInsert[]): Promise<void>
     receive(purchaseId: string): Promise<number>

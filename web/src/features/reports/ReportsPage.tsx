@@ -1,4 +1,5 @@
 import { usePermissions } from '../../data/permissions'
+import { device } from '@backend'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -64,6 +65,7 @@ export function ReportsPage() {
 
   // Period bounds, computed once and shared by the ledger and the report.
   const todayIso = useMemo(() => {
+    if (device) return device.today()
     const d = new Date()
     const p = (n: number) => String(n).padStart(2, '0')
     return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`

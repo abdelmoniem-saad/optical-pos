@@ -1,5 +1,5 @@
 import type { OrderExamination } from '../lib/database.types'
-import { prescriptionImageUrl } from '../lib/storage'
+import { prescriptionImageUrl, useOrderPhotos } from '../lib/storage'
 import { useI18n } from '../i18n/LanguageContext'
 import { useOrderExaminations } from '../data/examinations'
 
@@ -15,6 +15,7 @@ export function ExamList({
   compact?: boolean
 }) {
   const { t } = useI18n()
+  useOrderPhotos(exams.map(e => e.image_path))
   if (!exams.length) return null
 
   if (compact) {
