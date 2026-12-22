@@ -58,7 +58,8 @@ vi.mock('../lib/supabase', () => ({
   },
 }))
 
-import { MONEY_COLUMNS, getNextInvoiceNo, isInvoiceNoConflict, toRpcItems } from './sales'
+import { MONEY_COLUMNS } from './sales'
+import { getNextInvoiceNo, isInvoiceNoConflict, toRpcItems } from './backend/cloud/sales'
 
 beforeEach(() => {
   state.invoiceRows = []

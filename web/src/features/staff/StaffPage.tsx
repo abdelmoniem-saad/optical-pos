@@ -6,7 +6,7 @@ import { ACTIONS, RESOURCES, code, isBypassRoleName, isSuperUsername, resolveCan
 import { useCurrentUser, useUpdateUserRole, useUsers } from '../../data/staff'
 import { useRoles } from '../../data/metadata'
 import { invalidateAccess } from '../../data/refresh'
-import { supabase } from '../../lib/supabase'
+import { backend } from '@backend'
 import { useI18n } from '../../i18n/LanguageContext'
 import { useToast, useConfirm } from '../../components/Feedback'
 import { useOwnerDeactivateStaff } from '../../data/register'
@@ -29,15 +29,7 @@ function AddUserForm({ onClose, storeId }: { onClose: () => void; storeId: strin
     if (busy || !perms.can('staff.create')) return
     setBusy(true); setError(null)
     try {
-      const { data, error: failure } = await supabase.functions.invoke('create-user', {
-        body: { ...f, username:f.username.trim(), role_id:f.role_id || null, store_id:storeId },
-      })
-      if (failure) {
-        const response = (failure as { context?: Response }).context
-        const detail = response ? await response.json().catch(() => null) : null
-        throw new Error(detail?.error ?? failure.message)
-      }
-      if (data?.error) throw new Error(data.error)
+      await backend.staff.create({ ...f, username:f.username.trim(), role_id:f.role_id || null, store_id:storeId })
       await invalidateAccess(qc); onClose()
     } catch (e) { setError(message(e)) } finally { setBusy(false) }
   }
@@ -112,9 +104,8 @@ function AccessControl() {
     if (!newName.trim() || creating) return
     setCreating(true); setError(null); setSaved(false)
     try {
-      const { data,error } = await supabase.rpc('create_staff_role',{ p_name:newName.trim() })
-      if (error) throw error
-      await invalidateAccess(qc); setRoleSelection(data.id); setNewName(''); setMode('position'); setSaved(true)
+      const roleId = await backend.staff.createRole(newName.trim())
+      await invalidateAccess(qc); setRoleSelection(roleId); setNewName(''); setMode('position'); setSaved(true)
     } catch (e) { setError(message(e)) } finally { setCreating(false) }
   }
   return <div className="space-y-4">

@@ -5,29 +5,16 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import type { Session, User } from '@supabase/supabase-js'
-import { supabase } from './supabase'
+import type { AppSession, Actor } from '../data/backend/types'
+import { backend } from '@backend'
 import { queryClient } from './queryClient'
 import { clearPosDraft } from './posDraft'
 
-// This module intentionally co-locates the AuthProvider with its hook/helpers
-// (useAuth, usernameToEmail, displayName).
 /* eslint-disable react-refresh/only-export-components */
 
-// Staff log in with a username, but Supabase Auth keys on email. We map
-// "admin" -> "admin@<domain>" unless the input already looks like an email.
-// The admin sets this same domain when creating users in the Supabase dashboard.
-const EMAIL_DOMAIN =
-  (import.meta.env.VITE_AUTH_EMAIL_DOMAIN as string | undefined) ?? 'lensypos.local'
-
-export function usernameToEmail(input: string): string {
-  const v = input.trim()
-  return v.includes('@') ? v : `${v}@${EMAIL_DOMAIN}`
-}
-
 type AuthState = {
-  session: Session | null
-  user: User | null
+  session: AppSession | null
+  user: Actor | null
   loading: boolean
   signIn: (username: string, password: string) => Promise<void>
   signOut: () => Promise<void>
@@ -36,29 +23,26 @@ type AuthState = {
 const AuthContext = createContext<AuthState | undefined>(undefined)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session | null>(null)
+  const [session, setSession] = useState<AppSession | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     // Hydrate from any persisted session, then subscribe to changes.
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session)
+    let active = true
+    void backend.auth.session().then((value) => {
+      if (!active) return
+      setSession(value)
       setLoading(false)
     })
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, next) => {
-      setSession(next)
-    })
-    return () => sub.subscription.unsubscribe()
+    const unsubscribe = backend.auth.onChange(setSession)
+    return () => {
+      active = false
+      unsubscribe()
+    }
   }, [])
 
-  async function signIn(username: string, password: string) {
-    const email = usernameToEmail(username)
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
-    if (error) throw error
-  }
-
   async function signOut() {
-    await supabase.auth.signOut()
+    await backend.auth.signOut()
     // Don't leave another staff member's data cached on a shared tablet.
     clearPosDraft()
     queryClient.clear()
@@ -71,7 +55,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ session, user: session?.user ?? null, loading, signIn, signOut }}
+      value={{ session, user: session?.user ?? null, loading, signIn: backend.auth.signIn, signOut }}
     >
       {children}
     </AuthContext.Provider>
@@ -85,7 +69,7 @@ export function useAuth(): AuthState {
 }
 
 /** Display name for the signed-in user, from auth metadata or email local-part. */
-export function displayName(user: User | null): string {
+export function displayName(user: Actor | null): string {
   if (!user) return ''
   const meta = user.user_metadata ?? {}
   return (

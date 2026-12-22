@@ -1,9 +1,10 @@
-import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
+import type { PersistQueryClientProviderProps } from '@tanstack/react-query-persist-client'
+import { defaultShouldDehydrateQuery, MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
 import { createSyncStoragePersister } from '@tanstack/query-sync-storage-persister'
 import { CHECKOUT_MUTATION_KEY, checkoutKeyOf, isCheckoutQueued } from './offlineMutations'
 import { markFailed, markLost, markQueued, markSaved, reconcileJournal } from './checkoutJournal'
 import { createSaleMutationFn } from '../data/sales'
-import { invalidateSales } from '../data/refresh'
+import { ACCESS_READS, invalidateSales } from '../data/refresh'
 import { isAuthDenial } from '../data/permissionModel'
 
 // Access is no longer polled every 15 s (see data/permissions.tsx). The poll's
@@ -103,10 +104,22 @@ export function reconcileCheckoutJournal(): void {
 }
 
 // Persist the cache to localStorage so reads survive a reload / brief offline.
-// Full offline-write support (queue + sync) is Phase 7.
 export const persister = createSyncStoragePersister({
   storage: window.localStorage,
   key: 'lensy-query-cache',
 })
 
 export const PERSIST_MAX_AGE = 24 * 60 * 60_000 // 24h
+
+// The pre-3a checkout queue shares this cache with reads. Changing the
+// buster or key would discard checkouts persisted by the previous build.
+export const cloudPersistence: PersistQueryClientProviderProps['persistOptions'] = {
+  persister,
+  maxAge: PERSIST_MAX_AGE,
+  buster: 'access-029',
+  dehydrateOptions: {
+    shouldDehydrateQuery: q => !ACCESS_READS.includes(String(q.queryKey[0]) as never) && defaultShouldDehydrateQuery(q),
+    // Only checkout has a default mutation function after reload.
+    shouldDehydrateMutation: m => m.options.mutationKey?.[0] === CHECKOUT_MUTATION_KEY[0] && m.state.isPaused,
+  },
+}

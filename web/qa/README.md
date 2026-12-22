@@ -6,6 +6,14 @@ Run from `web`:
 npm run dev -- --config qa/vite.config.ts --host 127.0.0.1 --port 5174
 ```
 
+Run the two automated startup checks independently from the regular Vitest
+suite. They exercise the register marker guard, seller permissions in Lab and
+navigation to the POS with the in-memory fixture.
+
+```sh
+npx vitest run --config qa/vite.config.ts qa/cloud.test.ts
+```
+
 This configuration substitutes an in-memory Supabase fixture. It does not use
 production credentials or send database writes. The normal production build
 does not use this configuration. Reloading resets the fixture. Use

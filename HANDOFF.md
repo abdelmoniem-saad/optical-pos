@@ -2,7 +2,7 @@
 
 Read this first if you are picking the project up with no history. It says what
 is live, what is waiting, what comes next and how to work in this repository
-without tripping over its quirks. Last updated 2026-11-28 (Phase 1b built).
+without tripping over its quirks. Last updated 2026-12-22 (Phase 3a built locally).
 
 ## 1. What the project is
 
@@ -70,8 +70,8 @@ Other background in `docs/offline-v2/`: `critique.md` (review of revision 1) and
 | 0b | 031 | - | Live |
 | 1a | 032 + 033 + read-only phone client + create-user 409 | - | Live (PR #5) |
 | 1b | 034 `register_ingest` (23 writers, undo log, revert, export) - written and tested, kept on its branch, applied only in Phase 4 | - | Built (draft PR #7) |
-| 3a | Cloud half of the data seam (refactor, ships live) | 6-9 | **Next** |
-| 2 | PC database and rules (`lib/register/*`) | 12-16 | |
+| 3a | Cloud half of the data seam | 6-9 | Built locally on `codex/offline-v2-phase3a`, pending review and release |
+| 2 | PC database and rules (`lib/register/*`) | 12-16 | **Next development milestone** |
 | 3b | Register shell, PIN lock screen, local backend | 12-18 | |
 | 4 | Sync, setup, backup/restore, phone status, QR photo drop, parity test; then 034 applied | 15-21 | |
 | - | Dry run on a test store, cutover, 2-week pilot | - | |
@@ -104,14 +104,29 @@ user and Chrome profile. Unanswered items keep the defaults in brackets.
 - Later branches that need 034 (Phase 4's parity test) should branch from or
   merge `offline-v2-phase1b`.
 
-### Next: Phase 3a
+### Phase 3a release and Phase 2 development
 
-Design section 2.2 (data seam) and section 8's Phase 3a row and tests: split the
-cloud data access behind a backend interface so the register's local backend can
-replace it later. A pure refactor that ships live; existing vitest must stay
-green, plus `backendSeam.test.ts` (only `data/backend/cloud/**` and four
-cloud-only files import `lib/supabase`). Phase 2 (the PC database and rules) can
-start in parallel; it does not touch the cloud build.
+- Phase 3a starts from `origin/main` at `bfe76c6`. It requires schema 33 and
+  has no SQL, Edge Function or register provisioning step. Keep 034 on PR #7.
+- Shared screens and hooks use `@backend`. The contract lives in
+  `web/src/data/backend/types.ts`. `web/backendPlugin.ts` selects the cloud
+  implementation for the app, tests and QA. Omit `VITE_DATA_MODE` or use
+  `cloud`. Register builds are refused until Phase 3b.
+- Preserve `sale-checkout`, the checkout variables, `lensy-query-cache` and
+  `access-029`. `checkoutUpgrade.test.ts` replays a synthetic checkout persisted
+  with the previous build. `backendSeam.test.ts` enforces the four documented
+  cloud-only exceptions. See design sections 2.2 and 8.
+- Local checks passed with 379 Vitest tests, two isolated QA tests and 729
+  pgTAP assertions through 033 on PostgreSQL 18. TypeScript and the production
+  PWA build passed. The existing shim lint warning remains.
+- Review via PR and wait for CI. Deploy the cloud client at closing with every
+  checkout journal empty. Verify a reload, sign-in, invoice reopening and Lab
+  with the shop online. Never clear browser data to empty a journal.
+- Phase 2 can proceed independently. Start with exact money calculations and
+  shared SQL parity vectors, then the IndexedDB transaction that writes the
+  operation, sequence and local changes together. Follow design sections 2.3–2.7,
+  the Phase 2 tests in section 8 and `docs/offline-v2/034-contract.md`.
+  Keep this code out of the cloud build.
 
 ## 4. How to work here
 
@@ -125,6 +140,7 @@ messages end with the Co-Authored-By line; PR bodies with the Claude Code line.
 ```sh
 cd web
 npx tsc -b && npx vitest run && npx oxlint && npm run build
+npx vitest run --config qa/vite.config.ts qa/cloud.test.ts
 npm run db:local          # once: starts a throwaway local Postgres (Windows, embedded)
 npm run test:db:local     # recreates database "lensy", applies 000-NNN, runs every gate
 ```

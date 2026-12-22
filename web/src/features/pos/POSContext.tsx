@@ -8,11 +8,10 @@ import {
   type ReactNode,
 } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { supabase } from '../../lib/supabase'
+import { backend } from '@backend'
 import { findCheckout, isCheckoutQueued, whenCheckoutQueued } from '../../lib/offlineMutations'
 import { wasQueued } from '../../lib/checkoutJournal'
 import {
-  nextInvoiceNo,
   useCreateSale,
   useUpdateSaleFull,
   type CartLine,
@@ -21,7 +20,6 @@ import {
 import { checkoutErrorMessage as describeCheckoutError, recheckoutProblem } from './checkoutErrors'
 import { useAddCustomer, useUpdateCustomer } from '../../data/customers'
 import { resolveStaffUserId } from '../../data/staff'
-import { isMissingPaymentLedger } from '../../data/salesPayments'
 import { addMissingOrderMetadata } from '../../data/metadata'
 import { findOrderImages } from '../../lib/storage'
 import { useStoreId } from '../../lib/licensing'
@@ -362,24 +360,10 @@ export function POSProvider({ children }: { children: ReactNode }) {
 
   /** Entering the cart keeps the SAME invoice number - never burn a new one. */
   async function enterAfterCustomer(customer: Customer) {
-    let invoiceNo = ref.current.invoiceNo
-    if (invoiceNo && !ref.current.savedSale) {
-      try {
-        const { data: existing } = await supabase
-          .from('sales')
-          .select('id')
-          .eq('invoice_no', invoiceNo)
-          .limit(1)
-        if (existing && existing.length > 0) {
-          invoiceNo = ''
-        }
-      } catch {
-        // ignore check error
-      }
-    }
-    if (!invoiceNo) {
-      invoiceNo = await nextInvoiceNo()
-    }
+    const { invoiceNo: previous, savedSale } = ref.current
+    const invoiceNo = savedSale && previous
+      ? previous
+      : await backend.sales.reserveInvoice(user?.id ?? null, previous)
     patch({ customer, invoiceNo, step: 'cart' })
   }
 
@@ -447,48 +431,6 @@ export function POSProvider({ children }: { children: ReactNode }) {
   const setOrderImage = (slot: 'rx' | 'frame', path: string | null) =>
     patch(slot === 'rx' ? { rxImagePath: path } : { frameImagePath: path })
 
-  /** Find an existing Frame product by name, or create a zero-priced one. */
-  async function findOrCreateFrame(name: string): Promise<Product | null> {
-    const raw = name.trim()
-    if (!raw) return null
-    // Strip trailing parenthetical details (e.g. "RayBan RB2140 (Black)" -> "RayBan RB2140")
-    const clean = raw.split(' (')[0].trim() || raw
-    try {
-      const { data: existing } = await supabase
-        .from('inventory')
-        .select('*')
-        .eq('category', 'Frame')
-        .ilike('name', clean)
-        .limit(1)
-        .returns<Product[]>()
-      if (existing && existing.length) return existing[0]
-
-      // Check across any category before attempting creation
-      const { data: anyExisting } = await supabase
-        .from('inventory')
-        .select('*')
-        .ilike('name', clean)
-        .limit(1)
-        .returns<Product[]>()
-      if (anyExisting && anyExisting.length) return anyExisting[0]
-
-      if (!perms.can('inventory.create')) return null
-      const { data: created, error } = await supabase
-        .from('inventory')
-        .insert({ name: clean, category: 'Frame', sale_price: 0, cost_price: 0 })
-        .select()
-        .maybeSingle<Product>()
-      if (error) {
-        console.warn('Could not auto-create frame product in inventory:', error)
-        return null
-      }
-      return created
-    } catch (e) {
-      console.warn('findOrCreateFrame error:', e)
-      return null
-    }
-  }
-
   /** Add New-frame lines from examinations into the cart (runs at checkout). */
   async function addNewFramesFromExams(
     cart: CartLine[],
@@ -498,7 +440,7 @@ export function POSProvider({ children }: { children: ReactNode }) {
     for (const exam of examinations) {
       if (exam.frame_status === 'New' && exam.frame_info) {
         try {
-          const frame = await findOrCreateFrame(String(exam.frame_info))
+          const frame = await backend.inventory.findOrCreateFrame(String(exam.frame_info), perms.can('inventory.create'))
           if (frame && !next.some((i) => i.product_id === frame.id)) {
             next = addLine(next, frame)
           }
@@ -514,27 +456,12 @@ export function POSProvider({ children }: { children: ReactNode }) {
   async function quickAdd(term: string) {
     const t = term.trim()
     if (!t) return
-    // Exact SKU first, then name contains. Mirrors find_product_by_name_or_sku.
-    let { data } = await supabase
-      .from('inventory')
-      .select('*')
-      .ilike('sku', t)
-      .limit(1)
-      .returns<Product[]>()
-    if (!data || !data.length) {
-      const res = await supabase
-        .from('inventory')
-        .select('*')
-        .ilike('name', `%${t}%`)
-        .limit(1)
-        .returns<Product[]>()
-      data = res.data ?? []
-    }
-    if (!data.length) {
+    const product = await backend.inventory.quickFind(t)
+    if (!product) {
       patch({ error: `Product not found: ${t}` })
       return
     }
-    patch({ cartItems: addLine(ref.current.cartItems, data[0]), error: null })
+    patch({ cartItems: addLine(ref.current.cartItems, product), error: null })
   }
 
   const addProduct = (p: Product) =>
@@ -804,37 +731,7 @@ export function POSProvider({ children }: { children: ReactNode }) {
   const loadSale = async (saleId: string) => {
     patch({ busy: true, error: null })
     try {
-      const { data: sale, error } = await supabase
-        .from('sales')
-        .select('*')
-        .eq('id', saleId)
-        .single<Sale>()
-      if (error) throw error
-
-      const [
-        { data: itemRows, error: itemsErr },
-        { data: examRows },
-        { data: payRows, error: payErr },
-      ] = await Promise.all([
-        supabase.from('sale_items').select('*').eq('sale_id', saleId),
-        supabase.from('order_examinations').select('*').eq('sale_id', saleId),
-        supabase.from('sale_payments').select('method, amount').eq('sale_id', saleId),
-      ])
-      if (itemsErr) throw itemsErr
-      // The tenders are the re-checkout's DESIRED state (030), so a ledger we
-      // could not read must not be guessed at (a pre-011 database has no
-      // table and falls back below).
-      if (payErr && !isMissingPaymentLedger(payErr)) throw payErr
-
-      let cust: Customer | null = null
-      if (sale.customer_id) {
-        const { data } = await supabase
-          .from('customers')
-          .select('*')
-          .eq('id', sale.customer_id)
-          .maybeSingle<Customer>()
-        cust = data
-      }
+      const { sale, itemRows, examRows, payRows, cust, productCat } = await backend.sales.load(saleId)
 
       // Line discounts are NOT restored into the cart: sales.discount is the
       // whole discount (line + header, price_cart since 030) and loads as the
@@ -855,16 +752,6 @@ export function POSProvider({ children }: { children: ReactNode }) {
       // an exam category (inferLoadedCategory) - prescriptions must never be
       // hidden just because a legacy product row has an odd/unknown category.
       const hasExams = (examRows?.length ?? 0) > 0
-      let productCat: string | null = null
-      const firstPid = cartItems[0]?.product_id
-      if (firstPid) {
-        const { data: p } = await supabase
-          .from('inventory')
-          .select('category')
-          .eq('id', firstPid)
-          .maybeSingle()
-        productCat = p?.category ?? null
-      }
       const category = inferLoadedCategory(productCat, hasExams)
 
       const amountPaid = Number(sale.amount_paid ?? 0)

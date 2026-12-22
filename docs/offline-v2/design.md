@@ -65,7 +65,7 @@ Rejected alternatives, unchanged from revision 1's analysis: row upserts (v1; re
 
 ### 2.2 Data seam
 
-Counted in non-test `src/`: 119 `.from(` plus 34 `.rpc(` call sites in 22 files; 24 files import `lib/supabase` (sales.ts 39, suppliers.ts 15, inventory.ts 13, POSContext.tsx 12, customers.ts 12, PlatformPage.tsx 8, and the rest).
+Phase 3a is implemented locally on `codex/offline-v2-phase3a`, pending cloud release. At `bfe76c6`, 25 application modules imported `lib/supabase`. The 21 shared modules now use the cloud backend through `@backend`. The four cloud-only exceptions are listed below. The register implementation and register build remain Phase 3b work.
 
 - `src/data/backend/types.ts` defines `Backend`, grouped by area, including an `auth` area (signIn, signOut, session, onChange).
 - `src/data/backend/cloud/*.ts` holds today's `queryFn`/`mutationFn` bodies, moved verbatim. Hooks keep their names, query keys and invalidation groups (`data/refresh.ts`).
