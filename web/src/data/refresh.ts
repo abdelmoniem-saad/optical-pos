@@ -7,7 +7,8 @@ export const SALE_READS = [
   'order_examinations', 'past_examinations', 'global-search', 'm-order',
   'inventory', 'stock',
 ] as const
-export const ACCESS_READS = ['my-permissions', 'current-user', 'users', 'roles', 'role_permissions', 'user_permissions', 'my-store-id', 'my-license', 'is-platform-admin'] as const
+export const ACCESS_READS = ['my-permissions', 'current-user', 'users', 'roles', 'role_permissions', 'user_permissions',
+  'my-store-id', 'my-license', 'is-platform-admin', 'register-status', 'register-flags'] as const
 function refresh(qc: QueryClient, keys: readonly string[]) {
   return Promise.all(keys.map(key => qc.invalidateQueries({ queryKey: [key] })))
 }

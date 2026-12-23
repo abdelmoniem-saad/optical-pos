@@ -79,6 +79,30 @@ export function registerClient(db: RegisterDB, credential: Credential): Transpor
     }
   }
   return {
+    photos: {
+      ticket: (invoice, slot) => request(async () => {
+        const { data, error } = await client.rpc('register_photo_ticket', { p_invoice: invoice, p_slot: slot })
+        if (error) throw error
+        return data
+      }),
+      open: () => request(async () => {
+        const { data, error } = await client.rpc('register_photo_tickets_open')
+        if (error) throw error
+        return data
+      }),
+      download: path => request(async () => {
+        const { data, error } = await client.storage.from('prescriptions').download(path)
+        if (error) throw { status: error.status ?? error.statusCode }
+        return data
+      }),
+      finish: (path, id) => request(async () => {
+        if (path !== 'drop/' + credential.storeId + '/' + id + '.jpg') throw { status: 400 }
+        const removed = await client.storage.from('prescriptions').remove([path])
+        if (removed.error) throw removed.error
+        const { error } = await client.rpc('register_photo_fetched', { p_id: id })
+        if (error) throw error
+      }),
+    },
     send: body => request(async () => {
       const rpc = body.p_ops ? 'register_ingest' : 'register_ping'
       const { data, error, status } = await client.rpc(rpc, body)

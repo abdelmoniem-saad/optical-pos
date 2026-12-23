@@ -1,7 +1,7 @@
 # Register storage and rules
 
 Phase 2 supplies the local write path, Phase 3b connects the screens and
-Phase 4 adds a local sync worker, owner setup and recovery. The cloud build
+Phase 4 adds a local sync worker, owner setup, recovery and phone photos. The cloud build
 does not open this database. Keep test data separate from the shop.
 
 ## Running the register
@@ -45,8 +45,38 @@ An empty profile does not mean the old profile's data was erased.
   taken number gets a new number and a visible receipt notice.
 - Local photos use random paths, a JPEG and a 320-pixel thumbnail. A referenced
   photo becomes pending at commit. Voiding never removes it. Upload starts
-  after the referencing operation is acknowledged. Retention and QR capture
-  are pending. Note read receipts are local only.
+  after the referencing operation is acknowledged. The register keeps a
+  replaced pending photo until the replacement is acknowledged, then drops
+  it without upload. On an explicit refusal or park, the worker sets the
+  affected pending images aside for review. Long-term retention is pending.
+  Note reads are local only.
+
+## QR photos and owner status
+
+- The cloud site at `VITE_CLOUD_URL` and the register at
+  `VITE_REGISTER_ORIGIN` must have separate HTTPS origins. Both builds must
+  point to the same Supabase project. Override the register build's QR base
+  with the test web origin for a rehearsal. Changing the web address needs
+  a register rebuild. Changing the register origin needs a data migration.
+- Use the 033 ticket RPCs and deploy `register-photo-drop` with the matching
+  function config. Only this function accepts a ticket without a JWT.
+  `create-user` and `create-register` still require authentication.
+  Never send the service key to the phone or PC. The QR fragment contains
+  the ticket and slot only. The phone sends a JPEG of up to 1 MiB with the
+  ticket in a header. Avoid logging that header. Use synthetic images in QA.
+- The elected worker checks requests on sync and every five seconds while
+  a QR is displayed. The local binding includes actor, draft key or sale id,
+  invoice, previous path, slot and epoch. A matching upload becomes a local
+  draft before cleanup. The PC confirms the attachment through the existing
+  checkout or history path. Confirmation can be resumed after a reload.
+- The RPC spends the ticket before Storage finishes. An early download
+  failure is retried. After an uncertain phone response check the PC, then
+  get a new code if necessary. Include storage failures and abandoned drops
+  in the rehearsal. The existing prescriptions bucket is public. Treat
+  paths as sensitive. Do not use real patient photos in a dry run.
+- The owner view uses `register_status` and `register_flags(50)` from 033.
+  These reads stay out of the cloud query cache on disk. The queue and oldest
+  timestamp are the PC's last report, which can be stale.
 
 ## Synchronization
 
@@ -175,11 +205,22 @@ The SQL runner requires an empty, disposable database.
 ```sh
 npx vitest run src/lib/register
 npx vitest run src/data/backend/local
+npm run build
+npm run test:phone:browser
+npm run build:register
+npm run test:register:browser
+npm run test:register:browser -- --qr
 node scripts/gen-rules-parity.mjs
 npm run test:db:local
 ```
 
-The tests use synthetic shop data. `tradingDay.test.ts` serializes the PC
+The browser checks use disposable Chrome profiles and synthetic records.
+The phone test needs Node with native TypeScript stripping. Build with a
+test Supabase URL and public key. External connections are blocked during
+the tests. The phone check uses the actual request handler with fake storage.
+The QR test supplies simulated Auth, ticket and Storage HTTP responses.
+
+`tradingDay.test.ts` serializes the PC
 outbox and expected reports into `supabase/tests/034_register_parity_test.sql`.
 Vitest rejects a stale file. To regenerate intentionally, run that test with
 `GENERATE_REGISTER_PARITY=1`, review the SQL and rerun the database suite.

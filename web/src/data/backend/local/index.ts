@@ -6,6 +6,7 @@ import { catalog } from './catalog'
 import { orders, zone } from './orders'
 import { dayAt } from '../../../lib/register/rules/time'
 import { photos } from './photos'
+import { phonePhotos } from '../../../lib/register/photoDrop'
 import { reporting } from './reports'
 import { shop } from './shop'
 import { createWindow } from './session'
@@ -20,6 +21,7 @@ export function createLocal(db: RegisterDB) {
   } satisfies Backend
   return {
     ...local, backend: api as Backend, cache,
+    phone: phonePhotos(db, local.session, cache),
     backups: {
       folder: (): Promise<Folder | undefined> => db.get('meta', 'backupFolder'),
       choose: () => chooseFolder(db),

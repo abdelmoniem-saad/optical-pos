@@ -23,7 +23,7 @@ export function access(local: Local) {
   return {
     auth: local.auth,
     schema: { async version() { return (await db.get('meta', 'register'))?.schemaVersion ?? null } },
-    register: { async status() { return null }, revoke: unavailable, deactivateStaff: unavailable },
+    register: { async status() { return null }, flags: unavailable, revoke: unavailable, deactivateStaff: unavailable },
     licensing: {
       async current() {
         const [license, clock, store] = await Promise.all(['license', 'clock', 'store'].map(k => db.get('meta', k)))

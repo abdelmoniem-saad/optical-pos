@@ -1,28 +1,7 @@
 import type { Backend } from '../types'
 import type { Local } from './session'
-
-function suffix() {
-  const alphabet = 'abcdefghijklmnopqrstuvwxyz234567'
-  return Array.from(crypto.getRandomValues(new Uint8Array(16)), n => alphabet[n & 31]).join('')
-}
-
-async function jpeg(file: File) {
-  const image = await createImageBitmap(file)
-  try {
-    const encode = (edge: number) => {
-      const scale = Math.min(1, edge / Math.max(image.width, image.height))
-      const canvas = document.createElement('canvas')
-      canvas.width = Math.max(1, Math.round(image.width * scale))
-      canvas.height = Math.max(1, Math.round(image.height * scale))
-      const ctx = canvas.getContext('2d')
-      if (!ctx) throw new Error('Image unavailable')
-      ctx.drawImage(image, 0, 0, canvas.width, canvas.height)
-      return new Promise<Blob>((resolve, reject) =>
-        canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Photo compression failed')), 'image/jpeg', 0.82))
-    }
-    return { full: await encode(1600), thumb: await encode(320) }
-  } finally { image.close() }
-}
+import { compressPhoto } from '../../../lib/orderPhoto'
+import { photoPath } from '../../../lib/register/photoDrop'
 
 export function photos(local: Local) {
   const { db, session } = local
@@ -43,9 +22,8 @@ export function photos(local: Local) {
     async uploadOrderImage(file, invoiceNo, slot, storeId) {
       const actor = session()
       if (!storeId || (await db.get('meta', 'store')).id !== storeId) throw new Error('Incorrect store')
-      const safe = invoiceNo.replace(/[^\w-]/g, '') || 'order'
-      const path = 'store/' + storeId + '/orders/' + safe + '-' + slot + '-' + suffix() + '.jpg'
-      const images = await jpeg(file)
+      const path = photoPath(storeId, invoiceNo, slot)
+      const images = await compressPhoto(file, slot, 'capture')
       if (session() !== actor) throw new Error('Register locked')
       await db.add('images', { path, status: 'draft', ...images, createdAt: Date.now() })
       await cache(path)

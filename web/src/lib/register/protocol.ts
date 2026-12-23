@@ -30,7 +30,14 @@ export type Envelope = {
 export type Reply = Envelope | {
   current: false; reason: 'replaced' | 'quarantined' | 'revoked'; conflict?: { s: number }
 }
+export type DropTransport = {
+  ticket(invoice: string, slot: 'rx' | 'frame'): Promise<{ ticket: string; expires_at: string }>
+  open(): Promise<{ id: string; invoice_no: string; slot: string; path: string; used_at: string }[]>
+  download(path: string): Promise<Blob>
+  finish(path: string, id: string): Promise<void>
+}
 export type Transport = {
+  photos?: DropTransport
   send: (body: Request) => Promise<Reply>
   upload: (path: string, photo: Blob) => Promise<void>
 }

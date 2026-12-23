@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { backend } from '@backend'
 import { invalidateAccess } from './refresh'
 export { parseRegisterStatus } from './registerStatus'
+export type { RegisterFreshness } from './registerStatus'
 
 /**
  * The owner's phone side of the register (offline-v2 design 2.8, migration 033).
@@ -9,8 +10,7 @@ export { parseRegisterStatus } from './registerStatus'
  * When a shop records on its register PC (stores.register_only), the cloud is
  * a read-only copy and the phone keeps only the owner's two levers: revoke the
  * register (a stolen or lost PC) and switch a staff member off (the PC applies
- * it when it next connects). Plus one line saying when the PC last synced
- * (owner decision 12); the full banner and Flags page are Phase 4.
+ * it when it next connects). The banner and flag summaries are read-only.
  *
  * Every call here is reached only while my_permissions() says read_only, which
  * only a 033 database can say, so none of this runs in a shop without a
@@ -18,18 +18,21 @@ export { parseRegisterStatus } from './registerStatus'
  * hide instead of failing.
  */
 
-export type RegisterFreshness = {
-  /** When the PC last delivered ops (falls back to its last contact). */
-  lastSyncAt: string | null
-  /** Ops the PC reported as not yet sent, or null when it has not said. */
-  pending: number | null
+export function useRegisterFlags(store: string) {
+  return useQuery({
+    queryKey: ['register-flags', store],
+    queryFn: backend.register.flags,
+    retry: false,
+    gcTime: 0,
+    refetchInterval: 2 * 60_000,
+  })
 }
 
 /** Freshness of the store's register. Only asked while `enabled` (read-only
  *  sessions); a database without register_status() resolves to null. */
-export function useRegisterStatus(enabled: boolean) {
+export function useRegisterStatus(enabled: boolean, store?: string | null) {
   return useQuery({
-    queryKey: ['register-status'],
+    queryKey: ['register-status', store],
     enabled,
     staleTime: 60_000,
     refetchInterval: enabled ? 2 * 60_000 : false,

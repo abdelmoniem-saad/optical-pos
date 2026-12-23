@@ -39,15 +39,32 @@ function notify(db: RegisterDB, change: RegisterChange) {
   } catch (e) { console.warn('Could not notify other register windows', e) }
 }
 
-async function attachments(tx: Tx, op: Operation) {
-  if (op.k !== 'sale.create' && op.k !== 'sale.recheckout' && op.k !== 'sale.header' && op.k !== 'sale.exams') return
-  const paths = op.k === 'sale.exams' ? [] : [op.p.rx_image_path, op.p.frame_image_path]
-  if (op.k !== 'sale.header') paths.push(...op.p.exams.map(row => row.image_path))
+async function orderPhotos(tx: Tx, saleId: string) {
+  const sale = await tx.objectStore('sales').get(saleId)
+  const exams = await tx.objectStore('order_examinations').index('sale_id').getAll(saleId)
+  return new Set<string>([sale.rx_image_path, sale.frame_image_path, ...exams.map(row => row.image_path)].filter(Boolean))
+}
+
+async function applyWithPhotos(tx: Tx, op: Operation) {
+  if (op.k !== 'sale.create' && op.k !== 'sale.recheckout' && op.k !== 'sale.header' && op.k !== 'sale.exams') {
+    return applyOp(tx, op)
+  }
+  // Compare the entire order so an unchanged slot or exam keeps its image.
+  const before = op.k === 'sale.create' ? new Set<string>() : await orderPhotos(tx, op.p.sale_id)
+  await applyOp(tx, op)
+  const paths = await orderPhotos(tx, op.k === 'sale.create' ? op.p.id : op.p.sale_id)
   const images = tx.objectStore('images')
-  for (const path of new Set(paths)) {
-    if (!path) continue
+  for (const path of before) {
+    if (paths.has(path)) continue
     const image = await images.get(path)
-    if (image?.status === 'draft') await images.put({ ...image, status: 'pending', ref_seq: op.s })
+    if (image?.status === 'pending') await images.put({ ...image, replacedAtSeq: op.s })
+  }
+  for (const path of paths) {
+    if (before.has(path)) continue
+    const image = await images.get(path)
+    if (image?.status === 'draft' || (image?.status === 'pending' && image.replacedAtSeq)) {
+      await images.put({ ...image, status: 'pending', ref_seq: op.s, replacedAtSeq: undefined })
+    }
   }
 }
 
@@ -154,8 +171,7 @@ async function transact<K extends WriteKind>(db: RegisterDB, session: Session, k
         op.f = ['tz_mismatch']
         await meta.delete('flagTimeZone')
       }
-      await applyOp(tx, op)
-      await attachments(tx, op)
+      await applyWithPhotos(tx, op)
       await outbox.add(op)
       ops.push(op)
     }

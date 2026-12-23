@@ -9,7 +9,7 @@ export type Row = { id: string; store_id?: string; [key: string]: unknown }
 export type Mirror = Record<MirrorTable, Row[]>
 export type ImageRow = {
   path: string; status: 'pending' | 'set_aside' | 'uploaded'; ref_seq: number; createdAt: number
-  uploadedAt?: number; thumb?: Blob; full?: Blob
+  uploadedAt?: number; replacedAtSeq?: number; thumb?: Blob; full?: Blob
 }
 export type Archive = {
   format: 'lensy-register-backup'; version: 3; createdAt: number; store: Store & { name?: string }
@@ -57,10 +57,10 @@ export async function makeBackup(db: RegisterDB, mode: 'daily' | 'archive' | 'op
   const createdAt = Date.now()
   const photos: ImageRow[] = []
   for (let c = await tx.objectStore('images').openCursor(); c; c = await c.continue()) {
-    const { path, status, ref_seq, createdAt: time, uploadedAt, full, thumb } = c.value
+    const { path, status, ref_seq, createdAt: time, uploadedAt, full, thumb, replacedAtSeq } = c.value
     if (status === 'draft') continue
     if (status === 'uploaded' && (opsOnly || (mode !== 'archive' && (uploadedAt ?? time) < createdAt - 30 * DAY))) continue
-    photos.push({ path, status, ref_seq, createdAt: time, uploadedAt, thumb, full: status === 'uploaded' ? undefined : full })
+    photos.push({ path, status, ref_seq, replacedAtSeq, createdAt: time, uploadedAt, thumb, full: status === 'uploaded' ? undefined : full })
   }
   await tx.done
   const images = []
@@ -100,6 +100,8 @@ export async function readBackup(json: string): Promise<Archive> {
   for (const skipped of data.skipped) validateOperation(skipped)
   data.images = row.images.map((image: Omit<ImageRow, 'full' | 'thumb'> & { full?: string; thumb?: string }) => {
     if (!image.path.startsWith('store/' + data.store.id + '/orders/') ||
+        (image.replacedAtSeq != null && (!Number.isSafeInteger(image.replacedAtSeq) ||
+          image.replacedAtSeq <= image.ref_seq || image.replacedAtSeq >= data.nextSeq)) ||
         !['uploaded','pending','set_aside'].includes(image.status) || (image.status !== 'uploaded' && !image.full) ||
         !Number.isSafeInteger(image.ref_seq) || image.ref_seq < 1 || image.ref_seq >= data.nextSeq) return invalid()
     return { ...image, thumb: decode(image.thumb), full: decode(image.full) }

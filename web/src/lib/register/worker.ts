@@ -3,6 +3,7 @@ import type { RegisterDB } from './db'
 import type { Credential } from './registerClient'
 import { drain, due, snapshot, uploadOne } from './sync'
 import type { Transport } from './protocol'
+import { processPhotos } from './photoDrop'
 
 export const transferLock = (db: RegisterDB) => db.name + ':transfer'
 
@@ -26,6 +27,7 @@ export function startWorker(db: RegisterDB, reap: () => Promise<void>, refresh: 
   let running = false
   let urgent = false
   let dirty = false
+  let poll = false
   let timer: ReturnType<typeof setTimeout> | undefined
   let client: Transport | undefined
   let identity: string | undefined
@@ -45,6 +47,8 @@ export function startWorker(db: RegisterDB, reap: () => Promise<void>, refresh: 
     running = true
     dirty = false
     const force = urgent
+    const checkPhotos = poll
+    poll = false
     urgent = false
     let next = Infinity
     try {
@@ -62,6 +66,12 @@ export function startWorker(db: RegisterDB, reap: () => Promise<void>, refresh: 
         const now = Date.now()
         const sending = due(s, now, force) <= now
         if (sending) await drain(db, client, force, online)
+        if (client.photos && online() && (sending || checkPhotos)) {
+          const current = await snapshot(db)
+          if (['idle', 'held'].includes(current.sync.state)) {
+            await processPhotos(db, client.photos, current.store.id).catch(warn)
+          }
+        }
         const photo = online() ? await uploadOne(db, client) : Infinity
         next = Math.min(due(await snapshot(db), Date.now()), photo)
         if (sending || photo <= Date.now()) {
@@ -86,6 +96,7 @@ export function startWorker(db: RegisterDB, reap: () => Promise<void>, refresh: 
   control.onmessage = e => {
     if (e.data === 'changed') refresh()
     if (e.data === 'now') wake(true)
+    if (e.data === 'photos') { poll = true; wake() }
   }
   window.addEventListener('online', () => wake(true), { signal })
   void navigator.locks.request('lensy-register-sync', { signal }, async () => {

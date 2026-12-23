@@ -162,6 +162,18 @@ async function accept(tx: Tx, s: Snapshot, body: Request, reply: Envelope): Prom
   const verified = reply.more && reply.dup ? Math.min(reply.dup, sent.length) : sent.length
   const ack = Math.min(remote, s.ack + Math.max(verified, Number(parked)))
   if (ack > s.ack) {
+    // 034 can advance the sequence past a refused or vendor-parked edit.
+    // Keep both sides for review, since the cloud may still use the old one.
+    const exceptions = new Set(reply.results.filter(r => r.st === 'refused' || r.st === 'parked').map(r => r.s))
+    if (parked) exceptions.add(s.ack + 1)
+    if (exceptions.size) {
+      const pending = tx.objectStore('images').index('status')
+      for (let c = await pending.openCursor('pending'); c; c = await c.continue()) {
+        if (exceptions.has(c.value.ref_seq) || exceptions.has(c.value.replacedAtSeq)) {
+          await c.update({ ...c.value, status: 'set_aside' })
+        }
+      }
+    }
     await queue.delete(IDBKeyRange.upperBound(ack))
     await meta.put(ack, 'ackedSeq')
     const next = (await queue.openCursor())?.value
@@ -188,7 +200,7 @@ async function exchange(db: RegisterDB, client: Transport, s: Snapshot, body: Re
   try {
     reply = await client.send(body)
   } catch (e) { error = (e as Failure) ?? {} }
-  return atomic(db, ['meta', 'settings', 'outbox'], async tx => {
+  return atomic(db, ['meta', 'settings', 'outbox', 'images'], async tx => {
     const meta = tx.objectStore('meta')
     if ((await meta.get('register')).epoch !== s.register.epoch || await meta.get('ackedSeq') !== s.ack ||
         (s.head && (await tx.objectStore('outbox').get(s.ack + 1))?.i !== s.head.i)) throw new Error('Register changed during sync')
@@ -259,6 +271,16 @@ export async function uploadOne(db: RegisterDB, client: Transport) {
   for (let c = await index.openCursor('pending'); c; c = await c.continue()) {
     const image = c.value
     if (image.status !== 'pending' || !(image.ref_seq > 0 && image.ref_seq <= ack)) continue
+    if (image.replacedAtSeq) {
+      if (image.replacedAtSeq > ack) continue
+      // Another local edit may reattach it after the cursor read.
+      await atomic(db, ['images'], async tx => {
+        const images = tx.objectStore('images')
+        const current = await images.get(image.path)
+        if (current?.status === 'pending' && current.replacedAtSeq === image.replacedAtSeq) await images.delete(image.path)
+      })
+      return now
+    }
     if (image.retryAt > now) { next = Math.min(next, image.retryAt); continue }
     let failure: Failure | undefined
     try {

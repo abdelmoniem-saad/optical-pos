@@ -2,7 +2,7 @@
 
 Read this first if you are picking the project up with no history. It says what
 is live, what is waiting, what comes next and how to work in this repository
-without tripping over its quirks. Last updated 2026-12-23 (Phase 4 sync and trading-day checks built locally).
+without tripping over its quirks. Last updated 2026-12-23 (Phase 4 owner phone and QR photos built locally).
 
 ## 1. What the project is
 
@@ -20,7 +20,7 @@ the owner's phone), built so it can host more stores later.
   logins (`index.ts` does the I/O, `authz.ts` the decisions, tested from
   `web/src/lib/createUser*.test.ts`).
 - Production: Supabase project ref `qhbprvavoudetjbyxrsn`; the web app is a
-  Render static site (`render.yaml`) that rebuilds from `main` on every merge.
+  [Render static site](https://lensy-web.onrender.com/) (`render.yaml`) that rebuilds from `main` on every merge.
   Public sign-up is OFF (staff logins are made by `create-user`).
 - GitHub: `abdelmoniem-saad/optical-pos`. Work happens on a branch, lands by PR.
 
@@ -73,7 +73,7 @@ Other background in `docs/offline-v2/`: `critique.md` (review of revision 1) and
 | 3a | Cloud half of the data seam | 6-9 | Built locally on `codex/offline-v2-phase3a`, pending review and release |
 | 2 | PC database and rules (`lib/register/*`) | 12-16 | Built and tested locally on `codex/offline-v2-phase2` |
 | 3b | Register shell, PIN lock screen, local backend | 12-18 | Built locally on `codex/offline-v2-phase3b`. Hosting pending. |
-| 4 | Sync, setup, backup/restore, phone status, QR photo drop, parity test, then 034 applied | 15-21 | **In progress.** Sync, trading-day parity, setup and recovery built locally. Owner phone and QR next. |
+| 4 | Sync, setup, backup/restore, phone status, QR photo drop, parity test, then 034 applied | 15-21 | **In progress.** Built locally. Isolated deployment and real-device rehearsal next. |
 | - | Dry run on a test store, cutover, 2-week pilot | - | |
 | 5 | Thumbnails, paging, docs | 2-5 | |
 
@@ -188,7 +188,7 @@ user and Chrome profile. Unanswered items keep the defaults in brackets.
   See [register notes](web/src/lib/register/README.md) for the lock order,
   acknowledgement rules, credential boundaries and IndexedDB v3 upgrade.
   The PC processes owner deactivation commands and sends pending photos
-  after acknowledgement. The owner phone still has the 033 interface.
+  after acknowledgement. The owner phone reads the 033 status and flags RPCs.
 - `web/src/lib/register/tradingDay.test.ts` creates a sale with an exam and
   split payments, edits the invoice, collects and refunds money, updates the
   lab, voids another order and closes the shift. The generated pgTAP test
@@ -228,10 +228,31 @@ user and Chrome profile. Unanswered items keep the defaults in brackets.
   verified an offline backup with photos and no credentials, then a second
   backup containing the newly committed shift close.
 
+### Phase 4 local phone and QR checks
+
+- Owner phone sessions can review last ingest, contact, reported queue,
+  held operation, conflict or refusal alerts and the latest 50 exceptions.
+  Staff see basic freshness. SQL 033 allows store members to read the same
+  short summaries. The owner-only presentation is a UI choice.
+- The web app serves `/photo-drop` separately from login and checkout.
+  The register build uses `VITE_CLOUD_URL=https://lensy-web.onrender.com`
+  as the QR destination. This route and the ticket-only Edge Function
+  `supabase/functions/register-photo-drop` have **not been deployed**.
+  Override the destination with the isolated cloud site for a rehearsal.
+  Keep `VITE_REGISTER_ORIGIN` separate and unset until a register site exists.
+- [Register notes](web/src/lib/register/README.md) describe ticket binding,
+  tests and deployment. [Shop guide](web/OFFLINE.md) covers phone photos and
+  changing addresses. No new SQL is required for these features.
+- Local checks passed for both builds, 502 application tests, two cloud
+  QA checks and 1,058 PostgreSQL assertions. Chrome exercised the compiled
+  phone page with a synthetic JPEG and the register with simulated Auth
+  and Storage. The handler was tested in Node and checked against the
+  installed SDK types. Deno and hosted Supabase remain unverified.
+
 ### Remaining Phase 4 work
 
-1. Expand owner phone status and flags, add QR drop and verify real photo
-   uploads and owner commands against an isolated test deployment. Rehearse
+1. Verify real photo uploads, owner status and commands against an isolated
+   test deployment with 034 and both register Edge Functions. Rehearse
    on a separate test store before considering a shop cutover. Review design
    sections 3, 4, 6 and 8 and the owner notes above.
 2. Choose the permanent HTTPS address before real setup. Verify actual

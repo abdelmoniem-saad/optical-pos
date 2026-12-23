@@ -1,9 +1,21 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cloudBootError, reloadAfterDeploy } from './cloudBoot'
+import { dataMode } from '../../backendPlugin'
 
 afterEach(() => vi.unstubAllGlobals())
 
 describe('cloud startup', () => {
+  it('keeps the phone site separate from the permanent HTTPS register address', () => {
+    const flags = { VITE_DATA_MODE: 'register', VITE_CLOUD_URL: 'https://web.example.test' }
+    expect(dataMode(flags)).toBe('register')
+    expect(dataMode({ ...flags, VITE_REGISTER_ORIGIN: 'https://pc.example.test' })).toBe('register')
+    for (const origin of [flags.VITE_CLOUD_URL, 'https://web.example.test/register', 'http://pc.example.test']) {
+      expect(() => dataMode({ ...flags, VITE_REGISTER_ORIGIN: origin })).toThrow()
+    }
+    expect(() => dataMode({ ...flags, VITE_CLOUD_URL: 'http://web.example.test' })).toThrow()
+    expect(() => dataMode({ ...flags, VITE_DATA_MODE: 'cloud' })).toThrow()
+  })
+
   it('accepts normal cloud deployments with or without the optional mode', () => {
     expect(cloudBootError(undefined, null)).toBeNull()
     expect(cloudBootError('cloud', null)).toBeNull()

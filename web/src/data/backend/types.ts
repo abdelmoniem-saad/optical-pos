@@ -8,7 +8,7 @@ import type { CustomerBalance, Debtor } from '../customerLedger'
 import type { PastExam } from '../examinations'
 import type { ExamRefRow, NamedRow } from '../metadata'
 import type { EffectiveAccess } from '../permissionModel'
-import type { RegisterFreshness } from '../register'
+import type { RegisterFreshness, RegisterFlag } from '../registerStatus'
 import type {
   CreateSaleInput, LabQueueRow, ReportTotals, SaleCursor, SalesRange, SalesSummary,
   TopCustomer, UpdateSaleFullInput, VoidSummary,
@@ -86,6 +86,7 @@ export interface Backend {
   // Phone actions are enabled only for a read-only cloud session.
   register: {
     status(): Promise<RegisterFreshness | null>
+    flags(): Promise<RegisterFlag[]>
     revoke(input: { storeId: string }): Promise<void>
     deactivateStaff(input: { userId: string }): Promise<void>
   }

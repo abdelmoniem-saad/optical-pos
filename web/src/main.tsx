@@ -19,6 +19,8 @@ if (error) {
     root.setAttribute('role', 'alert')
     root.textContent = 'Cannot open the register. Do not clear site data. ' + err.message
   })
+} else if (location.pathname === '/photo-drop') {
+  void import('./features/mobile/photoDropMain')
 } else {
   window.addEventListener('vite:preloadError', reloadAfterDeploy)
   void import('./cloudApp')

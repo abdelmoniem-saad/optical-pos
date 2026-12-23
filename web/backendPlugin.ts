@@ -4,9 +4,10 @@ import { normalizePath, type Plugin } from 'vite'
 export function dataMode(env: Record<string, unknown>) {
   const mode = env.VITE_DATA_MODE ?? 'cloud'
   for (const key of Object.keys(env)) {
-    if (mode === 'register' && key === 'VITE_REGISTER_ORIGIN') {
+    if (mode === 'register' && (key === 'VITE_REGISTER_ORIGIN' || key === 'VITE_CLOUD_URL')) {
       const origin = String(env[key])
-      if (!origin.startsWith('https://') || new URL(origin).origin !== origin) throw new Error('Invalid register origin')
+      if (!origin.startsWith('https://') || new URL(origin).origin !== origin) throw new Error('Invalid register origin for ' + key)
+      if (env.VITE_CLOUD_URL === env.VITE_REGISTER_ORIGIN) throw new Error('Use separate register and cloud origins')
       continue
     }
     if (/^VITE_(DATA|D[A-Z]{2,3}_?MOD|REGISTER|OFFLINE|READ_ONLY|CLOUD_URL)/i.test(key) && key !== 'VITE_DATA_MODE') {
@@ -38,7 +39,7 @@ export function backendPlugin(): Plugin {
       for (const entry of Object.values(bundle)) {
         if (entry.type !== 'chunk') continue
         if (register && Object.keys(entry.modules).some(path =>
-          /\/src\/(data\/backend\/cloud\/|lib\/(supabase|queryClient|checkoutJournal)\.ts|features\/(mobile|platform)\/|cloudApp\.tsx)|\/node_modules\/qrcode\//.test(path.replaceAll('\\', '/')))) {
+          /\/src\/(data\/backend\/cloud\/|lib\/(supabase|queryClient|checkoutJournal)\.ts|features\/(mobile|platform)\/|cloudApp\.tsx)/.test(path.replaceAll('\\', '/')))) {
           this.error('Cloud module found in register chunk ' + entry.fileName)
         }
         if (!register && /\bindexedDB\b|lensy-register/.test(entry.code)) {

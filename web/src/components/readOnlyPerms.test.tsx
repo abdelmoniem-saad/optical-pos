@@ -352,6 +352,25 @@ describe('owner-only levers', () => {
     expect(container.textContent).toContain('Waiting on the PC: 3')
   })
 
+  it('reports holds and conflicts, loading only summaries on owner demand', async () => {
+    m.rpcData.register_status = { state: 'quarantined', alert: 'seq_conflict', conflict_seq: 19,
+      acked_seq: 18, flags_total: 1, held: { seq: 19, code: 'bad_stock' }, last_contact_at: '2026-11-27T09:30:00Z' }
+    m.rpcData.register_flags = [{ seq: 16, status: 'flagged', kind: 'sale.create', actor_name: 'Mona',
+      summary: 'Review sale', violations: ['stock_low'], payload: 'private invoice' }]
+    await render(READ_ONLY_STAFF, <ReadOnlyBanner />)
+    expect(container.textContent).not.toContain('Sync details')
+    await render(READ_ONLY_OWNER, <ReadOnlyBanner />)
+    expect(container.textContent).toContain('Conflicting register records')
+    expect(container.textContent).toContain('bad_stock')
+    expect(container.textContent).toContain('The shop PC has not synced yet')
+    expect(m.rpcCalls.map(c => c.name)).not.toContain('register_flags')
+    act(() => buttonsNamed('Sync details and flags (1)')[0].click())
+    await settle()
+    expect(m.rpcCalls.find(c => c.name === 'register_flags')?.args).toEqual({ p_limit: 50 })
+    for (const text of ['Last contact', 'Mona', 'Review sale', 'stock_low']) expect(container.textContent).toContain(text)
+    expect(container.textContent).not.toContain('private invoice')
+  })
+
   it('the freshness line hides when register_status is not there', async () => {
     m.rpcData.register_status = null
     await render(READ_ONLY_OWNER, <ReadOnlyBanner />)

@@ -1,7 +1,7 @@
 import type { Backend } from '../types'
 import { supabase } from '../../../lib/supabase'
 import { isMissingRpc } from '../../rpc'
-import { parseRegisterStatus } from '../../registerStatus'
+import { parseFlags, parseRegisterStatus } from '../../registerStatus'
 
 export const register: Backend['register'] = {
   async status() {
@@ -11,6 +11,12 @@ export const register: Backend['register'] = {
       throw error
     }
     return parseRegisterStatus(data)
+  },
+
+  async flags() {
+    const { data, error } = await supabase.rpc('register_flags', { p_limit: 50 })
+    if (error) throw error
+    return parseFlags(data)
   },
 
   async revoke({ storeId }) {

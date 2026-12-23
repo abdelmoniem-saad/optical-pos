@@ -12,6 +12,20 @@ existing shop suddenly shows **Register setup required**, check the address
 and profile first. Stop and contact support before setting it up again.
 Never clear site data or uninstall the app to solve a problem.
 
+## Addresses and moving the register
+
+Keep [the existing website](https://lensy-web.onrender.com/) for the owner
+and phone photos. The shop PC needs its own stable HTTPS address. Choose it
+before first installation. Moving the hosting while keeping the same address
+is simpler. A new hostname gives Chrome a separate local database.
+
+For a change after trading starts, finish orders and close the shift on the
+old PC. Resolve holds and check that waiting sales, pending photos and photos
+set aside are all clear. Verify a fresh backup and keep the old profile.
+With support, install the new address, restore and reconnect, then compare
+the last invoice, payments, balances, stock and photos. Use only one register
+for sales. Keep the original copy until verification is complete.
+
 ## First installation
 
 1. Back up the existing online shop, finish all checkouts, and make sure the
@@ -50,6 +64,25 @@ Never clear site data or uninstall the app to solve a problem.
   archive includes older available thumbnails. Store original photos separately
   if you need them.
 
+## Phone checks and photos
+
+On the website, **Sync details and flags** shows the owner when the shop PC
+last checked in, the queue it reported then and recent exceptions. The count
+can change while the PC is offline. If a conflict or hold appears, check the
+PC and contact support. Reserve **Revoke register** for loss or theft.
+
+1. For an online PC, select **Phone QR** for the prescription or frame in
+   the exam or order history. Scan the code on the phone. Each code allows
+   one photo for 15 minutes. Anyone with the code can send it, so keep it
+   private. The phone needs no shop login.
+2. Take or choose a photo and check the preview. Select **Send photo**, then
+   check the image at the PC and choose **Attach** or **Discard and retake**.
+   Save the order as usual. For a second photo, use its own code.
+3. Reopen the same slot as the same cashier to check for an interrupted
+   delivery. If needed, request a new code. Without internet use the normal
+   attachment button on the PC. A photo waiting for confirmation is a draft
+   and does not appear in a backup.
+
 ## Recovery
 
 - A backup can restore the PC while disconnected. Open the installed app,
@@ -75,6 +108,11 @@ Never clear site data or uninstall the app to solve a problem.
   شاشة الإعداد فجأة، تحقق من العنوان والملف واتصل بالدعم. لا تمسح بيانات الموقع.
 - افتح **محفوظ على هذا الجهاز** لمتابعة المبيعات التي تنتظر المزامنة.
   لا تتخطَّ أي عملية متوقفة قبل مراجعة الدعم.
+- اختر **رمز الهاتف** للصورة المطلوبة وامسحه بكاميرا الهاتف. الرمز خاص
+  بصورة واحدة لمدة ١٥ دقيقة. راجع الصورة على الجهاز ثم أرفقها واحفظ الطلب.
+  إذا انقطع الإنترنت أرفق الصورة من جهاز المحل مباشرة.
+- قبل تغيير عنوان الجهاز أتم المزامنة وتأكد من النسخة الاحتياطية. احتفظ
+  بملف كروم القديم حتى يراجع الدعم الفواتير والأرصدة والمخزون والصور.
 - بعد إقفال الوردية تأكد من وجود ملف النسخة الاحتياطية في التنزيلات أو
   المجلد المحدد. إذا فشل الحفظ نزّل نسخة يدويًا. لا تقفل الوردية مرة ثانية.
 - النسخة تحتوي على بيانات العملاء وصورهم ويمكن قراءة محتواها. احفظها في

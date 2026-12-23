@@ -1,4 +1,4 @@
-// Smoke-test only the compiled register, on a random loopback origin and
+// Smoke-test a compiled build on a random loopback origin and
 // in a new disposable Chrome profile. Never seed a normal browser or shop.
 import { spawn } from 'node:child_process'
 import { createServer } from 'node:http'
@@ -8,7 +8,7 @@ import { join, resolve, dirname } from 'node:path'
 import { tmpdir } from 'node:os'
 import { randomUUID } from 'node:crypto'
 
-async function smoke() {
+async function smoke(testQR) {
   let frame = document.querySelector('iframe')
   const win = () => frame.contentWindow
   const doc = () => frame.contentDocument
@@ -97,7 +97,10 @@ async function smoke() {
     const attempts = []
     function offline() {
       assert(win().navigator.serviceWorker.controller, 'Missing service worker')
-      win().fetch = async url => { attempts.push(String(url)); throw new Error('Offline') }
+      win().fetch = async url => {
+        attempts.push(new URL(url.url ?? url, location.origin).pathname.split('/').at(-1))
+        throw new Error('Offline')
+      }
     }
     offline()
     await unlock()
@@ -149,6 +152,10 @@ async function smoke() {
     await click('Continue with Customer')
     await type('input[data-rxc="9"]', 'Sample frame')
     assert(!body().includes('Attach from mobile'), 'Cloud QR exposed')
+    await click('Phone QR')
+    await until(() => body().includes('Phone QR needs internet'), 'offline QR fallback')
+    doc().querySelector('dialog[open] button:last-child').click()
+    steps.push('QR unavailable without a credential, PC capture still enabled')
     const photo = doc().querySelector('input[type=file]')
     const canvas = doc().createElement('canvas')
     canvas.width = 800
@@ -158,6 +165,66 @@ async function smoke() {
     photo.files = drop.files
     photo.dispatchEvent(new (win().Event)('change', { bubbles: true }))
     await until(() => body().includes('View Image'), 'saved local photo')
+    if (testQR) {
+      // Install fake transport only in the temporary profile, under the
+      // same external-network ban. Leave the operation queue unacknowledged.
+      const login = crypto.randomUUID()
+      const ticket = crypto.randomUUID()
+      const meta = mode => db.transaction('meta', mode).objectStore('meta')
+      const storeId = (await request(meta().get('store'))).id
+      const clock = await request(meta().get('clock'))
+      const path = 'drop/' + storeId + '/' + ticket + '.jpg'
+      const jpeg = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg'))
+      const calls = []
+      let invoice, removed = false, fetched = false
+      win().fetch = async (url, opts) => {
+        const route = new URL(url).pathname
+        calls.push(route.split('/').at(-1))
+        const json = value => win().Response.json(value)
+        if (route.endsWith('/auth/v1/token')) {
+          return json({ access_token: 'test', refresh_token: 'test', token_type: 'bearer',
+            expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: login } })
+        }
+        assert(new Headers(opts.headers).get('authorization') === 'Bearer test', 'Missing register login')
+        if (route.endsWith('/register_photo_ticket')) {
+          const input = JSON.parse(opts.body)
+          invoice = input.p_invoice
+          assert(input.p_slot === 'frame' && invoice, 'Wrong photo slot')
+          return json({ ticket, expires_at: new Date(Date.now() + 900000).toISOString() })
+        }
+        if (route.endsWith('/register_photo_tickets_open')) {
+          return json([{ id: ticket, invoice_no: invoice, slot: 'frame', used_at: new Date().toISOString(), path }])
+        }
+        if (route.endsWith('/' + path)) return new (win().Response)(jpeg, { headers: { 'Content-Type': 'image/jpeg' } })
+        if (route.endsWith('/prescriptions') && opts.method === 'DELETE') {
+          assert(JSON.parse(opts.body).prefixes[0] === path, 'Wrong drop path')
+          removed = (await all('images')).length === 2
+          return json([])
+        }
+        if (route.endsWith('/register_photo_fetched')) {
+          fetched = removed && JSON.parse(opts.body).p_id === ticket
+          return json(null)
+        }
+        throw new Error('Unexpected call to ' + route)
+      }
+      await request(meta('readwrite').put({ ...clock, serverNow: Date.now(), serverSeenAt: Date.now() }, 'clock'))
+      await request(meta('readwrite').add({ uid: login, email: 'fake@example.test', password: 'sample', epoch: 1, storeId }, 'registerCredential'))
+      try {
+        await click('Phone QR · Frame photo')
+        await until(() => doc().querySelector('dialog img[alt="QR"]')?.naturalWidth, 'register QR code')
+        await until(() => fetched && doc().querySelector('dialog img[alt="Photo preview"]')?.naturalWidth, 'download, preview and drop cleanup')
+        Array.from(doc().querySelectorAll('dialog button')).find(b => b.innerText === 'Attach').click()
+        await until(() => body().split('View Image').length === 3, 'both images')
+        steps.push('authenticated QR, simulated delivery, local preview before attachment and temporary file cleanup')
+      } catch (e) { throw new Error(e.message + ' · ' + calls.join(', ')) }
+      // Allow the elected worker to exit its current transfer before
+      // removing the opt-in fake credential and returning to offline mode.
+      await navigator.locks.request(db.name + ':transfer', async () => {
+        await request(meta('readwrite').delete('registerCredential'))
+        await request(meta('readwrite').put(clock, 'clock'))
+        offline()
+      })
+    }
     await type('label input[type="number"]', '160')
     await click('Cash')
     await click('Finish Checkout')
@@ -166,6 +233,11 @@ async function smoke() {
     assert((await all('inventory')).some(r => r.name === 'Sample frame' && r.stock_qty === -1), 'Missing stock movement')
     const [image] = await all('images')
     assert(image?.status === 'pending' && image.full.size && image.thumb.size && image.ref_seq, 'Photo missing from local order')
+    if (testQR) {
+      const sale = (await all('sales')).find(s => s.frame_image_path)
+      assert(sale?.rx_image_path && (await all('images')).every(i => i.status === 'pending' && i.ref_seq === image.ref_seq),
+        'Both images must enter the same checkout')
+    }
     steps.push('cash checkout, receipt, re-checkout, exam, new frame, local photo, thumbnail and stock')
     await click('waiting to sync')
     let backup
@@ -219,7 +291,7 @@ async function smoke() {
     assert((await all('sale_payments')).length === 2, 'Duplicate payment')
     assert(!localStorage.length && !sessionStorage.length, 'Unexpected web storage keys ' +
       JSON.stringify([Object.keys(localStorage), Object.keys(sessionStorage)]))
-    assert(!attempts.length, 'Unexpected fetch calls during checkout')
+    assert(!attempts.length, 'Unexpected fetch calls during checkout ' + attempts.join(', '))
     steps.push('offline reload, locked boot, no duplicate receipts or payments, no web storage keys, zero app fetches')
     db.close()
     await report({ ok: true })
@@ -228,10 +300,65 @@ async function smoke() {
   }
 }
 
-const root = resolve('dist-register')
+// --phone exercises the cloud entry point with Chrome's real JPEG encoder.
+// Redirect only the ticket POST to our local handler. The server's CSP
+// forbids any external connections, including to a configured production URL.
+async function phoneSmoke() {
+  const steps = []
+  try {
+    localStorage.setItem('lensy-lang', 'en')
+    const frame = document.querySelector('iframe')
+    frame.width = '390'
+    const ticket = crypto.randomUUID()
+    frame.src = '/photo-drop#t=' + ticket + '&slot=rx'
+    const win = () => frame.contentWindow
+    const doc = () => frame.contentDocument
+    const until = async fn => {
+      for (let i = 0; i < 150; i++) {
+        if (fn()) return
+        await new Promise(resolve => setTimeout(resolve, 60))
+      }
+      throw new Error('Phone timeout ' + doc().body.innerText.slice(0, 180))
+    }
+    await until(() => doc()?.querySelector('input[type=file]'))
+    if (doc().documentElement.scrollWidth > 390 || Object.keys(localStorage).length !== 1) throw new Error('Unexpected phone layout or session')
+    steps.push('isolated phone landing at 390px, no sign-in')
+    let delivered = false
+    win().fetch = async (url, opts) => {
+      if (url.pathname !== '/functions/v1/register-photo-drop' || url.search ||
+        opts.headers['X-Photo-Ticket'] !== ticket || opts.credentials !== 'omit' ||
+        opts.body.type !== 'image/jpeg' || opts.body.size > 1048576) throw new Error('Invalid upload')
+      const result = await fetch('/__drop', opts)
+      delivered = result.status === 204
+      return result
+    }
+    const canvas = doc().createElement('canvas')
+    canvas.width = 2000
+    canvas.height = 1000
+    canvas.getContext('2d').fillRect(0, 0, 100, 100)
+    const file = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'))
+    const drop = new (win().DataTransfer)()
+    drop.items.add(new (win().File)([file], 'fixture.png', { type: file.type }))
+    const input = doc().querySelector('input[type=file]')
+    input.files = drop.files
+    input.dispatchEvent(new (win().Event)('change', { bubbles: true }))
+    await until(() => doc().querySelector('img')?.naturalWidth === 1280)
+    steps.push('PNG compressed to 1280px prescription JPEG and previewed')
+    Array.from(doc().querySelectorAll('button')).find(b => b.innerText === 'Send photo').click()
+    await until(() => delivered && doc().body.innerText.includes('Photo sent') && !win().location.hash)
+    steps.push('one-use handler accepted JPEG, ticket removed from address')
+    await fetch('/__result', { method: 'POST', body: JSON.stringify({ ok: true, steps }) })
+  } catch (e) {
+    await fetch('/__result', { method: 'POST', body: JSON.stringify({ ok: false, error: e.message, steps }) })
+  }
+}
+
+const phone = process.argv.includes('--phone')
+const handler = phone ? (await import('../../supabase/functions/register-photo-drop/handler.ts')).photoDrop : null
+const root = resolve(phone ? 'dist' : 'dist-register')
 const paths = new Set((await readdir(root, { recursive: true })).map(p => '/' + p.replaceAll('\\', '/')))
-if (!paths.has('/sw.js') || !(await readFile(join(root, 'manifest.webmanifest'), 'utf8')).includes('LensyPOS Register')) {
-  throw new Error('Build the register first')
+if (!paths.has('/sw.js') || (await readFile(join(root, 'manifest.webmanifest'), 'utf8')).includes('LensyPOS Register') === phone) {
+  throw new Error('Build the selected app first')
 }
 const types = { html: 'text/html', css: 'text/css', js: 'text/javascript', webmanifest: 'application/manifest+json',
   svg: 'image/svg+xml', png: 'image/png', woff2: 'font/woff2' }
@@ -240,10 +367,21 @@ const { promise, resolve: done, reject } = Promise.withResolvers()
 let offline = false
 const server = createServer(async (req, res) => {
   res.setHeader('Cache-Control', 'no-store')
-  const path = req.url === '/' ? '/index.html' : req.url
+  const path = req.url === '/' || (phone && req.url === '/photo-drop') ? '/index.html' : req.url
   if (path === '/' + token) {
     res.setHeader('Content-Type', 'text/html; charset=utf-8')
-    return res.end('<!doctype html><body><iframe width="1500" height="950"></iframe><script>(' + smoke.toString() + ')()</script>')
+    const test = phone ? phoneSmoke : smoke
+    return res.end('<!doctype html><body><iframe width="1500" height="950"></iframe><script>(' + test.toString() + ')(' + process.argv.includes('--qr') + ')</script>')
+  }
+  if (handler && req.method === 'POST' && path === '/__drop') {
+    const store_id = randomUUID()
+    const result = await handler(new Request('http://localhost/__drop', {
+      method: 'POST', headers: req.headers, body: req, duplex: 'half',
+    }), {
+      async consume(id) { return { store_id, path: 'drop/' + store_id + '/' + id + '.jpg' } },
+      async upload() {},
+    })
+    return res.writeHead(result.status).end()
   }
   if (req.method === 'POST' && path === '/__offline') { offline = true; return res.end() }
   if (req.method === 'POST' && path === '/__result') {

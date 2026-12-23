@@ -155,6 +155,7 @@ async function rebase(tx: Tx, plan: Plan, old: Operation[], changes: Change[]) {
     if (photo.status === 'draft' || photo.status === 'uploaded') continue
     const ref = numbers.get(photo.ref_seq)
     if (ref) photo.ref_seq = ref
+    if (photo.replacedAtSeq) photo.replacedAtSeq = numbers.get(photo.replacedAtSeq) ?? photo.replacedAtSeq
     const from = photo.path.match(/\/(\d+)-(?=rx-|frame-)/)?.[1]
     if (from && renames.has(from) && ref && ref > plan.lastSeq) {
       photo.path = photo.path.replace('/' + from + '-', '/' + renames.get(from) + '-')

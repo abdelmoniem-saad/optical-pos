@@ -8,3 +8,7 @@ verify_jwt = true
 # Owner-only setup, deploy after the register claim migration.
 [functions.create-register]
 verify_jwt = true
+
+# Only this endpoint accepts a one-use register ticket instead of a login.
+[functions.register-photo-drop]
+verify_jwt = false

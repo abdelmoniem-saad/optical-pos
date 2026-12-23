@@ -10,6 +10,7 @@ import { useI18n } from '../../i18n/LanguageContext'
 import { OrderExamsLazy } from '../../components/ExamView'
 import { OrderReceiptDialog } from '../../components/OrderReceiptDialog'
 import { QrDialog } from '../../components/QrDialog'
+import { RegisterPhoto } from '../../components/RegisterPhoto'
 import { EditOrderForm } from './EditOrderForm'
 import { SalePayments } from './SalePayments'
 import { VoidSaleButton } from './VoidSaleButton'
@@ -300,6 +301,9 @@ function OrderImages({ sale, onQr }: { sale: Sale; onQr: () => void }) {
               />
             </label>
           ) : null}
+          {import.meta.env.VITE_DATA_MODE === 'register' && (has ? perms.isAdmin : canAttach) && !busy &&
+            <RegisterPhoto invoice={sale.invoice_no} target={sale.id} slot={slot} previous={path ?? null}
+              save={async p => { await setImg.mutateAsync({ saleId: sale.id, slot, path: p }) }} />}
         </div>
       </div>
     )

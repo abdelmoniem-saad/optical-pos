@@ -11,6 +11,7 @@ import { emptyExam, type Exam } from '../types'
 import { usePermissions } from '../../../data/permissions'
 import { prescriptionImageUrl, uploadOrderImage, useOrderPhotos } from '../../../lib/storage'
 import { QrDialog } from '../../../components/QrDialog'
+import { RegisterPhoto } from '../../../components/RegisterPhoto'
 import { useToast } from '../../../components/Feedback'
 
 const small =
@@ -354,6 +355,7 @@ function OrderImageSlot({ slot, label }: { slot: 'rx' | 'frame'; label: string }
   const replaceLocked = !!path && !!state.savedSale && !perms.isAdmin
 
   return (
+    <>
     <label
       className={`relative cursor-pointer rounded-md border px-2 py-1.5 text-xs font-semibold ${
         path ? 'border-success/50 text-success' : 'border-line text-muted'
@@ -397,5 +399,9 @@ function OrderImageSlot({ slot, label }: { slot: 'rx' | 'frame'; label: string }
         </a>
       )}
     </label>
+    {import.meta.env.VITE_DATA_MODE === 'register' && !replaceLocked && !busy &&
+      <RegisterPhoto invoice={state.invoiceNo} target={state.savedSale?.id ?? state.idempotencyKey ?? ''}
+        slot={slot} previous={path ?? null} save={async p => setOrderImage(slot, p)} />}
+    </>
   )
 }
