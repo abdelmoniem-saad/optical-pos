@@ -149,6 +149,10 @@ async function transact<K extends WriteKind>(db: RegisterDB, session: Session, k
         }
         throw error
       }
+      if (await meta.get('flagTimeZone')) {
+        op.f = ['tz_mismatch']
+        await meta.delete('flagTimeZone')
+      }
       await applyOp(tx, op)
       await attachments(tx, op)
       await outbox.add(op)

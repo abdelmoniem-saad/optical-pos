@@ -4,7 +4,7 @@ import { initialClock, type Clock } from './rules/clock'
 import type { License } from './rules/license'
 import { storeTimeZone } from './rules/time'
 
-export const LOCAL_SCHEMA_VERSION = 2
+export const LOCAL_SCHEMA_VERSION = 3
 export const MIRROR = [
   'customers', 'inventory', 'stock_movements', 'sales', 'sale_items', 'sale_payments',
   'order_examinations', 'shift_closes', 'suppliers', 'purchases', 'purchase_items',
@@ -54,6 +54,7 @@ export async function openRegister(name = 'lensy-register', version = LOCAL_SCHE
           index('note_seen', 'note_id')
           index('prescriptions', 'customer_id')
         }
+        if (old < 3 && next! >= 3) tx.objectStore('images').createIndex('status', 'status')
       },
     })
     db.onversionchange = () => db.close()

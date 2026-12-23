@@ -1,10 +1,11 @@
 # Register storage and rules
 
-Phase 2 supplies the local write path and Phase 3b connects the screens.
-The cloud build does not open this database. Setup, backups and the authenticated
-sync worker are Phase 4 work. Keep test data separate from the shop.
+Phase 2 supplies the local write path, Phase 3b connects the screens and
+Phase 4 adds a local sync worker. The cloud build does not open this database.
+Owner provisioning and backup are still pending. Keep test data separate
+from the shop.
 
-## Running Phase 3b
+## Running the register
 
 From `web/`, `npm run dev:register` uses loopback port 5175. A new profile
 shows the setup notice. `npm run build:register` produces `dist-register/`
@@ -35,21 +36,46 @@ An empty profile does not mean the old profile's data was erased.
   reset other admins. The owner's own change requires online reauthentication
   and a matching owner id through migration 033.
 - An open `session:<sid>` in `meta` supports revocation and audit recovery
-  only. It cannot sign in a window. Boot waits 500 ms for live claims before
-  closing unclaimed sessions. Phase 4 should call `device.reap()` when acquiring
-  the sync lock. Exclude session markers and credentials from backups.
+  only. It cannot sign in a window. On acquiring the sync lock the worker
+  calls `device.reap()`, which waits 500 ms for live claims before closing
+  unclaimed sessions. Exclude session markers and credentials from backups.
 - The default lock delay is five minutes. Settings accepts a custom number of
   minutes. Locking, changing routes and hiding the page flush the draft.
   Successful checkout prints from stored rows. An open second window with the
   same checkout key receives the saved receipt. A different checkout using a
   taken number gets a new number and a visible receipt notice.
 - Local photos use random paths, a JPEG and a 320-pixel thumbnail. A referenced
-  photo becomes pending at commit. Voiding never removes it. Photo upload,
-  retention and QR capture are deferred to Phase 4. Note read receipts are
-  local only.
-- The update prompt takes the sync lock and an exclusive commit lock. The
-  future sync worker must release its lock for an update. A window must
-  never wait for the network to commit a sale.
+  photo becomes pending at commit. Voiding never removes it. Upload starts
+  after the referencing operation is acknowledged. Retention and QR capture
+  are pending. Note read receipts are local only.
+
+## Synchronization
+
+- `worker.ts` elects one window with the `lensy-register-sync` Web Lock.
+  All windows may sell. The worker uses one timeout and listens for local
+  commits, cross-window notifications, manual requests and reconnection.
+  A separate `:transfer` lock surrounds a drain or photo upload. Updates take
+  that lock before the exclusive commit lock. This lets an update proceed
+  between drains even when the elected window stays open.
+- Future setup must install `meta.registerCredential` with a matching
+  `storeId`, `epoch`, register auth `uid`, `email` and `password`. Without it
+  the worker makes no requests. Only the elected window constructs the
+  client. Its session lives under `auth:<uid>:` keys in IndexedDB. Use an
+  explicit allowlist for backup metadata. Never copy credentials or tokens.
+- `sync.ts` sends ordered prefixes and retires only a confirmed prefix in
+  a strict transaction. Losing a reply leaves the same ids for replay.
+  A final ping reports the remaining count after a successful drain. A
+  vendor park can clear a hold. Only an active admin may retry a held head
+  early or archive a permitted leaf and replace it with a noop. A normal
+  sync request respects holds and server retry delays.
+- `protocol.ts` owns timing, batch limits and response types. The 64 KiB
+  target applies to grouped operations. One larger operation is sent alone.
+  `meta.bytes` and `meta.photoBytes` are monthly estimates for RPCs and image
+  uploads, including a fixed allowance per request. They exclude token
+  exchanges and app updates.
+- Local schema 3 adds an image status index. Three permanent refusals set
+  an image aside without removing it. The PC panel shows the count.
+  Provisioning, real Supabase transport and recovery need a separate dry run.
 
 ## Integration
 
@@ -112,7 +138,10 @@ node scripts/gen-rules-parity.mjs
 npm run test:db:local
 ```
 
-The tests use synthetic shop data. The generated gate exercises the existing
-PostgreSQL functions through migration 033 and checks the list of money
-operations when the separate ingest migration is present. Keep the production
+The tests use synthetic shop data. `tradingDay.test.ts` serializes the PC
+outbox and expected reports into `supabase/tests/034_register_parity_test.sql`.
+Vitest rejects a stale file. To regenerate intentionally, run that test with
+`GENERATE_REGISTER_PARITY=1`, review the SQL and rerun the database suite.
+The gate checks the actual migration 034 ingest, the permission catalog,
+sales and shift reports, the customer ledger and stock. Keep the production
 release sequence in [HANDOFF.md](../../../../HANDOFF.md).

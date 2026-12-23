@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import { deleteDB } from 'idb'
 import { afterEach } from 'vitest'
 import { ALL_CODES } from '../../data/permissionModel'
-import { openRegister, type RegisterDB } from './db'
+import { LOCAL_SCHEMA_VERSION, openRegister, type RegisterDB } from './db'
 import type { Create } from './rules/sale'
 
 export const id = () => crypto.randomUUID()
@@ -16,7 +16,7 @@ const codes = ALL_CODES.map(code => ({ id: id(), code }))
 export const permissionId = (code: string) => codes.find(p => p.code === code)!.id
 const connections: RegisterDB[] = []
 
-export async function connect(name = 'test-' + id(), version = 2) {
+export async function connect(name = 'test-' + id(), version = LOCAL_SCHEMA_VERSION) {
   const db = await openRegister(name, version)
   connections.push(db)
   return db

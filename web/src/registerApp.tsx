@@ -13,6 +13,8 @@ import { LanguageProvider, useI18n } from './i18n/LanguageContext'
 import { FeedbackProvider } from './components/Feedback'
 import { AppRouter } from './routes/AppRouter'
 import { PinButton } from './components/PinButton'
+import { RegisterSync } from './components/RegisterSync'
+import { startWorker, transferLock } from './lib/register/worker'
 
 const device = selected!
 const db = device.db
@@ -77,13 +79,13 @@ function LockScreen({ ready }: { ready: boolean }) {
 }
 
 async function status() {
-  const [clock, license, store, sync, count, idle, persisted, usage] = await Promise.all([
+  const [clock, license, store, sync, idle, persisted, usage] = await Promise.all([
     db.get('meta', 'clock'), db.get('meta', 'license'), db.get('meta', 'store'), db.get('meta', 'sync'),
-    db.count('outbox'), db.getFromIndex('settings', 'key', 'idle_lock_minutes'),
+    db.getFromIndex('settings', 'key', 'idle_lock_minutes'),
     navigator.storage.persisted(), navigator.storage.estimate(),
   ])
   return { clock: clockStatus(clock), license: evaluateLicense(license, clock), expires: license?.expires_at,
-    store, count, sync: sync?.state ?? sync, idle: Number(idle?.value), persisted,
+    store, sync: sync?.state ?? sync, idle: Number(idle?.value), persisted,
     full: !!usage.quota && (usage.usage ?? 0) / usage.quota >= 0.8 }
 }
 
@@ -99,7 +101,7 @@ function RegisterBar() {
   return <div className="print:hidden">
     <div className="flex flex-wrap items-center gap-2 border-b border-line/40 bg-white px-3 py-1 text-xs">
       <strong className="text-brand-dark">{s?.store.name || t('Register')}</strong>
-      <span className="text-muted">{t('Saved on this PC')} · {s?.count ?? '…'} {t('waiting to sync')}</span>
+      <RegisterSync/>
       <div className="ms-auto"><PinButton id={user!.id} self owner={s?.store.owner_uid === user!.id}/></div>
       <button className={button} onClick={() => void device.end('switch').catch(device.warn)}>{t('Lock')}</button>
     </div>
@@ -130,6 +132,13 @@ function Shell({ ready }: { ready: boolean }) {
   const [update, available] = useState(false)
   useEffect(() => device.onWarning(show), [])
   useEffect(() => {
+    if (!ready) return
+    return startWorker(db, device.reap, () => {
+      void device.refreshClock().catch(device.warn)
+      void queryClient.invalidateQueries()
+    }, device.warn)
+  }, [ready])
+  useEffect(() => {
     applyUpdate = registerSW({ onNeedRefresh: () => available(true), onRegisterError: device.warn })
     const refresh = () => { void device.refresh().catch(device.warn) }
     const flush = () => { void device.drafts.flush().catch(device.warn) }
@@ -154,7 +163,7 @@ function Shell({ ready }: { ready: boolean }) {
     return () => clearInterval(timer)
   }, [user])
   return <div className="flex h-full flex-col">
-    {warning && <button role="alert" className="bg-red-50 p-2 text-sm text-danger" onClick={() => show('')}>{warning} ×</button>}
+    {warning && <button role="alert" className="bg-red-50 p-2 text-sm text-danger" onClick={() => show('')}>{t(warning)} ×</button>}
     {update && <button className="bg-brand-bg p-2 text-xs text-brand-dark" onClick={() => void updateSafely().catch(device.warn)}>{t('Update available. Apply now')}</button>}
     {user && <RegisterBar/>}
     <div className="min-h-0 flex-1 overflow-auto">{user ? <AppRouter/> : <LockScreen ready={ready}/>}</div>
@@ -163,7 +172,7 @@ function Shell({ ready }: { ready: boolean }) {
 
 let applyUpdate: ReturnType<typeof registerSW>
 async function updateSafely() {
-  await navigator.locks.request('lensy-register-sync', async () => {
+  await navigator.locks.request(transferLock(db), async () => {
     await device.drafts.flush()
     await navigator.locks.request(db.name + ':commits', () => applyUpdate(true))
   })

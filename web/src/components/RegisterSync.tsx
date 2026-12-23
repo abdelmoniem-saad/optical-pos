@@ -1,0 +1,92 @@
+import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { device as selected } from '@backend'
+import { myPermissionsQuery } from '../data/permissions'
+import { useAuth } from '../lib/auth'
+import { useI18n } from '../i18n/LanguageContext'
+import { ageOf, resolveHold, snapshot } from '../lib/register/sync'
+import { badge, skippable } from '../lib/register/protocol'
+import { syncNow, transferLock } from '../lib/register/worker'
+
+const device = selected!
+const db = device.db
+const button = 'rounded-lg border border-line bg-white px-3 py-1.5 font-semibold text-brand-dark disabled:opacity-50'
+
+async function readSync() {
+  const month = new Date().toISOString().slice(0, 7)
+  const [s, bytes, photos, mismatch, aside, pendingPhotos, configured] = await Promise.all([
+    snapshot(db), db.get('meta', 'bytes'), db.get('meta', 'photoBytes'), db.get('meta', 'timeZoneMismatch'),
+    db.countFromIndex('images', 'status', 'set_aside'), db.countFromIndex('images', 'status', 'pending'),
+    db.getKey('meta', 'registerCredential'),
+  ])
+  const traffic = (bytes?.[month] ?? 0) + (photos?.[month] ?? 0)
+  return { ...s, traffic, mismatch, aside, pendingPhotos, configured, age: ageOf(s) }
+}
+
+export function RegisterSync() {
+  const { t, lang } = useI18n()
+  // This bar is outside the route-level PermissionsProvider. Share its cache.
+  const { user } = useAuth()
+  const { data: access } = useQuery(myPermissionsQuery(user?.id))
+  const isAdmin = access?.is_admin === true
+  const [open, setOpen] = useState(false)
+  const [reason, setReason] = useState('')
+  const [busy, setBusy] = useState(false)
+  const { data: s, refetch } = useQuery({ queryKey: ['device-status', 'sync'], queryFn: readSync })
+  if (!s) return <span>{t('Saved on this PC')}</span>
+  const { head, sync, progress, age } = s
+  const tone = badge(sync, age, s.traffic)
+  const label = {
+    idle: s.pending ? t('waiting to sync') : t('Up to date'), sending: t('Syncing'),
+    held: t('Sync blocked'), backoff: t('Will retry'), diverged: t('Sync conflict'),
+    stranded: t('Another register took over. View only.'), reclaim_required: t('Owner reconnection required'),
+    needs_update: t('Update the register'),
+  }[sync.state]
+  const held = head && sync.hold?.s === head.s
+  const time = (n: number) => new Date(n).toLocaleString(lang)
+  async function resolve(skip: boolean) {
+    if (!head || busy) return
+    setBusy(true)
+    try {
+      const session = device.session()
+      await navigator.locks.request(transferLock(db), () => resolveHold(db, session, head, skip ? reason : undefined))
+      setReason('')
+      await refetch()
+      syncNow(db)
+    } catch (error) { device.warn(error) } finally { setBusy(false) }
+  }
+  return <>
+    <button aria-expanded={open} onClick={() => setOpen(!open)}
+      className={'rounded-lg px-2 py-1.5 ' + (tone === 'red' ? 'bg-red-50 text-danger' :
+        tone === 'amber' ? 'bg-warning-bg text-amber-900' : 'bg-slate-50 text-muted')}>
+      {t('Saved on this PC')} · {s.pending} {t('waiting to sync')}
+      {age >= 3600000 && <> · {t('Oldest (hours)')} {Math.floor(age / 3600000)}</>}
+      {sync.state !== 'idle' && <> · {label}</>} ▾
+    </button>
+    {s.mismatch && <span className="text-danger">{t('Check store time zone')}</span>}
+    {open && <section className="order-last flex w-full flex-wrap items-center gap-3 border-t border-line/50 py-2">
+      <strong>{s.configured ? label : t('Register setup required')}</strong>
+      <span>{t('Last sync')} · {s.clock.serverSeenAt ? time(s.clock.serverSeenAt) : '—'}</span>
+      {sync.nextAttemptAt && <span>{t('Will retry')} · {time(sync.nextAttemptAt)}</span>}
+      {['PGRST202', '42883', 'server_upgrade_required'].includes(sync.code ?? '') && <span>{t('Server update required')}</span>}
+      <span>{t('Skipped')} {progress.skipped} · {t('Parked')} {progress.parked} · {t('Flagged')} {progress.flags}</span>
+      <span>{t('Photos waiting')} {s.pendingPhotos} · {t('Photos set aside')} {s.aside}</span>
+      <span>{t('This month (MB)')} {(s.traffic / 1e6).toFixed(2)}</span>
+      {s.configured && ['idle', 'held', 'backoff'].includes(sync.state) &&
+        <button className={button} onClick={() => syncNow(db)}>{t('Sync now')}</button>}
+      {held && <div className="flex w-full flex-wrap items-center gap-2">
+        <strong>{t('Sync blocked')} #{head.s} · {head.k} · {sync.hold!.code}</strong>
+        {isAdmin && <>
+          <button disabled={busy} className={button} onClick={() => void resolve(false)}>{t('Retry now')}</button>
+          {skippable(head.k) && <>
+            <input className="rounded border border-line p-2" maxLength={500} value={reason}
+              onChange={e => setReason(e.target.value)} placeholder={t('Reason')} aria-label={t('Reason')}/>
+            <button className={button} disabled={busy || !reason.trim()} onClick={() => {
+              if (window.confirm(t('Keep the original on this PC and skip sending this change?'))) void resolve(true)
+            }}>{t('Skip change')}</button>
+          </>}
+        </>}
+      </div>}
+    </section>}
+  </>
+}

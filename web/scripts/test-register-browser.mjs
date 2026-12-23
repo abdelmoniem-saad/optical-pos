@@ -97,6 +97,11 @@ async function smoke() {
     }
     offline()
     await unlock()
+    await click('waiting to sync')
+    await until(() => body().includes('Last sync'), 'register sync details')
+    assert(body().includes('Register setup required') && !button('Sync now'), 'Unprovisioned worker was enabled')
+    await click('waiting to sync')
+    steps.push('Local queue visible, no register credentials or network')
     await click('Accessories')
     await type('input[placeholder="Name *"]', 'Sample customer')
     await click('Continue with Customer')

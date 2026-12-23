@@ -2,7 +2,7 @@
 
 Read this first if you are picking the project up with no history. It says what
 is live, what is waiting, what comes next and how to work in this repository
-without tripping over its quirks. Last updated 2026-12-22 (Phases 3a, 2 and 3b built locally).
+without tripping over its quirks. Last updated 2026-12-23 (Phase 4 sync and trading-day checks built locally).
 
 ## 1. What the project is
 
@@ -32,7 +32,7 @@ the owner's phone), built so it can host more stores later.
 | 030 | Money fixes, offline checkout queue, security hardening (PR #3) | Live (applied 2026-11-27) |
 | 031 | Per-store names, safe photo sweep, active staff seats (PR #4) | Live (applied 2026-11-27, `create-user` deployed) |
 | 032 + 033 | Offline register groundwork, shipped dark; read-only phone client (PR #5) | Live (applied 2026-11-28, `create-user` deployed, merged as 1499640) |
-| 034 | Register ingest (Phase 1b) | **Built and reviewed, NOT applied, NOT merged.** Branch `offline-v2-phase1b`, draft PR #7 (do not merge before Phase 4). Contracts: `docs/offline-v2/034-contract.md` |
+| 034 | Register ingest (Phase 1b) | **Built and reviewed. Included locally for Phase 4 tests. Still absent from production and main.** Branch `offline-v2-phase1b`, draft PR #7. Contracts in `docs/offline-v2/034-contract.md` |
 
 Production database version today: **33**. No store is register-only; the shop works online as before.
 
@@ -73,7 +73,7 @@ Other background in `docs/offline-v2/`: `critique.md` (review of revision 1) and
 | 3a | Cloud half of the data seam | 6-9 | Built locally on `codex/offline-v2-phase3a`, pending review and release |
 | 2 | PC database and rules (`lib/register/*`) | 12-16 | Built and tested locally on `codex/offline-v2-phase2` |
 | 3b | Register shell, PIN lock screen, local backend | 12-18 | Built locally on `codex/offline-v2-phase3b`. Hosting pending. |
-| 4 | Sync, setup, backup/restore, phone status, QR photo drop, parity test; then 034 applied | 15-21 | **Next development milestone** |
+| 4 | Sync, setup, backup/restore, phone status, QR photo drop, parity test, then 034 applied | 15-21 | **In progress.** Sync and trading-day parity built locally. Owner setup and recovery next. |
 | - | Dry run on a test store, cutover, 2-week pilot | - | |
 | 5 | Thumbnails, paging, docs | 2-5 | |
 
@@ -165,7 +165,7 @@ user and Chrome profile. Unanswered items keep the defaults in brackets.
   revocation, draft recovery, PIN policy, clock and storage warnings, local
   photos and the checkout flow are described in
   [the register notes](web/src/lib/register/README.md).
-- The one online action in the register UI is changing the owner's PIN.
+- In Phase 3b the one online action in the register UI was changing the owner's PIN.
   A temporary client verifies the owner password, matching user id and
   `my_permissions().is_owner` from 033. Tested with a simulated verifier.
   No live account was used.
@@ -177,15 +177,41 @@ user and Chrome profile. Unanswered items keep the defaults in brackets.
   receipt, draft recovery, re-checkout and a local exam photo. The backend
   test also covers refund, void and close with network calls forbidden.
 
-### Next development milestone, Phase 4
+### Phase 4 local sync and trading-day test
 
-1. Build the local sync worker and golden trading-day test against the 034
-   contract. Use disposable databases and test data. Keep 034 on PR #7 until
-   the Phase 4 parity gate is green and the release is coordinated.
-2. Implement owner setup, export and snapshot import, backup, restore,
+- `codex/offline-v2-phase4` starts from Phase 3b at `5815c37` and includes
+  the reviewed Phase 1b migration and tests via local merge `49bb16d`.
+  PR #7 remains separate. No production SQL, store conversion, release,
+  remote push or hosting changes. The online client still expects 033.
+- The worker and queue panel are in the register build. There is no client
+  or network request from the worker without a matching register credential.
+  See [register notes](web/src/lib/register/README.md) for the lock order,
+  acknowledgement rules, credential boundaries and IndexedDB v3 upgrade.
+  The PC processes owner deactivation commands and sends pending photos
+  after acknowledgement. The owner phone still has the 033 interface.
+- `web/src/lib/register/tradingDay.test.ts` creates a sale with an exam and
+  split payments, edits the invoice, collects and refunds money, updates the
+  lab, voids another order and closes the shift. The generated pgTAP test
+  submits the actual PC operations to 034. The SQL and PC agree on shift,
+  sales, customer balance, inventory and permission catalog. All 1,045
+  database assertions passed on a disposable local PostgreSQL 18 database.
+- TypeScript, both builds, 482 app tests and two cloud QA checks passed.
+  Disposable Chrome verified the queue panel, offline restart and checkout
+  across two windows with zero application fetch calls. The existing lint
+  warning in the psql shim remains.
+- Client tests use simulated HTTP. Real Supabase authentication, storage and
+  store installation still need a dry run. PostgreSQL 16 CI and the schema
+  fingerprint still need verification before release.
+
+### Remaining Phase 4 work
+
+1. Implement owner setup, export and snapshot import, backup, restore,
    takeover and re-claim. Setup must check the permanent address, installed
    Chrome profile, persistent storage and device marker before any conversion.
-3. Connect owner phone status, commands, photo uploads and QR drop. Rehearse
+   The address is the URL the shop PC will always open. No decision on it is
+   required to develop or test with disposable data.
+2. Expand owner phone status and flags, add QR drop and verify real photo
+   uploads and owner commands against an isolated test deployment. Rehearse
    on a separate test store before considering a shop cutover. Review design
    sections 3, 4, 6 and 8 and the owner notes above.
 

@@ -33,7 +33,6 @@ export async function boot(marker: string | null) {
   const ready = !!(await db.get('meta', 'store'))?.id && !!(await db.get('meta', 'register'))?.epoch
   if (ready) {
     await device.refreshClock()
-    await device.reap()
     await pruneDrafts(db, Date.now())
   }
   const { renderRegister } = await import('./registerApp')

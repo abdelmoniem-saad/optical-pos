@@ -35,13 +35,13 @@ describe('backend boundary', () => {
       /\badoptPhoneImages\b/.test(readFileSync('src/' + path, 'utf8')))).toEqual([])
   })
 
-  it('isolates cloud operations and the temporary owner reauthentication client', () => {
+  it('isolates cloud operations, register sync and temporary owner reauthentication', () => {
     const offenders: string[] = []
     for (const { path, imports } of files) {
       if (path === 'lib/supabase.ts') continue
       const cloud = path.startsWith('data/backend/cloud/')
       for (const id of imports) {
-        if (path === 'lib/register/owner.ts' && id === '@supabase/supabase-js') continue
+        if (['lib/register/owner.ts', 'lib/register/registerClient.ts'].includes(path) && id === '@supabase/supabase-js') continue
         const client = /(^|\/)lib\/supabase$/.test(id)
         const concrete = /(^|\/)backend\/(cloud|local)(\/|$)/.test(id)
         const localEntry = (path === 'registerMain.ts' || path === 'data/backend/types.ts' || path.startsWith('data/backend/local/'))
