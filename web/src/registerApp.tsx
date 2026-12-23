@@ -14,6 +14,7 @@ import { FeedbackProvider } from './components/Feedback'
 import { AppRouter } from './routes/AppRouter'
 import { PinButton } from './components/PinButton'
 import { RegisterSync } from './components/RegisterSync'
+import { RegisterSetup } from './components/RegisterSetup'
 import { startWorker, transferLock } from './lib/register/worker'
 
 const device = selected!
@@ -50,7 +51,8 @@ function LockScreen({ ready }: { ready: boolean }) {
     <section className="m-auto w-full max-w-md rounded-2xl border border-line/40 bg-white p-6 shadow-sm">
       {store.data && <div className="mb-1 text-sm text-muted">{store.data}</div>}
       <h1 className="mb-4 text-xl font-semibold text-brand-dark">{t(!ready ? 'Register setup required' : user ? 'Enter your PIN' : 'Choose your name')}</h1>
-      {!ready ? <p className="text-sm text-muted">{t('This profile has no shop data. Check the address and Chrome profile. Do not clear site data.')}</p>
+      {!ready ? <>{!store.data && <p className="text-sm text-muted">{t('This profile has no shop data. Check the address and Chrome profile. Do not clear site data.')}</p>}
+        <RegisterSetup/></>
         : user ? <form className="space-y-4" onSubmit={e => { e.preventDefault(); void unlock() }}>
           <div className="flex items-center justify-between gap-2">
             <strong>{user.full_name || user.username}</strong>
@@ -131,6 +133,11 @@ function Shell({ ready }: { ready: boolean }) {
   const [warning, show] = useState('')
   const [update, available] = useState(false)
   useEffect(() => device.onWarning(show), [])
+  useEffect(() => {
+    const reset = new BroadcastChannel(db.name + ':installed')
+    reset.onmessage = () => location.reload()
+    return () => reset.close()
+  }, [])
   useEffect(() => {
     if (!ready) return
     return startWorker(db, device.reap, () => {

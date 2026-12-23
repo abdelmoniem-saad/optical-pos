@@ -7,6 +7,9 @@ import { useI18n } from '../i18n/LanguageContext'
 import { ageOf, resolveHold, snapshot } from '../lib/register/sync'
 import { badge, skippable } from '../lib/register/protocol'
 import { syncNow, transferLock } from '../lib/register/worker'
+import { saveBackup } from '../lib/register/backup'
+import { RegisterSetup } from './RegisterSetup'
+import { useConfirm, useToast } from './Feedback'
 
 const device = selected!
 const db = device.db
@@ -20,11 +23,15 @@ async function readSync() {
     db.getKey('meta', 'registerCredential'),
   ])
   const traffic = (bytes?.[month] ?? 0) + (photos?.[month] ?? 0)
-  return { ...s, traffic, mismatch, aside, pendingPhotos, configured, age: ageOf(s) }
+  const lastBackup: number | undefined = await db.get('meta', 'lastBackupAt')
+  const renumbered: { from: string; to: string }[] = await db.get('meta','renumbered') ?? []
+  return { ...s, traffic, mismatch, aside, pendingPhotos, configured, age: ageOf(s), lastBackup, renumbered }
 }
 
 export function RegisterSync() {
   const { t, lang } = useI18n()
+  const confirm = useConfirm()
+  const notify = useToast()
   // This bar is outside the route-level PermissionsProvider. Share its cache.
   const { user } = useAuth()
   const { data: access } = useQuery(myPermissionsQuery(user?.id))
@@ -44,6 +51,18 @@ export function RegisterSync() {
   }[sync.state]
   const held = head && sync.hold?.s === head.s
   const time = (n: number) => new Date(n).toLocaleString(lang)
+  async function exportData(mode: 'daily' | 'archive' | 'ops') {
+    if (busy) return
+    const current = device.session()
+    if (!await confirm(t('This file contains private shop and customer data. Save it securely.'), { danger: false })) return
+    setBusy(true)
+    try {
+      if (device.session() !== current) throw new Error('Register locked')
+      await saveBackup(db, mode)
+      notify(t('Check Downloads and verify the backup file.'), 'success')
+      await refetch()
+    } catch (error) { device.warn(error) } finally { setBusy(false) }
+  }
   async function resolve(skip: boolean) {
     if (!head || busy) return
     setBusy(true)
@@ -64,6 +83,13 @@ export function RegisterSync() {
       {sync.state !== 'idle' && <> · {label}</>} ▾
     </button>
     {s.mismatch && <span className="text-danger">{t('Check store time zone')}</span>}
+    {(!s.lastBackup || Date.now() - s.lastBackup >= 172800000) && <span className="text-amber-800">{t('Backup due')}</span>}
+    {s.renumbered.length > 0 && <div className="w-full rounded bg-warning-bg p-2 text-amber-900">
+      <strong>{t('Printed invoice numbers changed')}</strong>
+      {s.renumbered.map(pair => <span key={pair.from} dir="ltr" className="mx-2">{pair.from} → {pair.to}</span>)}
+      {access?.is_owner && <button className={button} onClick={() =>
+        void db.delete('meta','renumbered').then(() => refetch()).catch(device.warn)}>{t('Reviewed')}</button>}
+    </div>}
     {open && <section className="order-last flex w-full flex-wrap items-center gap-3 border-t border-line/50 py-2">
       <strong>{s.configured ? label : t('Register setup required')}</strong>
       <span>{t('Last sync')} · {s.clock.serverSeenAt ? time(s.clock.serverSeenAt) : '—'}</span>
@@ -72,6 +98,13 @@ export function RegisterSync() {
       <span>{t('Skipped')} {progress.skipped} · {t('Parked')} {progress.parked} · {t('Flagged')} {progress.flags}</span>
       <span>{t('Photos waiting')} {s.pendingPhotos} · {t('Photos set aside')} {s.aside}</span>
       <span>{t('This month (MB)')} {(s.traffic / 1e6).toFixed(2)}</span>
+      <span>{t('Last backup')} · {s.lastBackup ? time(s.lastBackup) : '—'}</span>
+      {(isAdmin || access?.is_owner) && <>
+        <button className={button} disabled={busy} onClick={() => void exportData('daily')}>{t('Download backup')}</button>
+        <button className={button} disabled={busy} onClick={() => void exportData('archive')}>{t('Full archive')}</button>
+        <button className={button} disabled={busy} onClick={() => void exportData('ops')}>{t('Export unsynced changes')}</button>
+      </>}
+      {access?.is_owner && <RegisterSetup existing/>}
       {s.configured && ['idle', 'held', 'backoff'].includes(sync.state) &&
         <button className={button} onClick={() => syncNow(db)}>{t('Sync now')}</button>}
       {held && <div className="flex w-full flex-wrap items-center gap-2">
@@ -81,8 +114,8 @@ export function RegisterSync() {
           {skippable(head.k) && <>
             <input className="rounded border border-line p-2" maxLength={500} value={reason}
               onChange={e => setReason(e.target.value)} placeholder={t('Reason')} aria-label={t('Reason')}/>
-            <button className={button} disabled={busy || !reason.trim()} onClick={() => {
-              if (window.confirm(t('Keep the original on this PC and skip sending this change?'))) void resolve(true)
+            <button className={button} disabled={busy || !reason.trim()} onClick={async () => {
+              if (await confirm(t('Keep the original on this PC and skip sending this change?'))) void resolve(true)
             }}>{t('Skip change')}</button>
           </>}
         </>}

@@ -9,6 +9,7 @@ import { photos } from './photos'
 import { reporting } from './reports'
 import { shop } from './shop'
 import { createWindow } from './session'
+import { accessFolder, chooseFolder, saveBackup, type Folder } from '../../../lib/register/backup'
 
 export function createLocal(db: RegisterDB) {
   const local = createWindow(db)
@@ -19,6 +20,13 @@ export function createLocal(db: RegisterDB) {
   } satisfies Backend
   return {
     ...local, backend: api as Backend, cache,
+    backups: {
+      folder: (): Promise<Folder | undefined> => db.get('meta', 'backupFolder'),
+      choose: () => chooseFolder(db),
+      reset: () => db.delete('meta', 'backupFolder'),
+      access: accessFolder,
+      daily: (folder?: Folder) => saveBackup(db, 'daily', folder),
+    },
     async refreshClock() {
       timeZone = await zone(local)
       offset = (await db.get('meta', 'clock')).offsetMs

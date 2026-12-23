@@ -79,6 +79,7 @@ async function transact<K extends WriteKind>(db: RegisterDB, session: Session, k
     const meta = tx.objectStore('meta')
     const store: Store = await meta.get('store')
     if (!store?.id) throw new Error('Register setup required')
+    if (await meta.get('pendingActivation')) throw new Error('Finish register setup first')
     // A reset or deactivation invalidates every live window in the same
     // transaction, even if BroadcastChannel delivery is delayed.
     if (session.managed && kind !== 'session.end') {
@@ -125,7 +126,7 @@ async function transact<K extends WriteKind>(db: RegisterDB, session: Session, k
       const p = await build(ctx, request, access, sid)
       const op = {
         s: counter(next + ops.length, 1), i: crypto.randomUUID(), k: kind, v: OP_FORMAT[kind],
-        a: actor, ...(sid ? { sid } : {}), t: at, e: counter(register?.epoch, 1), p,
+        a: actor, ...(sid ? { sid } : {}), t: at, e: counter(register?.epoch ?? register?.auditEpoch, 1), p,
       } as Operation<WriteKind>
       try {
         validateOperation(op)

@@ -30,7 +30,9 @@ export async function boot(marker: string | null) {
     })
   })
   const device = connectRegister(db)
-  const ready = !!(await db.get('meta', 'store'))?.id && !!(await db.get('meta', 'register'))?.epoch
+  const registration = await db.get('meta', 'register')
+  const ready = !!(await db.get('meta', 'store'))?.id && !!(registration?.epoch || registration?.auditEpoch) &&
+    !await db.getKey('meta', 'pendingActivation')
   if (ready) {
     await device.refreshClock()
     await pruneDrafts(db, Date.now())

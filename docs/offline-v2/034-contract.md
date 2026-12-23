@@ -74,6 +74,13 @@ the `create-register` Edge Function must honour. The migration's header
   actor = `owner_uid`, sid = null; this sets `applied_seq`.
 
 ## Setup and re-hydrate (Phase 4, create-register)
+- Phase 4 local amendment. The service-only `_register_claim` wraps
+  `_register_install` in a transaction that checks the expected epoch and
+  setup mode under row locks. Call with a null login for preflight and
+  supply the new login for installation. An unfinished attempt with the same
+  owner, id, mode and epoch can resume until the snapshot closes. A reclaim
+  attests under the same locks. A foreign suffix returns an error object
+  without raising so the recorded attestation survives for vendor review.
 - Setup: read the 25 exported tables with `register_export` during the snapshot
   window (`{table, rows, after, more}`, `p_after` = last key as text),
   `register_export_heads` for sizes, `protected` marks the PC's protected
@@ -81,6 +88,10 @@ the `create-register` Edge Function must honour. The migration's header
 - Re-hydrate: `register_export_ops` (owner session only, <= 500 rows); error
   `retention` (55000) means set up again. dup_import rows have `op_id` null and
   the original id in `detail.op_id`; lost rows have no payload.
+- On file recovery, the PC uses the owner log for id matching and a new
+  paged snapshot for accepted data. It folds only remaining local operations
+  over that snapshot. This trades a full download for simpler recovery of
+  partially edited invoices and exactly-once ledger and stock changes.
 
 ## Recovery after a stolen register token (design 6.3, rewritten by R34-5)
 1. create-register `reclaim` calls `_register_attest(store, pc.acked_seq,

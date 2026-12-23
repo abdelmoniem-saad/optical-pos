@@ -3577,6 +3577,80 @@ grant  execute on function public.register_revert_preview(uuid, bigint) to authe
 revoke execute on function public._register_attest(uuid, bigint, uuid[]) from public, anon, authenticated;
 grant  execute on function public._register_attest(uuid, bigint, uuid[]) to service_role;
 
+-- Phase 4. Keep the epoch comparison, takeover guard and attestation under
+-- the same locks as installation. A lost HTTP response can be resumed by
+-- the owner with the same random attempt id until the snapshot closes.
+alter table public.store_registers add column if not exists setup_attempt uuid;
+alter table public.store_registers add column if not exists setup_mode text;
+alter table public.store_registers add column if not exists setup_previous_uid uuid;
+
+create or replace function public._register_claim(
+  p_store uuid, p_owner uuid, p_mode text, p_expected integer, p_attempt uuid,
+  p_uid uuid, p_force boolean, p_reason text, p_acked bigint, p_ids uuid[]
+) returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  r public.store_registers;
+  answer jsonb;
+  check_ids jsonb;
+  prior boolean;
+begin
+  perform 1 from public.stores where id = p_store and owner_uid = p_owner for update;
+  if not found or not public._is_store_admin_for(p_owner, p_store)
+     or exists (select 1 from public.platform_admins where auth_uid = p_owner)
+     or public.license_read_ok(p_store) is not true then
+    raise exception 'active licensed store owner required' using errcode = '42501';
+  end if;
+  if p_attempt is null or p_mode is null or p_mode not in ('setup','restore','takeover','reclaim') then
+    raise exception 'invalid setup request' using errcode = '22023';
+  end if;
+  select * into r from public.store_registers where store_id = p_store for update;
+  prior := found and r.register_uid is not null;
+  if prior and r.epoch = p_expected + 1 and r.setup_attempt = p_attempt and r.setup_mode = p_mode and r.claimed_by = p_owner
+     and r.snapshot_done_at is null and r.snapshot_until > now() and r.revoked_at is null
+     and r.quarantined_at is null and p_uid is null then
+    answer := public._register_install(p_store, r.register_uid, p_owner);
+    return answer || jsonb_build_object('resume_uid', r.register_uid, 'previous_uid', r.setup_previous_uid);
+  end if;
+  if coalesce(r.epoch, 0) is distinct from p_expected
+     or (p_mode = 'setup' and prior) or (p_mode <> 'setup' and not prior) then
+    raise exception 'register changed or wrong setup mode' using errcode = '55000';
+  end if;
+  if r.quarantined_at is not null and p_mode <> 'reclaim' then
+    raise exception 'reclaim the quarantined register first' using errcode = '55000';
+  end if;
+  if p_mode = 'takeover' and (coalesce(r.pending_reported,0) > 0 or r.last_contact_at is null
+       or r.last_contact_at < now() - interval '15 minutes')
+     and (p_force is not true or length(btrim(coalesce(p_reason,''))) < 10) then
+    raise exception 'takeover requires confirmation and a reason' using errcode = '55000';
+  end if;
+  if p_mode = 'restore' and (p_acked is null or p_acked < 0 or p_acked > r.last_seq
+     or p_acked < coalesce(r.payload_pruned_seq,0)) then
+    raise exception 'backup is outside retained history' using errcode = '55000';
+  end if;
+  if p_mode = 'reclaim' then
+    if p_ids is null then raise exception 'missing outbox ids' using errcode = '22023'; end if;
+    check_ids := public._register_attest(p_store, p_acked, p_ids);
+    if check_ids ->> 'from_seq' is not null then
+      update public.store_registers set alert = 'seq_conflict', alert_at = now() where store_id = p_store;
+      return check_ids || jsonb_build_object('error', 'foreign_ops',
+        'count', r.last_seq - (check_ids ->> 'from_seq')::bigint + 1);
+    end if;
+  end if;
+  if p_uid is null then return jsonb_build_object('ready', true); end if;
+  if p_uid = r.register_uid then raise exception 'new login required' using errcode = '22023'; end if;
+  answer := public._register_install(p_store, p_uid, p_owner);
+  update public.store_registers set setup_attempt = p_attempt, setup_mode = p_mode,
+    setup_previous_uid = r.register_uid where store_id = p_store;
+  insert into public.audit_log(actor, store_id, table_name, row_id, action, after_row)
+  values (p_owner,p_store,'store_registers',p_store::text,'claim',
+    jsonb_build_object('mode',p_mode,'epoch',answer->'epoch','force',p_force,'reason',left(p_reason,500)));
+  return answer;
+end $$;
+revoke execute on function public._register_claim(uuid,uuid,text,integer,uuid,uuid,boolean,text,bigint,uuid[])
+  from public, anon, authenticated;
+grant execute on function public._register_claim(uuid,uuid,text,integer,uuid,uuid,boolean,text,bigint,uuid[])
+  to service_role;
+
 -- ============================================================
 -- 9) stamp THIS migration (working number, see the header)
 -- ============================================================

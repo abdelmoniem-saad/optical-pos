@@ -4,3 +4,7 @@ project_id = "qhbprvavoudetjbyxrsn"
 # before it runs); inside, it uses the service-role key to create the login.
 [functions.create-user]
 verify_jwt = true
+
+# Owner-only setup, deploy after the register claim migration.
+[functions.create-register]
+verify_jwt = true

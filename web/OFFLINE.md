@@ -1,0 +1,83 @@
+# LensyPOS register guide
+
+**Test build.** Continue using the existing shop system until the owner and
+support have rehearsed setup and recovery on a separate test shop.
+
+## The shop PC
+
+Use the installed Chrome app from the same Windows account and Chrome profile
+every time. The permanent address is the web address used to install it.
+Chrome keeps a different local database for each address and profile. If an
+existing shop suddenly shows **Register setup required**, check the address
+and profile first. Stop and contact support before setting it up again.
+Never clear site data or uninstall the app to solve a problem.
+
+## First installation
+
+1. Back up the existing online shop, finish all checkouts, and make sure the
+   old web app has sent every waiting sale. Choose a time after closing.
+2. Install the approved register address in a dedicated Chrome profile and
+   open it from the installed shortcut. Choose **Set up or restore** and
+   **Set up this shop**. The owner signs in with the website account.
+3. Check the account and shop id carefully. Confirming changes the shop to
+   register mode. The phone becomes read-only for trading and staff use PC
+   PINs. Complete the download within 24 hours. If interrupted, reopen the
+   same profile and retry the same action. If the app says **Finish register
+   setup**, connect to the internet and choose that button.
+4. Set a new owner PIN with at least six digits. Set the other PINs now or
+   later in Staff. Admins need at least six digits, other staff at least four.
+   Keep the cloud password separate from the PIN.
+5. Sign in, check stock, the next invoice number and outstanding balances,
+   and download the first backup. Check that the owner phone receives a
+   test sale before opening for trade.
+
+## Every shift
+
+- Open **Saved on this PC** for the queue, last contact and backup controls.
+  Sales stay on the PC until the server confirms them. A long queue or a
+  blocked item needs attention. Check the connection and choose **Sync now**.
+  If a hold remains, ask support before skipping anything.
+- Closing a shift creates a backup. Check that the file actually arrived.
+  The default is Downloads. In Settings an admin can choose a private folder.
+  Chrome may ask for permission again. The selected folder keeps the newest
+  30 daily files per shop. Downloads must be managed manually.
+- If the shift closed but the backup failed, use **Download backup** in the
+  queue panel. Do not close the same shift again.
+- Copy the latest backup to a secure second location. **These JSON files
+  contain readable customer records and photos.** Keep them private. Protect
+  them like the PC itself. They contain neither PINs nor sign-in credentials.
+  Daily backups keep unsent photos and recent uploaded thumbnails. The full
+  archive includes older available thumbnails. Store original photos separately
+  if you need them.
+
+## Recovery
+
+- A backup can restore the PC while disconnected. Open the installed app,
+  choose **Restore a backup offline**, select the latest trusted backup file
+  and choose fresh PINs. A replacement PC needs the app installed first.
+  The new records stay local until the owner reconnects. Work made after the
+  last backup that never reached the server might be lost.
+- When online, the owner opens **Saved on this PC → Owner recovery →
+  Reconnect restored data**. Review any changed invoice numbers and match
+  them to the receipts already given to customers.
+- After a revocation or conflict on the genuine PC, choose **Reclaim this
+  register**. If unknown operations are reported, stop and contact support
+  with the sequence number. Keep the PC data intact.
+- Replacing a lost PC disables the old register. **Replace the old register**
+  can leave sales behind. Confirm only after checking for pending work on the
+  old PC. If it is still available use **Export unsynced changes** first.
+  That export is for manual review. Use a backup file to restore data.
+  Verify any export before typing `DISCARD`. Replacement also clears drafts.
+
+## تذكير لموظفي المحل
+
+- افتح التطبيق المثبت من نفس حساب ويندوز ونفس ملف كروم كل مرة. إذا ظهرت
+  شاشة الإعداد فجأة، تحقق من العنوان والملف واتصل بالدعم. لا تمسح بيانات الموقع.
+- افتح **محفوظ على هذا الجهاز** لمتابعة المبيعات التي تنتظر المزامنة.
+  لا تتخطَّ أي عملية متوقفة قبل مراجعة الدعم.
+- بعد إقفال الوردية تأكد من وجود ملف النسخة الاحتياطية في التنزيلات أو
+  المجلد المحدد. إذا فشل الحفظ نزّل نسخة يدويًا. لا تقفل الوردية مرة ثانية.
+- النسخة تحتوي على بيانات العملاء وصورهم ويمكن قراءة محتواها. احفظها في
+  مكان آمن وخذ نسخة ثانية خارج الجهاز.
+- عند استعادة نسخة بدون إنترنت يختار المالك رقمًا سريًا جديدًا ثم يعيد
+  ربط الجهاز عند عودة الإنترنت. راجع أرقام الفواتير التي تغيرت قبل المتابعة.

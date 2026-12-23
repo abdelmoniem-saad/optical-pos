@@ -73,7 +73,7 @@ Other background in `docs/offline-v2/`: `critique.md` (review of revision 1) and
 | 3a | Cloud half of the data seam | 6-9 | Built locally on `codex/offline-v2-phase3a`, pending review and release |
 | 2 | PC database and rules (`lib/register/*`) | 12-16 | Built and tested locally on `codex/offline-v2-phase2` |
 | 3b | Register shell, PIN lock screen, local backend | 12-18 | Built locally on `codex/offline-v2-phase3b`. Hosting pending. |
-| 4 | Sync, setup, backup/restore, phone status, QR photo drop, parity test, then 034 applied | 15-21 | **In progress.** Sync and trading-day parity built locally. Owner setup and recovery next. |
+| 4 | Sync, setup, backup/restore, phone status, QR photo drop, parity test, then 034 applied | 15-21 | **In progress.** Sync, trading-day parity, setup and recovery built locally. Owner phone and QR next. |
 | - | Dry run on a test store, cutover, 2-week pilot | - | |
 | 5 | Thumbnails, paging, docs | 2-5 | |
 
@@ -203,17 +203,42 @@ user and Chrome profile. Unanswered items keep the defaults in brackets.
   store installation still need a dry run. PostgreSQL 16 CI and the schema
   fingerprint still need verification before release.
 
+### Phase 4 local owner setup and recovery
+
+- The local Phase 4 copy of **034 now includes a service-only
+  `_register_claim` RPC** with expected-epoch checks, forced takeover
+  reasons, owner and licence checks, resumable attempts and attestation
+  before reclaim. Do not use the older draft PR #7 file on its own with
+  this client. No production SQL or Edge Function was deployed.
+- `supabase/functions/create-register/` and `supabase/config.toml` are
+  ready for review. Local checks used fake Auth and HTTP, plus the installed
+  Supabase client types. Deno was unavailable. Check and run the actual
+  Edge Function and conversion on a separate project before release.
+- [Register notes](web/src/lib/register/README.md) cover the 25-table import,
+  setup guards, backup v3, recoverable snapshot close, takeover, restore and
+  re-claim. [Shop guide](web/OFFLINE.md) covers daily use. The permanent
+  address is the URL the shop PC will always open. The register-only build
+  setting `VITE_REGISTER_ORIGIN` is intentionally unset pending that decision.
+  An existing PC with an empty profile should check its address and profile
+  before trying setup.
+- The offline restore test reconnects after 1,200 newer invoices, rebases
+  the queue and checks renumbered receipts, movements and images. TypeScript,
+  both builds, 492 application tests and two cloud QA checks passed. Local
+  PostgreSQL 18 passed 1,058 assertions, including 13 claim checks. Chrome
+  verified an offline backup with photos and no credentials, then a second
+  backup containing the newly committed shift close.
+
 ### Remaining Phase 4 work
 
-1. Implement owner setup, export and snapshot import, backup, restore,
-   takeover and re-claim. Setup must check the permanent address, installed
-   Chrome profile, persistent storage and device marker before any conversion.
-   The address is the URL the shop PC will always open. No decision on it is
-   required to develop or test with disposable data.
-2. Expand owner phone status and flags, add QR drop and verify real photo
+1. Expand owner phone status and flags, add QR drop and verify real photo
    uploads and owner commands against an isolated test deployment. Rehearse
    on a separate test store before considering a shop cutover. Review design
    sections 3, 4, 6 and 8 and the owner notes above.
+2. Choose the permanent HTTPS address before real setup. Verify actual
+   storage persistence, Auth bans, partial setup retry, folder permission,
+   backup rotation and restore on a spare profile. Check memory usage with
+   a realistic snapshot. Coordinate the reviewed migration, Edge deployment,
+   CI fingerprint and hosting separately from local development.
 
 ## 4. How to work here
 

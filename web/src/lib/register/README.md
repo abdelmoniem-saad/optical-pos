@@ -1,9 +1,8 @@
 # Register storage and rules
 
 Phase 2 supplies the local write path, Phase 3b connects the screens and
-Phase 4 adds a local sync worker. The cloud build does not open this database.
-Owner provisioning and backup are still pending. Keep test data separate
-from the shop.
+Phase 4 adds a local sync worker, owner setup and recovery. The cloud build
+does not open this database. Keep test data separate from the shop.
 
 ## Running the register
 
@@ -17,7 +16,7 @@ draft recovery, checkout, re-checkout, an exam, a local photo and a reload.
 There is no demo account, seeding route or sample PIN in the shipping app.
 
 The default `npm run build` remains the cloud build. Keep the register on
-its own permanent origin and Chrome profile when provisioning becomes available.
+its own permanent origin and Chrome profile.
 The same Windows user, hostname, scheme and port matter for every launch.
 An empty profile does not mean the old profile's data was erased.
 
@@ -57,7 +56,7 @@ An empty profile does not mean the old profile's data was erased.
   A separate `:transfer` lock surrounds a drain or photo upload. Updates take
   that lock before the exclusive commit lock. This lets an update proceed
   between drains even when the elected window stays open.
-- Future setup must install `meta.registerCredential` with a matching
+- Setup installs `meta.registerCredential` with a matching
   `storeId`, `epoch`, register auth `uid`, `email` and `password`. Without it
   the worker makes no requests. Only the elected window constructs the
   client. Its session lives under `auth:<uid>:` keys in IndexedDB. Use an
@@ -77,6 +76,48 @@ An empty profile does not mean the old profile's data was erased.
   an image aside without removing it. The PC panel shows the count.
   Provisioning, real Supabase transport and recovery need a separate dry run.
 
+## Setup and recovery
+
+The owner guide is [OFFLINE.md](../../../OFFLINE.md). The register build
+expects `VITE_REGISTER_ORIGIN` to contain the exact HTTPS origin, with no
+trailing slash or path. Use a register-only environment file or a scoped
+build variable. The default remains unset. The setup action is disabled in
+an unconfigured build. Set the Supabase URL and public key for an isolated
+test shop first. Never ship a service-role key to either frontend.
+
+1. Apply the Phase 4 revision of 034 on a disposable test project before
+   deploying `supabase/functions/create-register` there. The original Phase
+   1b draft lacks `_register_claim`. JWT verification must stay enabled.
+2. `owner.ts` signs in with non-persisting clients. The Edge Function checks
+   identity and shop as the caller, then uses the service role for Auth and
+   the restricted installation RPCs. `_register_claim` checks ownership,
+   licence, expected epoch, takeover and attestation while holding the store
+   and register rows. Unknown history returns a boundary for support.
+3. `provision.ts` saves the attempt id before conversion. Retrying during the
+   open snapshot rotates the password for that same login and resumes staff
+   conversion. A new review id invalidates any previous PIN form. The client
+   checks the register ping and the counts of all 25 exports. Downloads are
+   paged, with the assembled mirror held in memory until installation.
+4. `recovery.ts` rechecks the live owner session, export evidence and commit
+   sequence under the transfer and commit locks. It swaps the mirror and
+   counters in one strict transaction. A failed snapshot close leaves
+   `pendingActivation` for retry and prevents trading on a partial install.
+   A file restore sets a null transport epoch. Offline audit rows carry the
+   previous epoch while the worker stays disabled.
+5. On owner reconnection, page through the retained log for operation ids,
+   including dup_import. Import a fresh, verified server snapshot and fold
+   only unmatched local operations. This costs a full snapshot download in
+   addition to the owner log. It avoids merging partial updates into a mirror
+   that already includes local payments and movements. Review large-shop
+   memory and bandwidth during the pilot. A same-PC reclaim keeps the
+   existing mirror and replays the original ids after attestation.
+6. `backup.ts` reads one consistent snapshot. A checksum detects accidental
+   corruption. It provides no encryption or proof of origin. File handles,
+   sessions, login secrets, drafts and PIN verifiers are excluded. The backup
+   time for a browser download records when it was requested. Only the user
+   can confirm the completed download. A selected directory supports a
+   verified write and automatic rotation.
+
 ## Integration
 
 1. Open `openRegister()` on the permanent register origin. A newer database
@@ -84,8 +125,8 @@ An empty profile does not mean the old profile's data was erased.
 2. Install the single-store snapshot before accepting work. The setup code
    must write `meta.store`, `meta.license`, `meta.register.epoch`, the clock
    and the server's sequence floor. Seed `nextSeq` from `ackedSeq + 1`.
-   Import the protected staff markers and use `seedInvoices` to raise the
-   invoice counter. The defaults in an empty database are for a new log.
+   Import the protected staff markers and raise the invoice counter from
+   the exported counters and numeric invoices in the same transaction.
    Seed PINs only after authenticated setup. The owner's own credential
    must be a fresh PIN. Set the register device marker at provisioning.
 3. Pass the signed-in window's `{actor, sid}` to

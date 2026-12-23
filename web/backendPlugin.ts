@@ -4,6 +4,11 @@ import { normalizePath, type Plugin } from 'vite'
 export function dataMode(env: Record<string, unknown>) {
   const mode = env.VITE_DATA_MODE ?? 'cloud'
   for (const key of Object.keys(env)) {
+    if (mode === 'register' && key === 'VITE_REGISTER_ORIGIN') {
+      const origin = String(env[key])
+      if (!origin.startsWith('https://') || new URL(origin).origin !== origin) throw new Error('Invalid register origin')
+      continue
+    }
     if (/^VITE_(DATA|D[A-Z]{2,3}_?MOD|REGISTER|OFFLINE|READ_ONLY|CLOUD_URL)/i.test(key) && key !== 'VITE_DATA_MODE') {
       throw new Error('Unexpected build flag ' + key + '. Use VITE_DATA_MODE.')
     }

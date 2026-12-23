@@ -81,6 +81,10 @@ async function smoke() {
     await until(() => button('English'), 'unconfigured register')
     await click('English')
     assert(body().includes('Register setup required'), 'Missing setup guard')
+    await click('Set up or restore')
+    await until(() => body().includes('Register setup'), 'setup dialog')
+    assert(doc().querySelector('select')?.options.length === 3, 'Missing recovery option')
+    await click('Cancel')
     const db = await request(indexedDB.open('lensy-register'))
     await seed(db)
     const all = name => request(db.transaction(name).objectStore(name).getAll())
@@ -163,6 +167,46 @@ async function smoke() {
     const [image] = await all('images')
     assert(image?.status === 'pending' && image.full.size && image.thumb.size && image.ref_seq, 'Photo missing from local order')
     steps.push('cash checkout, receipt, re-checkout, exam, new frame, local photo, thumbnail and stock')
+    await click('waiting to sync')
+    let backup
+    // Capture the browser download entirely in memory in the disposable
+    // frame. Never write even test backups to the user's Downloads directory.
+    const createURL = win().URL.createObjectURL.bind(win().URL)
+    win().URL.createObjectURL = file => {
+      if (file.type === 'application/json') backup = file
+      return createURL(file)
+    }
+    const clickLink = win().HTMLAnchorElement.prototype.click
+    win().HTMLAnchorElement.prototype.click = function () { if (!this.download) clickLink.call(this) }
+    await click('Download backup')
+    await click('Continue')
+    await until(() => backup, 'offline backup download')
+    const raw = await backup.text()
+    const data = JSON.parse(raw)
+    assert(data.format === 'lensy-register-backup' && data.mirror.sales.length === 2 && data.images[0].full,
+      'Offline backup is missing sales or photo')
+    assert(!raw.includes('credentials') && !raw.includes('password_hash') && !raw.includes('session:'),
+      'Private credentials in backup')
+    await click('Owner recovery')
+    await until(() => body().includes('Restore a backup offline') ||
+      Array.from(doc().querySelectorAll('option')).some(opt => opt.value === 'file'), 'owner recovery options')
+    await click('Cancel')
+    steps.push('setup and owner recovery dialogs, offline backup with photos and without credentials')
+    backup = null
+    await click('waiting to sync')
+    doc().querySelector('a[href="/close-shift"]').click()
+    await type('#counted-cash', '260')
+    await click('Close the shift')
+    const confirmClose = await until(() => Array.from(doc().querySelectorAll('[role="dialog"] button'))
+      .find(b => b.innerText.includes('Close the shift')), 'confirm close')
+    confirmClose.click()
+    await until(() => backup, 'automatic shift backup')
+    const daily = JSON.parse(await backup.text())
+    assert(daily.mirror.shift_closes.length === 1 && daily.outbox.at(-1).k === 'shift.close',
+      'Backup omitted the committed close')
+    steps.push('automatic offline backup includes the committed shift close')
+    doc().querySelector('a[href="/"]').click()
+    await until(() => win().location.pathname === '/', 'return to till')
     win().location.reload()
     await until(() => body().includes('Test Owner') && !!button('English'), 'reload lock')
     assert(!body().includes('Sample customer'), 'Reload restored an actor')
