@@ -3,6 +3,30 @@
 **Test build.** Continue using the existing shop system until the owner and
 support have rehearsed setup and recovery on a separate test shop.
 
+## Test shop walkthrough
+
+Use invented names and a photo of a blank sheet. The test sites are public
+and anyone with a stored photo's URL can view it. Keep your actual shop
+password, orders and customer details out of this exercise.
+
+1. In a dedicated Google Chrome profile on Windows, open
+   [Register TEST](https://lensy-register-test.onrender.com/). Check for
+   **TEST ONLY**. Install the app from Chrome and launch it from its shortcut.
+2. Choose **Set up or restore** and **Set up this shop**. Use the separate
+   test owner login. Confirm the test shop, then set a local PIN of at least
+   six digits. Choose a separate backup folder for this test.
+3. Sign in to [Phone TEST](https://lensy-phone-test.onrender.com/) with the
+   same test owner login. While both devices are online, select **Phone QR**
+   on the PC, scan the code with the phone, send a blank sheet photo and
+   choose **Attach** on the PC.
+4. Disconnect the PC, complete a test sale, close and reopen the installed
+   app, then unlock with the PIN. Verify the receipt and download a backup.
+   Reconnect and use **Sync now**. Check for zero waiting changes and photos.
+   Compare the single receipt, payments, balance and photo on the phone.
+5. Keep the original Chrome profile intact. Use the recovery instructions
+   below for a supervised spare-profile test. Reconnecting a replacement
+   disables the previous register.
+
 ## The shop PC
 
 Use the installed Chrome app from the same Windows account and Chrome profile
@@ -103,6 +127,12 @@ PC and contact support. Reserve **Revoke register** for loss or theft.
   Verify any export before typing `DISCARD`. Replacement also clears drafts.
 
 ## تذكير لموظفي المحل
+
+- للتجربة فقط، افتح [برنامج الكاشير التجريبي](https://lensy-register-test.onrender.com/)
+  في ملف منفصل على كروم وثبّته على الجهاز. استخدم حساب التجربة نفسه في
+  [موقع الهاتف التجريبي](https://lensy-phone-test.onrender.com/).
+  لا تُدخل بيانات عملاء حقيقيين أو صور روشتات حقيقية. جرّب تصوير ورقة بيضاء.
+  سجّل عملية بيع بدون إنترنت ثم أعد الاتصال وتأكد من ظهور فاتورة واحدة على الهاتف.
 
 - افتح التطبيق المثبت من نفس حساب ويندوز ونفس ملف كروم كل مرة. إذا ظهرت
   شاشة الإعداد فجأة، تحقق من العنوان والملف واتصل بالدعم. لا تمسح بيانات الموقع.

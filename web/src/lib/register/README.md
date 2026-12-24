@@ -59,11 +59,15 @@ An empty profile does not mean the old profile's data was erased.
   with the test web origin for a rehearsal. Changing the web address needs
   a register rebuild. Changing the register origin needs a data migration.
 - Use the 033 ticket RPCs and deploy `register-photo-drop` with the matching
-  function config. Only this function accepts a ticket without a JWT.
+  function config. Only this function accepts a ticket without a staff login.
   `create-user` and `create-register` still require authentication.
   Never send the service key to the phone or PC. The QR fragment contains
   the ticket and slot only. The phone sends a JPEG of up to 1 MiB with the
-  ticket in a header. Avoid logging that header. Use synthetic images in QA.
+  ticket in `X-Photo-Ticket` plus the project's public browser key in `apikey`
+  for the hosted gateway. Allow both headers and `content-type` on preflight.
+  Omit cookies and staff authorization. Avoid logging tickets. Use synthetic
+  images in QA. The staging gateway accepted this request with its dashboard
+  defaults. The CLI config allows ticket-only calls to this function.
 - The elected worker checks requests on sync and every five seconds while
   a QR is displayed. The local binding includes actor, draft key or sale id,
   invoice, previous path, slot and epoch. A matching upload becomes a local

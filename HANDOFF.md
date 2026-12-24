@@ -2,7 +2,7 @@
 
 Read this first if you are picking the project up with no history. It says what
 is live, what is waiting, what comes next and how to work in this repository
-without tripping over its quirks. Last updated 2026-12-23 (Phase 4 owner phone and QR photos built locally).
+without tripping over its quirks. Last updated 2026-12-24 (Phase 4 deployed and rehearsed on staging).
 
 ## 1. What the project is
 
@@ -32,11 +32,11 @@ the owner's phone), built so it can host more stores later.
 | 030 | Money fixes, offline checkout queue, security hardening (PR #3) | Live (applied 2026-11-27) |
 | 031 | Per-store names, safe photo sweep, active staff seats (PR #4) | Live (applied 2026-11-27, `create-user` deployed) |
 | 032 + 033 | Offline register groundwork, shipped dark; read-only phone client (PR #5) | Live (applied 2026-11-28, `create-user` deployed, merged as 1499640) |
-| 034 | Register ingest (Phase 1b) | **Built and reviewed. Included locally for Phase 4 tests. Still absent from production and main.** Branch `offline-v2-phase1b`, draft PR #7. Contracts in `docs/offline-v2/034-contract.md` |
+| 034 | Register ingest and Phase 4 claim | **Applied to isolated staging only.** Production and main are still on 033. Draft PR #7 predates the Phase 4 additions. Contracts in `docs/offline-v2/034-contract.md` |
 
 Production database version today: **33**. No store is register-only; the shop works online as before.
 
-**Store owner.** Main Store (`d2fa0efc-5aab-445d-8888-ac68f8088928`) has two admin logins (`admin`, `d`), so 033's backfill left `owner_uid` empty. The owner chose `admin` (`c6abb73f-3f73-4aef-8bbe-b07bc88ab268`); the vendor set it with `set_store_owner` on 2026-11-28 (command in `RELEASE_033.md`, run as the `superadmin` platform account) and the owner confirmed `owner_uid` reads it. Re-check with `select id, name, owner_uid from public.stores;` before Phase 4 setup. `teststore` has no owner yet; give it one before the dry run. Staff row `o` has no login (cannot sign in): recreate or switch off.
+**Store owner.** Main Store (`d2fa0efc-5aab-445d-8888-ac68f8088928`) has two admin logins (`admin`, `d`), so 033's backfill left `owner_uid` empty. The owner chose `admin` (`c6abb73f-3f73-4aef-8bbe-b07bc88ab268`); the vendor set it with `set_store_owner` on 2026-11-28 (command in `RELEASE_033.md`, run as the `superadmin` platform account) and the owner confirmed `owner_uid` reads it. Re-check with `select id, name, owner_uid from public.stores;` before Phase 4 setup. Production `teststore` has no owner. Run drills only on the isolated project described below. Staff row `o` has no login (cannot sign in): recreate or switch off.
 
 ## 3. The big goal: an offline-first register
 
@@ -72,8 +72,8 @@ Other background in `docs/offline-v2/`: `critique.md` (review of revision 1) and
 | 1b | 034 `register_ingest` (23 writers, undo log, revert, export) - written and tested, kept on its branch, applied only in Phase 4 | - | Built (draft PR #7) |
 | 3a | Cloud half of the data seam | 6-9 | Built locally on `codex/offline-v2-phase3a`, pending review and release |
 | 2 | PC database and rules (`lib/register/*`) | 12-16 | Built and tested locally on `codex/offline-v2-phase2` |
-| 3b | Register shell, PIN lock screen, local backend | 12-18 | Built locally on `codex/offline-v2-phase3b`. Hosting pending. |
-| 4 | Sync, setup, backup/restore, phone status, QR photo drop, parity test, then 034 applied | 15-21 | **In progress.** Built locally. Isolated deployment and real-device rehearsal next. |
+| 3b | Register shell, PIN lock screen, local backend | 12-18 | Built on `codex/offline-v2-phase3b` and hosted on staging. |
+| 4 | Sync, setup, backup/restore, phone status, QR photo drop, parity test, then 034 applied | 15-21 | **In progress.** Hosted rehearsal passed. Installed Chrome and physical phone checks remain. |
 | - | Dry run on a test store, cutover, 2-week pilot | - | |
 | 5 | Thumbnails, paging, docs | 2-5 | |
 
@@ -149,7 +149,7 @@ user and Chrome profile. Unanswered items keep the defaults in brackets.
 
 - `codex/offline-v2-phase3b` starts at Phase 2 commit `de939d8`. The stacked
   branches still need review and remote CI. No live database or deployment
-  changes. The register site and permanent custom domain are still pending.
+  changes. The production register site and permanent custom domain are still pending.
 - From `web/`, `npm run build:register` builds the prompt-update PWA into
   `dist-register/`. `npm run build` keeps producing the web client in `dist/`.
   The register boot guard refuses a cloud cache or checkout journal. Never use
@@ -181,8 +181,8 @@ user and Chrome profile. Unanswered items keep the defaults in brackets.
 
 - `codex/offline-v2-phase4` starts from Phase 3b at `5815c37` and includes
   the reviewed Phase 1b migration and tests via local merge `49bb16d`.
-  PR #7 remains separate. No production SQL, store conversion, release,
-  remote push or hosting changes. The online client still expects 033.
+  PR #7 remains separate. Only the staging branch was pushed for testing.
+  The production shop remains online. The online client still expects 033.
 - The worker and queue panel are in the register build. There is no client
   or network request from the worker without a matching register credential.
   See [register notes](web/src/lib/register/README.md) for the lock order,
@@ -199,9 +199,8 @@ user and Chrome profile. Unanswered items keep the defaults in brackets.
   Disposable Chrome verified the queue panel, offline restart and checkout
   across two windows with zero application fetch calls. The existing lint
   warning in the psql shim remains.
-- Client tests use simulated HTTP. Real Supabase authentication, storage and
-  store installation still need a dry run. PostgreSQL 16 CI and the schema
-  fingerprint still need verification before release.
+- Local client tests use simulated HTTP. See the hosted rehearsal below.
+  PostgreSQL 16 CI and the schema fingerprint still need verification before release.
 
 ### Phase 4 local owner setup and recovery
 
@@ -212,13 +211,13 @@ user and Chrome profile. Unanswered items keep the defaults in brackets.
   this client. No production SQL or Edge Function was deployed.
 - `supabase/functions/create-register/` and `supabase/config.toml` are
   ready for review. Local checks used fake Auth and HTTP, plus the installed
-  Supabase client types. Deno was unavailable. Check and run the actual
-  Edge Function and conversion on a separate project before release.
+  Supabase client types. Local Deno was unavailable. The hosted rehearsal
+  exercised the function and staff conversion on a separate project.
 - [Register notes](web/src/lib/register/README.md) cover the 25-table import,
   setup guards, backup v3, recoverable snapshot close, takeover, restore and
   re-claim. [Shop guide](web/OFFLINE.md) covers daily use. The permanent
   address is the URL the shop PC will always open. The register-only build
-  setting `VITE_REGISTER_ORIGIN` is intentionally unset pending that decision.
+  setting `VITE_REGISTER_ORIGIN` is unset for production pending that decision.
   An existing PC with an empty profile should check its address and profile
   before trying setup.
 - The offline restore test reconnects after 1,200 newer invoices, rebases
@@ -235,11 +234,9 @@ user and Chrome profile. Unanswered items keep the defaults in brackets.
   Staff see basic freshness. SQL 033 allows store members to read the same
   short summaries. The owner-only presentation is a UI choice.
 - The web app serves `/photo-drop` separately from login and checkout.
-  The register build uses `VITE_CLOUD_URL=https://lensy-web.onrender.com`
-  as the QR destination. This route and the ticket-only Edge Function
-  `supabase/functions/register-photo-drop` have **not been deployed**.
-  Override the destination with the isolated cloud site for a rehearsal.
-  Keep `VITE_REGISTER_ORIGIN` separate and unset until a register site exists.
+  The future shop QR destination is `VITE_CLOUD_URL=https://lensy-web.onrender.com`.
+  The route and `register-photo-drop` are live on staging only. The test
+  register points exclusively at the test phone site.
 - [Register notes](web/src/lib/register/README.md) describe ticket binding,
   tests and deployment. [Shop guide](web/OFFLINE.md) covers phone photos and
   changing addresses. No new SQL is required for these features.
@@ -247,19 +244,52 @@ user and Chrome profile. Unanswered items keep the defaults in brackets.
   QA checks and 1,058 PostgreSQL assertions. Chrome exercised the compiled
   phone page with a synthetic JPEG and the register with simulated Auth
   and Storage. The handler was tested in Node and checked against the
-  installed SDK types. Deno and hosted Supabase remain unverified.
+  installed SDK types.
+
+### Phase 4 hosted rehearsal · 2026-12-24
+
+- [Register TEST](https://lensy-register-test.onrender.com/) and
+  [phone TEST](https://lensy-phone-test.onrender.com/) are separate free
+  static sites. The [staging Blueprint](https://dashboard.render.com/blueprint/exs-dcm6ih88v5cc739pvu50/resources)
+  uses `render-staging.yaml` on `codex/offline-v2-staging`. Both sites
+  deployed build `7176a6e`. Service auto-deploys are off. Keep staging
+  separate from the production Blueprint and `main`.
+- [Supabase staging](https://supabase.com/dashboard/project/fbikirmegkjoibdzurbk)
+  has migrations 000 through the Phase 4 version of 034, `create-user`,
+  `create-register`, and `register-photo-drop`. The repository's default
+  Supabase project is production. Always target staging explicitly for QA.
+  Use synthetic data only. The prescriptions bucket is public for reads by
+  URL. Staging still allows public sign-ups. Disable them before wider testing.
+- The owner's separate test shop was empty and unclaimed after the drill.
+  Use the private test login on the setup PC. Never put credentials in Git,
+  screenshots or logs. Do not use production accounts or the production teststore.
+- The register modules ran with temporary in-memory IndexedDB against
+  hosted Auth, Storage, functions and SQL. A second synthetic shop completed
+  setup and PIN sign-in. A JPEG ticket returned 204 then 410 on reuse.
+  The PC downloaded the correct bytes and removed the temporary copy.
+  With network calls disabled the PC saved one 120.25 invoice, 50 cash and
+  30 card. Repeating checkout returned the same sale. A backup made before
+  sync restored onto an empty register. After both sync and recovery the
+  owner saw one invoice, two payments, stock 9 from 10 and the original photo.
+  The old PC was fenced off. A phone deactivation reached the replacement PC
+  and the cloud. The reported queue drained to zero.
+- A second pass resumed an interrupted installation with a rotated password,
+  verified that converted staff could no longer sign in online, and rejected
+  a retry after activation. The rehearsal shop exited register mode without
+  force. Chrome tests separately passed on the compiled builds in disposable
+  profiles. Hosted offline assets matched the local builds, including all
+  cache entries and revisions. The generated file order varied by platform.
 
 ### Remaining Phase 4 work
 
-1. Verify real photo uploads, owner status and commands against an isolated
-   test deployment with 034 and both register Edge Functions. Rehearse
-   on a separate test store before considering a shop cutover. Review design
-   sections 3, 4, 6 and 8 and the owner notes above.
-2. Choose the permanent HTTPS address before real setup. Verify actual
-   storage persistence, Auth bans, partial setup retry, folder permission,
-   backup rotation and restore on a spare profile. Check memory usage with
-   a realistic snapshot. Coordinate the reviewed migration, Edge deployment,
-   CI fingerprint and hosting separately from local development.
+1. Follow the [test shop walkthrough](web/OFFLINE.md#test-shop-walkthrough)
+   on installed Windows Chrome and a real phone. Verify persistent storage,
+   a real camera scan, printing, folder permission after restart, backup
+   rotation and a spare-profile restore. Measure a realistic synthetic snapshot.
+2. Before shop cutover, review design sections 3, 4, 6 and 8, resolve the
+   security and release checks, and choose a permanent custom HTTPS domain
+   for the register. Coordinate the migration, CI fingerprint, Edge deployment
+   and production hosting separately. Keep the existing phone site.
 
 ## 4. How to work here
 
