@@ -32,11 +32,14 @@ export function PhotoDropPage() {
     setOutcome(undefined)
     try {
       const base = import.meta.env.VITE_SUPABASE_URL
+      const key = import.meta.env.VITE_SUPABASE_ANON_KEY
       if (!base) throw new Error()
       const response = await fetch(new URL('/functions/v1/register-photo-drop', base), {
         method: 'POST', body: photo.full, credentials: 'omit', referrerPolicy: 'no-referrer',
         cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(45_000),
-        headers: { 'Content-Type': 'image/jpeg', 'X-Photo-Ticket': ticket },
+        // The hosted gateway accepts the site's public key. The one-use
+        // ticket still authorizes the upload. Never forward a staff session.
+        headers: { 'Content-Type': 'image/jpeg', 'X-Photo-Ticket': ticket, ...(key ? { apikey: key } : {}) },
       })
       if (response.status === 415 || response.status === 413) return setOutcome('image')
       if (response.status !== 204 && response.status !== 410) return setOutcome('error')

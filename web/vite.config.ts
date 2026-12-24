@@ -6,7 +6,11 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
-  const register = dataMode(loadEnv(mode, process.cwd())) === 'register'
+  const env = loadEnv(mode, process.cwd())
+  const register = dataMode(env) === 'register'
+  const staging = env.VITE_LENSY_STAGING === 'true'
+  const name = register ? 'LensyPOS Register' : 'LensyPOS'
+  const shortName = register ? 'Lensy Register' : 'LensyPOS'
   if (mode === 'register' && !register) throw new Error('Register build requires VITE_DATA_MODE=register')
   return {
     build: { outDir: register ? 'dist-register' : 'dist' },
@@ -19,8 +23,8 @@ export default defineConfig(({ mode }) => {
         injectRegister: 'auto',
         includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
         manifest: {
-          name: register ? 'LensyPOS Register' : 'LensyPOS',
-          short_name: register ? 'Lensy Register' : 'LensyPOS',
+          name: staging ? name + ' TEST' : name,
+          short_name: staging ? shortName + ' TEST' : shortName,
           description: 'Optical retail point of sale',
           theme_color: '#1976d2',
           background_color: '#f5f5f7',

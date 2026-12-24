@@ -326,7 +326,7 @@ async function phoneSmoke() {
     let delivered = false
     win().fetch = async (url, opts) => {
       if (url.pathname !== '/functions/v1/register-photo-drop' || url.search ||
-        opts.headers['X-Photo-Ticket'] !== ticket || opts.credentials !== 'omit' ||
+        opts.headers['X-Photo-Ticket'] !== ticket || !opts.headers.apikey || opts.headers.authorization || opts.credentials !== 'omit' ||
         opts.body.type !== 'image/jpeg' || opts.body.size > 1048576) throw new Error('Invalid upload')
       const result = await fetch('/__drop', opts)
       delivered = result.status === 204

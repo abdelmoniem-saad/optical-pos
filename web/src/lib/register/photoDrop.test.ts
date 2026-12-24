@@ -114,7 +114,9 @@ function post(body = jpeg, token: string = ticket, type = 'image/jpeg') {
 it('rejects invalid input before consuming a ticket, including a streamed oversized body and excessive dimensions', async () => {
   const service = { consume: vi.fn(), upload: vi.fn() }
   const send = (req: Request) => photoDrop(req, service).then(r => r.status)
-  expect(await send(new Request('https://example.test', { method: 'OPTIONS' }))).toBe(204)
+  const preflight = await photoDrop(new Request('https://example.test', { method: 'OPTIONS' }), service)
+  expect(preflight.status).toBe(204)
+  expect(preflight.headers.get('access-control-allow-headers')).toContain('apikey')
   expect(await send(new Request('https://example.test'))).toBe(405)
   expect(await send(post(jpeg, 'bad'))).toBe(400)
   expect(await send(post(jpeg, ticket, 'image/png'))).toBe(415)

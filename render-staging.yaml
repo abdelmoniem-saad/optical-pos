@@ -1,0 +1,53 @@
+# Disposable test sites only. Select this file on codex/offline-v2-staging.
+# Never supply a service-role key. The only input is the staging browser key.
+services:
+  - type: web
+    runtime: static
+    name: lensy-phone-test
+    branch: codex/offline-v2-staging
+    autoDeployTrigger: "off"
+    rootDir: web
+    buildCommand: npm ci && node scripts/build-staging.mjs phone
+    staticPublishPath: dist
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: STAGING_PUBLISHABLE_KEY
+        sync: false
+    headers:
+      - path: /*
+        name: X-Robots-Tag
+        value: noindex, nofollow
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+  - type: web
+    runtime: static
+    name: lensy-register-test
+    branch: codex/offline-v2-staging
+    autoDeployTrigger: "off"
+    rootDir: web
+    buildCommand: npm ci && node scripts/build-staging.mjs register
+    staticPublishPath: dist-register
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: STAGING_PHONE_ORIGIN
+        fromService:
+          type: web
+          name: lensy-phone-test
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: STAGING_PUBLISHABLE_KEY
+        fromService:
+          type: web
+          name: lensy-phone-test
+          envVarKey: STAGING_PUBLISHABLE_KEY
+    headers:
+      - path: /*
+        name: X-Robots-Tag
+        value: noindex, nofollow
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

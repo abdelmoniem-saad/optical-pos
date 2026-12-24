@@ -9,7 +9,7 @@ export async function boot(marker: string | null) {
     throw new Error('This address belongs to the web app. Open the dedicated register address.')
   }
   if (!navigator.locks || !crypto.subtle) throw new Error('Use Chrome on the secure register address.')
-  document.title = 'LensyPOS Register'
+  document.title = import.meta.env.VITE_LENSY_STAGING === 'true' ? 'LensyPOS Register TEST' : 'LensyPOS Register'
   const db = await openRegister()
   // Keep the chunk retry fuse on this PC, independent of auth and drafts.
   window.addEventListener('vite:preloadError', event => {

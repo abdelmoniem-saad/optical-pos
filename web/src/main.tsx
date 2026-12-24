@@ -8,6 +8,15 @@ try {
 }
 
 const register = import.meta.env.VITE_DATA_MODE === 'register'
+if (import.meta.env.VITE_LENSY_STAGING === 'true') {
+  const label = document.createElement('div')
+  label.textContent = 'TEST ONLY · بيانات تجريبية فقط'
+  label.dir = 'ltr'
+  label.style.cssText = 'height:22px;line-height:22px;font: bold 12px/22px system-ui;background:#ffe290;color:#482400;text-align:center'
+  document.body.prepend(label)
+  document.getElementById('root')!.style.height = 'calc(100% - 22px)'
+  document.title = 'LensyPOS TEST'
+}
 const error = register ? null : cloudBootError(import.meta.env.VITE_DATA_MODE, marker)
 if (error) {
   const root = document.getElementById('root')!

@@ -10,7 +10,7 @@ const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/
 const headers = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'content-type, x-photo-ticket',
+  'Access-Control-Allow-Headers': 'content-type, apikey, x-photo-ticket',
   'Cache-Control': 'no-store',
 }
 const reply = (status: number) => new Response(null, { status, headers })
