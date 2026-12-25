@@ -78,10 +78,17 @@ async function replaceMirror(tx: Tx, source: Archive) {
   for (const key of MIRROR) {
     const table = tx.objectStore(key)
     await table.clear()
-    for (const row of source.mirror[key]) {
+    const rows = source.mirror[key]
+    for (const row of rows) {
       if (row.store_id && row.store_id !== source.store.id) throw new Error('Wrong shop in snapshot')
       if (key === 'sales' && /^\d+$/.test(String(row.invoice_no))) next = Math.max(next, Number(row.invoice_no) + 1)
-      await table.add(row)
+    }
+    // Keep a bounded number of IndexedDB requests in flight. One browser
+    // round trip per row can take minutes on a full shop. The outer import
+    // transaction still rolls back every table if a later batch fails.
+    const batchSize = 250
+    for (let start = 0; start < rows.length; start += batchSize) {
+      await Promise.all(rows.slice(start, start + batchSize).map(async row => table.add(row)))
     }
   }
   if (!(await readAccess(tx, source.store.id, source.store.owner_uid)).admin) throw new Error('The shop needs an active owner')

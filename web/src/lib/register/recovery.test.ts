@@ -168,9 +168,15 @@ it('protects unsent or skipped changes, rejects stale previews and rolls back a 
   await expect(preflight(db, { ...guard, discard: '' }, true)).rejects.toThrow(/DISCARD/)
   await preflight(db, guard, true)
   const archive = await readBackup(copy.json)
-  archive.mirror.inventory.push(archive.mirror.inventory[0])
+  // A duplicate in a later batch must undo earlier batches and the clear.
+  archive.mirror.inventory = Array.from({ length: 600 }, (_, n) => ({
+    id: id(), store_id: store.id, name: 'Replacement ' + n, sku: 'SKU' + n,
+  }))
+  archive.mirror.inventory.push({ ...archive.mirror.inventory[0], id: id() })
   await expect(importPlan(db, { ...file(archive), expected: 1 }, guard, pins)).rejects.toThrow()
   expect(await db.count('inventory')).toBe(1)
+  expect(await db.get('inventory', product)).toMatchObject({ name: 'Frame', stock_qty: 10 })
+  expect(await db.count('outbox')).toBe(1)
   expect(await db.get('meta','commitSeq')).toBe(1)
   await commit(db, owner, 'sale.create', cart())
   await expect(preflight(db, guard, true)).rejects.toThrow(/changed/)

@@ -214,6 +214,7 @@ npm run test:phone:browser
 npm run build:register
 npm run test:register:browser
 npm run test:register:browser -- --qr
+npm run test:register:recovery
 node scripts/gen-rules-parity.mjs
 npm run test:db:local
 ```
@@ -223,6 +224,15 @@ The phone test needs Node with native TypeScript stripping. Build with a
 test Supabase URL and public key. External connections are blocked during
 the tests. The phone check uses the actual request handler with fake storage.
 The QR test supplies simulated Auth, ticket and Storage HTTP responses.
+
+The recovery test builds its own entry point without a Vite environment
+file. It uses local synthetic export pages, real IndexedDB and a Chrome
+private directory in a temporary profile. It checks rotation, restarts
+Chrome, then sends the reopened backup over loopback to a blank profile.
+It checks an unsent split-payment sale, stock, photo, credentials and the
+reconnection guard. Allow several minutes and set `CHROME_PATH` if needed.
+The printed heap samples cover JavaScript allocations only. Verify Windows
+folder access and storage persistence separately in an installed test app.
 
 `tradingDay.test.ts` serializes the PC
 outbox and expected reports into `supabase/tests/034_register_parity_test.sql`.

@@ -2,7 +2,7 @@
 
 Read this first if you are picking the project up with no history. It says what
 is live, what is waiting, what comes next and how to work in this repository
-without tripping over its quirks. Last updated 2026-12-24 (Phase 4 deployed and rehearsed on staging).
+without tripping over its quirks. Last updated 2026-12-26 (Phase 4 large-shop Chrome recovery test).
 
 ## 1. What the project is
 
@@ -252,7 +252,8 @@ user and Chrome profile. Unanswered items keep the defaults in brackets.
   [phone TEST](https://lensy-phone-test.onrender.com/) are separate free
   static sites. The [staging Blueprint](https://dashboard.render.com/blueprint/exs-dcm6ih88v5cc739pvu50/resources)
   uses `render-staging.yaml` on `codex/offline-v2-staging`. Both sites
-  deployed build `7176a6e`. Service auto-deploys are off. Keep staging
+  first deployed build `7176a6e`. Service auto-deploys are off. Check the
+  deployed commit for each site on Render after code changes. Keep staging
   separate from the production Blueprint and `main`.
 - [Supabase staging](https://supabase.com/dashboard/project/fbikirmegkjoibdzurbk)
   has migrations 000 through the Phase 4 version of 034, `create-user`,
@@ -280,12 +281,30 @@ user and Chrome profile. Unanswered items keep the defaults in brackets.
   profiles. Hosted offline assets matched the local builds, including all
   cache entries and revisions. The generated file order varied by platform.
 
+### Full-size Chrome recovery test · 2026-12-26
+
+From `web/`, run `npm run test:register:recovery`. Two temporary Chrome
+profiles verified a 28.3 MB backup with 5,000 customers, 2,000 products,
+20,000 previous invoices and a new offline sale. The first profile kept
+30 daily files and reopened its browser-private test directory after a
+restart. The second profile restored the pending JPEG and the unsent sale
+with two payments, correct stock and no login to the cloud.
+
+On this PC, grouping 250 writes at a time inside the same transaction
+reduced measured setup from 93.8 to 42.6 seconds and restore from 67.5
+to 24.9 seconds. The latter excludes reading and checking the file.
+Sampled JavaScript heap peaked at 142 MiB on setup/backup and 173 MiB on
+restore. These are individual runs with synthetic export pages. They
+exclude production network time and total browser process memory.
+
 ### Remaining Phase 4 work
 
 1. Follow the [test shop walkthrough](web/OFFLINE.md#test-shop-walkthrough)
    on installed Windows Chrome and a real phone. Verify persistent storage,
-   a real camera scan, printing, folder permission after restart, backup
-   rotation and a spare-profile restore. Measure a realistic synthetic snapshot.
+   a real camera scan, printing and Windows folder permission after restart.
+   Repeat recovery with a user-selected folder and the installed app.
+   The automated test uses Chrome's private test filesystem, which does
+   not exercise permission prompts for an external folder.
 2. Before shop cutover, review design sections 3, 4, 6 and 8, resolve the
    security and release checks, and choose a permanent custom HTTPS domain
    for the register. Coordinate the migration, CI fingerprint, Edge deployment

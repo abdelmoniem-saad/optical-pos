@@ -8,6 +8,7 @@
     "dev:register": "vite --mode register",
     "build:register": "tsc -b && vite build --mode register",
     "test:register:browser": "node scripts/test-register-browser.mjs",
+    "test:register:recovery": "node scripts/test-register-recovery.mjs",
     "test:phone:browser": "node scripts/test-register-browser.mjs --phone",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
