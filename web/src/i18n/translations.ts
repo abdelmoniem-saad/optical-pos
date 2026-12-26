@@ -225,6 +225,17 @@ export const ar: Record<string, string> = {
   'Sign out': 'تسجيل الخروج',
   'Enter username and password': 'أدخل اسم المستخدم وكلمة المرور',
   'Invalid login credentials': 'بيانات الدخول غير صحيحة',
+  'Online password': 'كلمة مرور الموقع',
+  'Show password': 'إظهار كلمة المرور',
+  'Hide password': 'إخفاء كلمة المرور',
+  'Use the test owner login from the setup PC.': 'استخدم بيانات دخول مالك المتجر التجريبي من جهاز الإعداد.',
+  'On the setup PC, open': 'على جهاز الإعداد، افتح',
+  'Your PIN only unlocks the register.': 'الرقم السري يفتح جهاز الكاشير فقط.',
+  'Keep the owner’s online password for the phone and recovery.': 'احتفظ بكلمة مرور المالك على الموقع للدخول من الهاتف واستعادة البيانات.',
+  'Check the username and online password. A register PIN only unlocks the shop PC.':
+    'تأكد من اسم المستخدم وكلمة مرور الموقع. الرقم السري يفتح جهاز الكاشير فقط.',
+  'Sending a photo? Scan the QR on the register. No sign-in needed.':
+    'لإرسال صورة، امسح رمز QR الظاهر على جهاز الكاشير. يمكنك الإرسال دون تسجيل الدخول.',
   'Loading…': 'جارٍ التحميل…',
 
   // Nav
@@ -474,7 +485,8 @@ export const ar: Record<string, string> = {
   'Sales History': 'سجل المبيعات',
   orders: 'طلبات',
   'Search invoice # or customer…': 'بحث برقم الفاتورة أو العميل…',
-  "Couldn't load sales:": 'تعذّر تحميل المبيعات:',
+  'Could not load sales. Retry or contact support.': 'تعذّر تحميل المبيعات. أعد المحاولة أو تواصل مع الدعم.',
+  'Retry': 'إعادة المحاولة',
   'No line items.': 'لا توجد أصناف.',
   due: 'مستحق',
   Paid: 'مدفوع',
@@ -708,6 +720,23 @@ export const ar: Record<string, string> = {
   Platform: 'المنصة',
   Stores: 'المتاجر',
   'Create store': 'إنشاء متجر',
+  'Make this first admin the shop owner': 'تعيين هذا المدير الأول مالكًا للمتجر',
+  'The owner uses this password for register setup, phone access and recovery. Staff use PINs on the PC.':
+    'يستخدم المالك كلمة المرور هذه لإعداد الكاشير والدخول من الهاتف واستعادة البيانات. يستخدم الموظفون أرقامًا سرية على جهاز الكاشير.',
+  'Owner login ready. Test it on the website, then use it to set up the register. Choose a separate PIN on the PC.':
+    'حساب المالك جاهز. جرّب الدخول على الموقع ثم استخدم الحساب لإعداد الكاشير. اختر رقمًا سريًا منفصلاً على الجهاز.',
+  'Admin login ready. A shop owner is required before register setup.':
+    'حساب المدير جاهز. يجب تعيين مالك للمتجر قبل إعداد الكاشير.',
+  'Could not verify the new admin login.': 'تعذّر التحقق من حساب المدير الجديد.',
+  'Check the current shop owner before continuing.': 'تحقق من مالك المتجر الحالي قبل المتابعة.',
+  'The admin login exists. Check the owner assignment before register setup.':
+    'حساب المدير موجود. تأكد من تعيين المالك قبل إعداد الكاشير.',
+  'Store setup failed': 'تعذّر إعداد المتجر',
+  'This store already exists. Check setup before continuing. Do not create it again.':
+    'تم إنشاء المتجر بالفعل. راجع خطوات الإعداد قبل المتابعة ولا تُنشئ المتجر مرة أخرى.',
+  'Register mode': 'وضع الكاشير',
+  'Owner assigned': 'تم تعيين المالك',
+  'Owner required for register setup': 'يجب تعيين مالك لإعداد الكاشير',
   'Owner name': 'اسم المالك',
   'Owner phone': 'هاتف المالك',
   'Owner email': 'بريد المالك',

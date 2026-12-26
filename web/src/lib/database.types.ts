@@ -119,7 +119,7 @@ export interface Sale {
   sale_items?: SaleItem[]
   // Present when selected with `*, order_examinations(*)`.
   order_examinations?: OrderExamination[]
-  // Present when selected with `*, users(full_name, username)` - the staff
+  // Present when selected with `*, users!user_id(full_name, username)` - the staff
   // member who made the sale (null on legacy/unattributed invoices).
   users?: Pick<User, 'id' | 'username' | 'full_name'> | null
   // Present when selected with `customers(name)` - display name only.

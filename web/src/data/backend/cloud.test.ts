@@ -11,6 +11,18 @@ const client = vi.hoisted(() => ({
 vi.mock('../../lib/supabase', () => ({ supabase: client }))
 beforeEach(() => vi.resetAllMocks())
 
+it('loads History by cashier when the person voiding the sale is a second staff relationship', async () => {
+  const rows = [{ id: 'invoice', user_id: 'seller', voided_by: 'manager', users: { username: 'seller' } }]
+  const query = {
+    select: vi.fn().mockReturnThis(), order: vi.fn().mockReturnThis(),
+    limit: vi.fn().mockReturnThis(), returns: vi.fn().mockResolvedValue({ data: rows, count: 1, error: null }),
+  }
+  client.from.mockReturnValue(query)
+  await expect(backend.sales.page('all', '', null, null, 50)).resolves.toEqual({ rows, count: 1 })
+  expect(query.select).toHaveBeenCalledWith(expect.stringContaining('users!user_id(full_name, username)'), { count: 'exact' })
+  expect(query.select.mock.calls[0][0]).not.toContain('users(')
+})
+
 it('only replaces a draft invoice when another sale has taken its number', async () => {
   const limit = vi.fn()
     .mockResolvedValueOnce({ data: [] })

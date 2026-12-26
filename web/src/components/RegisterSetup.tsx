@@ -149,6 +149,8 @@ export function RegisterSetup({ existing = false }: { existing?: boolean }) {
         {pending ? <p>{t('The data is saved. Connect to finish activation.')}</p> : archive ? <>
           <strong>{archive.store.name || archive.store.id} · {archive.mirror.sales.length} {t('Invoices')}</strong>
           <p>{t('Choose a new owner PIN. Staff PINs can be set later from Staff.')}</p>
+          <p className="rounded-lg bg-brand-bg p-3 text-brand-dark">{t('Your PIN only unlocks the register.')}
+            {' '}{t('Keep the owner’s online password for the phone and recovery.')}</p>
           {staffForPins(archive).map(person => <fieldset key={person.id}>
             <legend>{person.name} · {person.admin ? t('6 or more digits') : t('4 or more digits')}</legend>
             <div className="flex gap-2">
@@ -171,6 +173,9 @@ export function RegisterSetup({ existing = false }: { existing?: boolean }) {
             <label className="block">{t('Username')}<input className={field} required name="username" autoComplete="off"/></label>
             <label className="block">{t('Owner cloud password (internet required)')}
               <input className={field} type="password" required name="password" autoComplete="off"/></label>
+            {mode === 'setup' && <p className="text-sm text-muted">
+              {t('Keep the owner’s online password for the phone and recovery.')}
+            </p>}
             {mode === 'takeover' && <>
               <label className="block"><input type="checkbox" name="force"/> {t('Force takeover if the old PC has pending sales or lost contact')}</label>
               <label className="block">{t('Reason')}<input className={field} name="reason" minLength={10} maxLength={500}/></label>

@@ -108,6 +108,7 @@ function AppShell() {
   }
 
   const visibleNav = NAV_ITEMS.filter((item) => perms.can(`${item.resource}.view` as never))
+  if (cloud && isPlatform) visibleNav.unshift({ to: '/platform', label: 'Platform', resource: 'platform' })
 
   return (
     <div className="flex h-full overflow-hidden">

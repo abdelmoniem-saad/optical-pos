@@ -414,10 +414,12 @@ export const sales: Backend['sales'] = {
   },
 
   async page(range, t, saleId, cursor, pageSize) {
+    // Both user_id (cashier) and voided_by (who cancelled it) now point
+    // at users. An unqualified embed fails with PGRST201 after migration 032.
     let q = supabase
       .from('sales')
       .select(
-        'id, invoice_no, customer_id, user_id, total_amount, discount, net_amount, amount_paid, payment_method, order_date, delivery_date, doctor_name, lab_status, rx_image_path, frame_image_path, voided_at, void_reason, users(full_name, username), customers(name)',
+        'id, invoice_no, customer_id, user_id, total_amount, discount, net_amount, amount_paid, payment_method, order_date, delivery_date, doctor_name, lab_status, rx_image_path, frame_image_path, voided_at, void_reason, users!user_id(full_name, username), customers(name)',
         { count: 'exact' },
       )
       .order('order_date', { ascending: false })

@@ -11,6 +11,8 @@ type StoreRow = {
   name: string
   owner_name: string | null
   owner_phone: string | null
+  owner_uid: string | null
+  register_only: boolean
   created_at: string | null
   store_licenses:
     | { id: string; plan: string; starts_at: string | null; expires_at: string | null; is_revoked: boolean }[]
@@ -28,6 +30,9 @@ export function PlatformPage() {
   const platform = useIsPlatformAdminQuery()
   const isPlatform = platform.data ?? false
   const [err, setErr] = useState<string | null>(null)
+  const [creating, setCreating] = useState(false)
+  const [makeOwner, setMakeOwner] = useState(false)
+  const [created, setCreated] = useState<{ name: string; username: string; owner: boolean } | null>(null)
   // The browser's own idea of today is only the DEFAULT: 025 re-derives every
   // store's real day bounds server-side, so a wrong tablet clock cannot move the
   // books. Picking a different day here is exact, and that is its purpose.
@@ -60,7 +65,9 @@ export function PlatformPage() {
   })
 
   async function createStore() {
+    if (creating || !isPlatform) return
     setErr(null)
+    setCreated(null)
     const name = form.name.trim()
     const adminUsername = form.admin_username.trim()
     const adminPassword = form.admin_password
@@ -68,6 +75,8 @@ export function PlatformPage() {
       setErr(t('Store name and admin login (6+ chars) are required'))
       return
     }
+    setCreating(true)
+    let createdId: string | undefined
     try {
       const { data: store, error: sErr } = await supabase
         .from('stores')
@@ -80,6 +89,7 @@ export function PlatformPage() {
         .select()
         .single<{ id: string }>()
       if (sErr) throw sErr
+      createdId = store.id
 
       // License by plan: trial = 14 days, paid plans = 1 year (renewable).
       const days = form.plan === 'trial' ? 14 : 365
@@ -94,25 +104,28 @@ export function PlatformPage() {
       if (lErr) throw lErr
 
       // Per-store positions: Admin (full access) + Seller (empty until configured).
-      const { data: perms } = await supabase
+      const { data: perms, error: pErr } = await supabase
         .from('permissions')
         .select('id')
         .returns<{ id: string }[]>()
+      if (pErr) throw pErr
       const { data: adminRole, error: rErr } = await supabase
         .from('roles')
         .insert({ name: 'Admin', store_id: store.id })
         .select()
         .single<{ id: string }>()
       if (rErr) throw rErr
-      await supabase.from('roles').insert({ name: 'Seller', store_id: store.id })
+      const { error: sellerErr } = await supabase.from('roles').insert({ name: 'Seller', store_id: store.id })
+      if (sellerErr) throw sellerErr
       if (perms?.length) {
-        await supabase
+        const { error: grantErr } = await supabase
           .from('role_permissions')
           .insert(perms.map((p) => ({ role_id: adminRole.id, permission_id: p.id })))
+        if (grantErr) throw grantErr
       }
 
       // The store's first admin login (service-role, same as Staff page).
-      const { error: uErr } = await supabase.functions.invoke('create-user', {
+      const { data: account, error: uErr } = await supabase.functions.invoke('create-user', {
         body: {
           username: adminUsername,
           password: adminPassword,
@@ -123,21 +136,39 @@ export function PlatformPage() {
       })
       if (uErr) {
         const ctx = (uErr as { context?: Response }).context
-        if (ctx && typeof ctx.json === 'function') {
-          try {
-            const b = await ctx.json()
-            if (b?.error) throw new Error(b.error)
-          } catch (e) {
-            if (e instanceof Error && e.message !== 'Failed to fetch') throw e
-          }
-        }
-        throw uErr
+        const detail = await ctx?.json?.().catch(() => null)
+        throw new Error(detail?.error ?? uErr.message)
       }
-
-      await qc.invalidateQueries({ queryKey: ['platform-stores'] })
-      setForm({ name: '', owner_name: '', owner_phone: '', owner_email: '', plan: 'standard', admin_username: '', admin_password: '' })
+      const admin = account?.user
+      if (!admin?.id || admin.store_id !== store.id || admin.username !== adminUsername || account.role_granted !== true) {
+        throw new Error(t('Could not verify the new admin login.'))
+      }
+      if (makeOwner) {
+        // Only the newly created admin of this fresh store is eligible.
+        // Changing an existing owner can revoke an active register.
+        const { data: fresh, error: readErr } = await supabase.from('stores')
+          .select('owner_uid, register_only').eq('id', store.id).single()
+        if (readErr || fresh?.owner_uid !== null || fresh.register_only !== false) {
+          throw new Error(t('Check the current shop owner before continuing.'))
+        }
+        const { error: ownerErr } = await supabase.rpc('set_store_owner', {
+          p_store: store.id, p_uid: admin.id,
+        })
+        if (ownerErr) throw new Error(t('The admin login exists. Check the owner assignment before register setup.'))
+      }
+      setCreated({ name, username: adminUsername, owner: makeOwner })
     } catch (e) {
-      setErr(e instanceof Error ? e.message : String(e))
+      const reason = e instanceof Error ? e.message : (e as { message?: string })?.message ?? t('Store setup failed')
+      setErr(createdId ? [name, createdId, t('This store already exists. Check setup before continuing. Do not create it again.'), reason].join(' · ') : reason)
+    } finally {
+      // Creating the store, login and owner are separate transactions.
+      // A later error must not leave a filled form ready to create a duplicate.
+      if (createdId) {
+        setForm({ name: '', owner_name: '', owner_phone: '', owner_email: '', plan: 'standard', admin_username: '', admin_password: '' })
+        setMakeOwner(false)
+        void qc.invalidateQueries({ queryKey: ['platform-stores'] })
+      }
+      setCreating(false)
     }
   }
 
@@ -176,11 +207,17 @@ const money = (n: number) => n.toFixed(2)
       <p className="mb-4 text-sm text-muted">{t('Stores')}</p>
 
       {err && (
-        <div className="mb-3 rounded-lg bg-warning-bg px-3 py-2 text-sm text-warning">{err}</div>
+        <div role="alert" className="mb-3 break-words rounded-lg bg-warning-bg px-3 py-2 text-sm text-amber-900">{err}</div>
       )}
+      {created && <div role="status" className="mb-3 rounded-lg bg-success-bg p-4 text-sm text-brand-dark">
+        <strong>{created.name} · <bdi>{created.username}</bdi></strong>
+        <p>{t(created.owner
+          ? 'Owner login ready. Test it on the website, then use it to set up the register. Choose a separate PIN on the PC.'
+          : 'Admin login ready. A shop owner is required before register setup.')}</p>
+      </div>}
 
       {/* ---- create store ---- */}
-      <div className="mb-6 rounded-xl border border-line bg-white p-4 shadow-sm">
+      <fieldset disabled={creating} className="mb-6 rounded-xl border border-line bg-white p-4 shadow-sm">
         <h2 className="mb-3 font-semibold text-brand-dark">{t('Create store')}</h2>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <input
@@ -219,25 +256,33 @@ const money = (n: number) => n.toFixed(2)
           <input
             className={field}
             placeholder={t('Store admin username')}
+            autoCapitalize="none" autoComplete="off" autoCorrect="off" spellCheck={false}
             value={form.admin_username}
             onChange={(e) => setForm({ ...form, admin_username: e.target.value })}
           />
           <input
             className={`${field} sm:col-span-2`}
-            type="password"
+            type="password" autoComplete="new-password"
             placeholder={t('Store admin password')}
             value={form.admin_password}
             onChange={(e) => setForm({ ...form, admin_password: e.target.value })}
           />
         </div>
+        <label className="mt-3 flex items-start gap-2 text-sm">
+          <input type="checkbox" checked={makeOwner} onChange={e => setMakeOwner(e.target.checked)} className="mt-1"/>
+          <span>
+            <strong>{t('Make this first admin the shop owner')}</strong>
+            <span className="block text-muted">{t('The owner uses this password for register setup, phone access and recovery. Staff use PINs on the PC.')}</span>
+          </span>
+        </label>
         <button
           onClick={createStore}
           className="mt-3 rounded-lg bg-brand px-5 py-2 text-sm font-semibold text-white disabled:opacity-60"
           disabled={!form.name.trim() || !form.admin_username.trim() || form.admin_password.length < 6}
         >
-          {t('Create store')}
+          {creating ? t('Loading…') : t('Create store')}
         </button>
-      </div>
+      </fieldset>
 
   {/* ---- consolidated revenue, all stores (migration 025) ----
 Each row is that store's OWN local day, which is why the zone is shown: a
@@ -318,6 +363,8 @@ describing the same stretch of wall-clock time. */}
                 <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
                   <div>
                     <div className="font-semibold">{s.name}</div>
+                    <div className="text-xs text-muted">{t(s.register_only ? 'Register mode'
+                      : s.owner_uid ? 'Owner assigned' : 'Owner required for register setup')}</div>
                     <div className="text-xs text-faint">
                       {(s.created_at ?? '').slice(0, 10)}
                       {lic ? ` · ${lic.plan}` : ''}

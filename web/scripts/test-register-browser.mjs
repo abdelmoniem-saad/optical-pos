@@ -90,6 +90,7 @@ async function smoke(testQR) {
     await click('Set up or restore')
     await until(() => body().includes('Register setup'), 'setup dialog')
     assert(doc().querySelector('select')?.options.length === 3, 'Missing recovery option')
+    assert(body().includes('online password for the phone and recovery'), 'Missing owner password guidance')
     await click('Cancel')
     assert(!doc().querySelector('[role="alert"]'), 'Unexpected warning on an empty register after focus')
     const db = await request(indexedDB.open('lensy-register'))
