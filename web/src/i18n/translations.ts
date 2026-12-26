@@ -8,6 +8,7 @@ export type Lang = 'ar' | 'en'
 
 export const ar: Record<string, string> = {
   'Photo preview': 'معاينة الصورة',
+  'Photo unavailable': 'الصورة غير متاحة',
   'Choose photo': 'اختيار صورة',
   'Send photo': 'إرسال الصورة',
   'This link is invalid, used or expired. Check the PC and scan a new code.': 'الرابط غير صالح أو استُخدم أو انتهت صلاحيته. راجع الجهاز وامسح رمزًا جديدًا.',

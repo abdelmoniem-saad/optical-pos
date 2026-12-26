@@ -49,7 +49,7 @@ vi.mock('../lib/supabase', () => ({
       const data = name === 'my_permissions' ? m.perms : m.rpcData[name] ?? null
       return thenable(() => ({ data, error: null }), () => (Array.isArray(data) ? data[0] ?? null : data))
     },
-    storage: { from: () => ({ getPublicUrl: () => ({ data: { publicUrl: 'https://x/y.jpg' } }) }) },
+    storage: { from: () => ({ download: async () => ({ data: null, error: new Error('Missing photo') }) }) },
     auth: { getSession: async () => ({ data: { session: { user: { id: 'owner-1' } } } }) },
     functions: { invoke: vi.fn() },
   },

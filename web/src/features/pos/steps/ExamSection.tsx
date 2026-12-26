@@ -9,7 +9,8 @@ import { rxArrowNav } from '../enterNav'
 import { SearchableSelect } from '../../../components/SearchableSelect'
 import { emptyExam, type Exam } from '../types'
 import { usePermissions } from '../../../data/permissions'
-import { prescriptionImageUrl, uploadOrderImage, useOrderPhotos } from '../../../lib/storage'
+import { uploadOrderImage } from '../../../lib/storage'
+import { OrderPhotoLink } from '../../../components/OrderPhotoLink'
 import { QrDialog } from '../../../components/QrDialog'
 import { RegisterPhoto } from '../../../components/RegisterPhoto'
 import { useToast } from '../../../components/Feedback'
@@ -350,7 +351,6 @@ function OrderImageSlot({ slot, label }: { slot: 'rx' | 'frame'; label: string }
   const { data: storeId } = useStoreId()
   const notify = useToast()
   const path = slot === 'rx' ? state.rxImagePath : state.frameImagePath
-  useOrderPhotos([path])
   const [busy, setBusy] = useState(false)
   const replaceLocked = !!path && !!state.savedSale && !perms.isAdmin
 
@@ -383,22 +383,10 @@ function OrderImageSlot({ slot, label }: { slot: 'rx' | 'frame'; label: string }
           }
         }}
       />
-      {path && (
-        <a
-          href={prescriptionImageUrl(path)}
-          target="_blank"
-          rel="noreferrer"
-          onClick={(e) => {
-            e.preventDefault()
-            e.stopPropagation()
-            window.open(prescriptionImageUrl(path), '_blank')
-          }}
-          className="ms-1 text-brand hover:underline"
-        >
-          {t('View Image')}
-        </a>
-      )}
     </label>
+    {path && <OrderPhotoLink path={path} className="ms-1 text-brand hover:underline">
+      {t('View Image')}
+    </OrderPhotoLink>}
     {import.meta.env.VITE_DATA_MODE === 'register' && !replaceLocked && !busy &&
       <RegisterPhoto invoice={state.invoiceNo} target={state.savedSale?.id ?? state.idempotencyKey ?? ''}
         slot={slot} previous={path ?? null} save={async p => setOrderImage(slot, p)} />}

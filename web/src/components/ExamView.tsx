@@ -1,5 +1,5 @@
 import type { OrderExamination } from '../lib/database.types'
-import { prescriptionImageUrl, useOrderPhotos } from '../lib/storage'
+import { OrderPhotoLink } from './OrderPhotoLink'
 import { useI18n } from '../i18n/LanguageContext'
 import { useOrderExaminations } from '../data/examinations'
 
@@ -15,7 +15,6 @@ export function ExamList({
   compact?: boolean
 }) {
   const { t } = useI18n()
-  useOrderPhotos(exams.map(e => e.image_path))
   if (!exams.length) return null
 
   if (compact) {
@@ -40,14 +39,9 @@ export function ExamList({
             {e.frame_info && <span>{t('Frame')}: {e.frame_info}</span>}
             {e.frame_color && <span>{t('Color')}: {e.frame_color}</span>}
             {e.image_path && (
-              <a
-                href={prescriptionImageUrl(e.image_path)}
-                target="_blank"
-                rel="noreferrer"
-                className="text-brand hover:underline"
-              >
+              <OrderPhotoLink path={e.image_path} className="text-brand hover:underline">
                 📎 {t('View Image')}
-              </a>
+              </OrderPhotoLink>
             )}
           </div>
         ))}
@@ -72,14 +66,9 @@ export function ExamList({
             <div>{t('Color')}: {e.frame_color || '-'}</div>
           </div>
           {e.image_path && (
-            <a
-              href={prescriptionImageUrl(e.image_path)}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-1 inline-block text-brand hover:underline"
-            >
+            <OrderPhotoLink path={e.image_path} className="mt-1 inline-block text-brand hover:underline">
               📎 {t('View Image')}
-            </a>
+            </OrderPhotoLink>
           )}
         </div>
       ))}

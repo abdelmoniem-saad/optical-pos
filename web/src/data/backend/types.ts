@@ -192,7 +192,7 @@ export interface Backend {
   }
   storage: {
     uploadPrescriptionImage(file: File): Promise<string>
-    prescriptionImageUrl(path: string): string
+    readPhoto(path: string, signal?: AbortSignal): Promise<Blob>
     uploadOrderImage(file: File, invoiceNo: string, slot: ImageSlot, storeId: string | null | undefined): Promise<string>
     removeOrderImage(path: string): Promise<void>
     findOrderImages(storeId: string, invoiceNo: string): Promise<OrderImages>

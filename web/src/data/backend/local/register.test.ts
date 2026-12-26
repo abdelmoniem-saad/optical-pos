@@ -27,6 +27,20 @@ it('has exactly the cloud API keys including each method', async () => {
   expect(keys(local)).toEqual(keys(cloud))
 })
 
+it('reads an offline photo or its retained thumbnail and stops on lock', async () => {
+  const { db, backend: b, auth } = await setup()
+  const path = 'store/' + store.id + '/orders/test.jpg'
+  const full = new Blob(['full'], { type: 'image/jpeg' })
+  const thumb = new Blob(['small'], { type: 'image/jpeg' })
+  await db.put('images', { path, full, thumb })
+  expect(await (await b.storage.readPhoto(path)).text()).toBe('full')
+  await db.put('images', { path, thumb })
+  expect(await (await b.storage.readPhoto(path)).text()).toBe('small')
+  await expect(b.storage.readPhoto('missing')).rejects.toThrow('Photo unavailable')
+  await auth.signOut()
+  await expect(b.storage.readPhoto(path)).rejects.toThrow('Register locked')
+})
+
 it('keeps reports accessible and removes write controls when the licence expires or another PC takes over', async () => {
   const { backend: b, db } = await setup()
   await db.put('meta', { state: 'expired' }, 'license')

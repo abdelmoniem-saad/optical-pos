@@ -106,7 +106,7 @@ export interface Sale {
   doctor_name: string | null
   lab_status: LabStatus | null
   // Photo slots per order (migration 007): the prescriptions paper and the
-  // glasses frame picture. Paths in the public 'prescriptions' bucket.
+  // glasses frame picture. Paths in the 'prescriptions' bucket.
   rx_image_path: string | null
   frame_image_path: string | null
   /** Migration 022. What this sale IS. 'prescription' marks a standalone

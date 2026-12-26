@@ -18,7 +18,7 @@ async function setup() {
   vi.stubGlobal('navigator', { onLine: true, locks: { request: (_: string, fn: () => Promise<void>) => fn() } })
   const db = await fixture()
   await db.put('meta', { storeId: store.id, epoch: 3 }, 'registerCredential')
-  const phone = phonePhotos(db, () => owner, vi.fn())
+  const phone = phonePhotos(db, () => owner)
   const api = {
     ticket: vi.fn(async () => ({ ticket, expires_at: new Date(Date.now() + 900000).toISOString() })),
     open: vi.fn(async () => [remote]),
@@ -41,7 +41,7 @@ it('saves the photo before deleting the drop, survives a restart, retries cleanu
   expect(saved).toBe(1)
   expect(await db.count('outbox')).toBe(0)
   expect(await db.count('sales')).toBe(0)
-  const reloaded = phonePhotos(await connect(db.name), () => owner, vi.fn())
+  const reloaded = phonePhotos(await connect(db.name), () => owner)
   expect(await reloaded.begin(t)).toBe(request)
   const { path: local } = await reloaded.read(request, t)
   expect(local).toMatch(/000001-rx-[a-z2-7]{16}\.jpg$/)
@@ -62,7 +62,7 @@ it('saves the photo before deleting the drop, survives a restart, retries cleanu
 
 it('rejects unrelated tickets, actors, orders, slots, paths and a changed destination', async () => {
   const { db, api, request, phone, run } = await setup()
-  await expect(phonePhotos(db, () => cashier, vi.fn()).read(request, t)).rejects.toThrow()
+  await expect(phonePhotos(db, () => cashier).read(request, t)).rejects.toThrow()
   await expect(phone.read(request, { ...t, target: id() })).rejects.toThrow()
   await expect(phone.read(request, { ...t, previous: 'new' })).rejects.toThrow()
   for (const bad of [{ slot: 'frame' }, { id: id() }, { path: 'store/' + store.id + '/orders/a.jpg' }, { invoice_no: '000002' }]) {

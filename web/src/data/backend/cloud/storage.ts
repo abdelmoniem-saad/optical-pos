@@ -1,15 +1,15 @@
 import type { Backend } from '../types'
 import { supabase } from '../../../lib/supabase'
 
-// Supabase Storage bucket for prescription/reading images. Create it once in the
-// dashboard (Storage -> New bucket -> name "prescriptions", Public) - see
-// web/supabase/SETUP.md.
+// Private Supabase bucket. Store paths in orders, never shareable URLs.
 const BUCKET = 'prescriptions'
 
 /** Upload a prescription image and return its storage path. */
 export async function uploadPrescriptionImage(file: File): Promise<string> {
   const ext = (file.name.split('.').pop() || 'jpg').toLowerCase()
-  const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
+  const { data: storeId, error: storeError } = await supabase.rpc('auth_store_id')
+  if (storeError || !storeId) throw new Error('no-store')
+  const path = `store/${storeId}/${crypto.randomUUID()}.${ext.replace(/[^a-z0-9]/g, '') || 'jpg'}`
   const { error } = await supabase.storage.from(BUCKET).upload(path, file, {
     cacheControl: '3600',
     upsert: false,
@@ -18,9 +18,11 @@ export async function uploadPrescriptionImage(file: File): Promise<string> {
   return path
 }
 
-/** Public URL for a stored prescription image (bucket must be public). */
-export function prescriptionImageUrl(path: string): string {
-  return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl
+/** Per-request user authorization, including for pre-existing order paths. */
+export async function readPhoto(path: string, signal?: AbortSignal): Promise<Blob> {
+  const { data, error } = await supabase.storage.from(BUCKET).download(path, {}, { signal, cache: 'no-store' })
+  if (error) throw error
+  return data
 }
 
 /** Downscale a camera/mobile photo so uploads stay light (max edge ~1600px). */
@@ -100,5 +102,5 @@ export async function findOrderImages(
 }
 
 export const storage: Backend['storage'] = {
-  uploadPrescriptionImage, prescriptionImageUrl, uploadOrderImage, removeOrderImage, findOrderImages,
+  uploadPrescriptionImage, readPhoto, uploadOrderImage, removeOrderImage, findOrderImages,
 }

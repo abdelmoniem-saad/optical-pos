@@ -44,6 +44,7 @@ function PhotoDialog({ invoice, target, previous, slot, save, close }: Props & {
   useEffect(() => {
     const local = device!
     let cancelled = false
+    let previewUrl: string | undefined
     let timer: ReturnType<typeof setTimeout>
     let encoded = false
     let lastPoll = Date.now()
@@ -57,7 +58,10 @@ function PhotoDialog({ invoice, target, previous, slot, save, close }: Props & {
         const row = await local.phone.read(request, binding)
         if (cancelled) return
         if (row.path) {
-          setPreview(local.backend.storage.prescriptionImageUrl(row.path))
+          const blob = await local.backend.storage.readPhoto(row.path)
+          if (cancelled) return
+          previewUrl = URL.createObjectURL(blob)
+          setPreview(previewUrl)
           setError(undefined)
           return
         }
@@ -90,7 +94,11 @@ function PhotoDialog({ invoice, target, previous, slot, save, close }: Props & {
     }
     function fail() { if (!cancelled) setError('offline') }
     void run().catch(fail)
-    return () => { cancelled = true; clearTimeout(timer) }
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+      if (previewUrl) URL.revokeObjectURL(previewUrl)
+    }
   }, [binding, attempt])
 
   async function accept() {

@@ -76,8 +76,9 @@ An empty profile does not mean the old profile's data was erased.
 - The RPC spends the ticket before Storage finishes. An early download
   failure is retried. After an uncertain phone response check the PC, then
   get a new code if necessary. Include storage failures and abandoned drops
-  in the rehearsal. The existing prescriptions bucket is public. Treat
-  paths as sensitive. Do not use real patient photos in a dry run.
+  in the rehearsal. Require private Storage for prescriptions and verify
+  signed-in downloads. Keep paths confidential and use synthetic photos only
+  in dry runs. Uploaded originals are separate from the backup thumbnails.
 - The owner view uses `register_status` and `register_flags(50)` from 033.
   These reads stay out of the cloud query cache on disk. The queue and oldest
   timestamp are the PC's last report, which can be stale.

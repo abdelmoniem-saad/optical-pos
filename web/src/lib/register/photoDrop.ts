@@ -23,7 +23,7 @@ const matches = (d: Drop, t: Target, actor: string) => d.actor === actor && d.sl
 
 // UI windows only write a request. One elected sender owns ALL authenticated
 // calls. Keep the ticket and its binding across reloads, outside backups.
-export function phonePhotos(db: RegisterDB, session: () => { actor: string }, cache: (path: string) => Promise<void>) {
+export function phonePhotos(db: RegisterDB, session: () => { actor: string }) {
   function poll() {
     const channel = new BroadcastChannel(db.name + ':sync')
     channel.postMessage('photos')
@@ -63,7 +63,6 @@ export function phonePhotos(db: RegisterDB, session: () => { actor: string }, ca
     async read(id: string, t: Target) {
       const row: Drop | undefined = await db.get('meta', key(id))
       if (!row || !matches(row, t, session().actor)) throw new Error('Unavailable')
-      if (row.path) await cache(row.path)
       return row
     },
     async attach(id: string, t: Target, save: (path: string) => Promise<void>) {

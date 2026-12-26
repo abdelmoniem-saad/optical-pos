@@ -16,7 +16,8 @@ import { EditOrderForm } from './EditOrderForm'
 import { SalePayments } from './SalePayments'
 import { VoidSaleButton } from './VoidSaleButton'
 import { usePermissions } from '../../data/permissions'
-import { prescriptionImageUrl, uploadOrderImage, useOrderPhotos } from '../../lib/storage'
+import { uploadOrderImage } from '../../lib/storage'
+import { OrderPhotoLink } from '../../components/OrderPhotoLink'
 import { useStoreId } from '../../lib/licensing'
 import { useToast } from '../../components/Feedback'
 import type { Sale } from '../../lib/database.types'
@@ -232,7 +233,6 @@ export function HistoryPage() {
  * button opens the mobile upload page for this invoice on a phone.
  */
 function OrderImages({ sale, onQr }: { sale: Sale; onQr: () => void }) {
-  useOrderPhotos([sale.rx_image_path, sale.frame_image_path])
   const { t } = useI18n()
   const perms = usePermissions()
   const setImg = useSetOrderImage()
@@ -259,14 +259,8 @@ function OrderImages({ sale, onQr }: { sale: Sale; onQr: () => void }) {
     const has = !!path
     return (
       <div className="flex items-center gap-2">
-        {has ? (
-          <a href={prescriptionImageUrl(path!)} target="_blank" rel="noreferrer">
-            <img
-              src={prescriptionImageUrl(path!)}
-              alt={label}
-              className="h-14 w-14 rounded-md border border-line object-cover"
-            />
-          </a>
+        {path ? (
+          <OrderPhotoLink path={path} thumbnail={{ alt: label, className: 'h-14 w-14 rounded-md border border-line object-cover' }} />
         ) : (
           <div className="flex h-14 w-14 items-center justify-center rounded-md border border-dashed border-line text-faint">
             🖼

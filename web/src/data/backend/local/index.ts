@@ -14,14 +14,14 @@ import { accessFolder, chooseFolder, saveBackup, type Folder } from '../../../li
 
 export function createLocal(db: RegisterDB) {
   const local = createWindow(db)
-  const { storage, cache } = photos(local)
+  const storage = photos(local)
   let offset = 0, timeZone = 'UTC'
   const api = {
     ...access(local), ...catalog(local), ...orders(local), ...reporting(local), ...shop(local), storage,
   } satisfies Backend
   return {
-    ...local, backend: api as Backend, cache,
-    phone: phonePhotos(db, local.session, cache),
+    ...local, backend: api as Backend,
+    phone: phonePhotos(db, local.session),
     backups: {
       folder: (): Promise<Folder | undefined> => db.get('meta', 'backupFolder'),
       choose: () => chooseFolder(db),
