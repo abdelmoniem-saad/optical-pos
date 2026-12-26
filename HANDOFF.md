@@ -2,7 +2,7 @@
 
 Read this first if you are picking the project up with no history. It says what
 is live, what is waiting, what comes next and how to work in this repository
-without tripping over its quirks. Last updated 2026-12-26 (Phase 4 phone History fix and shop onboarding).
+without tripping over its quirks. Last updated 2026-12-26 (Phase 4 first-shop rehearsal).
 
 For setup, operating instructions, deletion and offboarding, start with
 [the shop owner's guide](ONBOARDING.md). The short [staff reference](web/OFFLINE.md)
@@ -355,8 +355,37 @@ new stores only. It checks the create-user response and reads the fresh
 store before calling the vendor-only set_store_owner RPC. Store creation,
 licensing, roles, login and assignment remain separate writes. Inspect the
 existing store on a partial failure. Never retry the entire form blindly.
-Mocked UI tests cover the decision and failure paths. A real new-store
-rehearsal under a staging platform account is still pending.
+Mocked UI tests cover the decision and failure paths.
+
+### First shop from Platform · 2026-12-26
+
+- Staging has a dedicated platform account with no shop membership.
+  The private Windows login helpers stay outside Git. Use the
+  [rehearsal instructions](ONBOARDING.md#try-the-rehearsal-shop).
+  Never bootstrap this environment again or give that account to a shop.
+- The React form ran in an isolated DOM against hosted staging. One
+  submission created a standard licence, Admin and empty Seller positions,
+  an online owner account and the owner link. That owner could see one
+  shop and had no platform access. The platform permission codes include
+  POS even without a shop. The cloud shell now waits for the platform check
+  and routes a dedicated vendor to Platform, hiding shop tabs and global
+  search. A linked vendor keeps both sets of tabs. The revised login form
+  and router opened the new shop list under the dedicated account.
+- An in-memory register used the hosted setup function and snapshot. The
+  phone became read-only. With fetch disabled, the owner granted New Sale
+  View and Create to Seller, set up an employee and added a customer and
+  product. The cashier used a separate PIN. Replaying the same checkout
+  produced one invoice, one exam, two payments and one stock reduction.
+  The owner closed the shift with zero variance. A pre-sync backup restored
+  into a second empty database with the queue intact, no device credential
+  and a required reclaim. The original synced all 17 operations with no
+  flags, skips, refusals or holds.
+- The cloud History list, invoice search and detail queries matched before
+  and after the owner ended register mode without force. The device was
+  revoked, the local employee disabled, the attribution retained and the
+  online invoice counter continued at 2. Leave this rehearsal shop online.
+  The installed test shop is separate and stayed in register mode. This
+  run did not test the physical printer, camera or Windows folder prompts.
 
 ### Remaining Phase 4 work
 

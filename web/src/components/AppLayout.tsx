@@ -5,7 +5,7 @@ import { useI18n } from '../i18n/LanguageContext'
 import { GlobalSearch } from './GlobalSearch'
 import { Calculator } from './Calculator'
 import { PermissionsProvider, usePermissions } from '../data/permissions'
-import { useMyLicense, useIsPlatformAdmin } from '../lib/licensing'
+import { useMyLicense, useIsPlatformAdminQuery } from '../lib/licensing'
 import { NAV_ITEMS } from '../routes/nav'
 import { ReadOnlyBanner } from './ReadOnlyBanner'
 
@@ -17,7 +17,9 @@ function AppShell() {
   const perms = usePermissions()
   const [calcOpen, setCalcOpen] = useState(false)
   const license = useMyLicense()
-  const isPlatform = useIsPlatformAdmin()
+  const platform = useIsPlatformAdminQuery()
+  const isPlatform = platform.data === true
+  const cloud = import.meta.env.VITE_DATA_MODE !== 'register'
   const { pathname } = useLocation()
   const scrollRef = useRef<HTMLDivElement | null>(null)
 
@@ -28,7 +30,9 @@ function AppShell() {
     scrollRef.current?.scrollTo({ top: 0 })
   }, [pathname])
 
-  if (loading) {
+  // A vendor can have every permission code without a shop. Resolve the
+  // vendor check before mounting a till or displaying an unlinked warning.
+  if (loading || (cloud && user && (platform.isLoading || (isPlatform && license.isLoading)))) {
     return (
       <div className="flex min-h-full items-center justify-center text-muted">
         {t('Loading…')}
@@ -81,7 +85,6 @@ function AppShell() {
 
   // License gate: an expired (or missing) license blocks the whole app.
   const licenseState = license.data?.state
-  const cloud = import.meta.env.VITE_DATA_MODE !== 'register'
   const licenseGrace = cloud && !isPlatform && licenseState === 'grace'
   if (cloud && !isPlatform && license.data && (licenseState === 'expired' || licenseState === 'none')) {
     return (
@@ -107,7 +110,12 @@ function AppShell() {
     )
   }
 
-  const visibleNav = NAV_ITEMS.filter((item) => perms.can(`${item.resource}.view` as never))
+  // my_license_state returns a row even for a shop with no licence. A
+  // dedicated platform account has no shop row. Keep its search and routes
+  // scoped to Platform until a shop is confirmed.
+  const platformOnly = cloud && isPlatform && !license.data
+  if (platformOnly && pathname !== '/platform') return <Navigate to="/platform" replace />
+  const visibleNav = platformOnly ? [] : NAV_ITEMS.filter((item) => perms.can(`${item.resource}.view` as never))
   if (cloud && isPlatform) visibleNav.unshift({ to: '/platform', label: 'Platform', resource: 'platform' })
 
   return (
@@ -178,7 +186,7 @@ function AppShell() {
           </div>
         )}
         <header className="flex items-center gap-3 border-b border-line/40 bg-white px-4 py-2.5">
-          <GlobalSearch />
+          {!platformOnly && <GlobalSearch />}
           <button
             onClick={() => setCalcOpen(true)}
             className="ms-auto rounded-lg border border-line px-3 py-2 text-sm text-muted hover:bg-surface"

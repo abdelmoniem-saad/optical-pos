@@ -14,11 +14,14 @@ Use this guide to set up a shop, train the cashier, manage access and close a sh
 4. Together you set up backups, receipt details, products and employee permissions.
 5. Rehearse a sale with the internet disconnected. Confirm the printed receipt, the phone copy after reconnection and a recoverable backup before handover.
 
-**What has been checked on TEST** — An installed PC retained an order after reopening. The signed-in website in Zen displayed the synced invoice and payments. A backup restored in an isolated test. The new Platform form has automated tests. Still check a real new shop with a platform login, a phone camera, the actual printer, backup folder access after restarting Windows and a complete offline sale on the physical setup.
+**What has been checked on TEST** — The installed register retained an order after reopening and the website in Zen showed the synced invoice and payments. In a separate rehearsal, the Platform form created a shop and its first owner on the test server. An isolated register completed staff setup, an offline sale, a shift close, backup restore and sync. Phone History showed the same invoice before and after returning that shop to online mode.
+
+**Still needed before handover** — On the actual equipment, check the phone camera, receipt printer, offline sale and restart, then check storage protection, backup folder access after restarting Windows and recovery from a real backup file. See the [handover checklist](#handover-checklist). Keep real customer data off TEST.
 
 | I want to… | Go to |
 |---|---|
 | Find the right website or password | [Addresses and logins](#addresses-and-logins) |
+| Try the administrator and owner views on this PC | [Try the rehearsal shop](#try-the-rehearsal-shop) |
 | Check a sale on my phone | [Check the current shop](#check-the-current-shop) |
 | Create a shop and its first user | [Create a new shop](#create-a-new-shop) |
 | Find the platform administrator account | [First platform login](#first-platform-login) |
@@ -36,11 +39,12 @@ Use this guide to set up a shop, train the cashier, manage access and close a sh
 
 | Where | Who uses it | What to enter |
 |---|---|---|
-| [Phone TEST](https://lensy-phone-test.onrender.com/login) in a browser on a phone or PC | Test owner viewing the shop | The **online username and password** from the private test login window. |
+| [Phone TEST](https://lensy-phone-test.onrender.com/login) in a browser on a phone or PC | Owner checking the installed test register | The **online username and password** from **2 - Show test login**. |
 | [Register TEST](https://lensy-register-test.onrender.com/) in a dedicated Windows Chrome profile | Shop owner during first installation | The **same online username and password**. Once installed, open **LensyPOS Register TEST** from its shortcut. |
 | Installed register after setup | Owner or employee selling at the counter | Select your name and enter **your personal PIN**. This works offline. |
 | A code beside a frame or prescription photo | Anyone holding that one-use code | Scan it with the phone camera. Sending one photo needs no account. |
-| [Platform on TEST](https://lensy-phone-test.onrender.com/platform) | You as the software provider, with a separate platform administrator login | Use a platform account for that environment. A shop owner cannot create shops. |
+| [Platform on TEST](https://lensy-phone-test.onrender.com/platform) | You as the software provider | **4 - Show platform login**. This account manages every test shop. Keep it private. |
+| [History on TEST](https://lensy-phone-test.onrender.com/history) for the separate rehearsal shop | You practicing as the second owner | **5 - Show rehearsal owner login**. This shop has returned to online mode. |
 | [Current live website](https://lensy-web.onrender.com/) | Existing online shops | Their normal live credentials. Keep test credentials and experiments on TEST. |
 
 **Find the private test password on this PC**
@@ -49,6 +53,17 @@ Use this guide to set up a shop, train the cashier, manage access and close a sh
 2. Double-click **2 - Show test login**. On Phone TEST enter the two values labelled **Username** and **Password** exactly, including capital letters. The name on the PIN screen may be a display name.
 3. Press **Enter** to close the private window. **3 - Scan to open Phone TEST.png** opens the website only. The QR generated inside an order sends a photo.
 4. Keep the online password available for the owner's phone, setup and recovery. Picking or changing a PIN leaves that password unchanged. Never send either secret in a screenshot, message or support ticket.
+
+## Try the rehearsal shop
+
+**You can look around without creating anything.** The three logins below are for TEST. Their private windows work under the Windows account used for setup. Close them with **Enter**. Anyone using that Windows account can open them, so keep this PC locked when unattended.
+
+1. In **File Explorer**, paste `%LOCALAPPDATA%\LensyPOS\Test Register` into the address bar. Keep the installed register in its own Chrome profile.
+2. **To see what you manage**, open **4 - Show platform login**. In Zen open a private window with **Ctrl+Shift+P** and go to [Phone TEST](https://lensy-phone-test.onrender.com/login). Type the username and online password shown. You should see **Platform / المنصة** and **Create store**. If needed, open [Platform](https://lensy-phone-test.onrender.com/platform) after signing in. Scroll to the store list. Find the name starting with **Lensy Rehearsal** and check **Owner assigned**. Leave its settings alone. Sign out and close the private window.
+3. **To see what that owner sees**, open **5 - Show rehearsal owner login**. Use a fresh private window to sign in at the same website. Open **History → All Time**, find `000001` and open it. The test sale totals 100, with 60 cash and 40 card. The owner can trade online again, so there is no read-only banner. Sign out when done.
+4. **To check your installed PC's order**, use **2 - Show test login** and follow [Check the current shop](#check-the-current-shop). This shop still uses its register and shows a read-only phone. Different shops can both have invoice `000001`. Check the shop name first.
+
+For a fresh practice run, follow [Create a new shop](#create-a-new-shop) with fictional details and a unique username. A new owner's login is the one **you choose in the form**. Helpers 2, 4 and 5 stay with their existing accounts. Use a new, separate Chrome profile for any new register. Never run **Replace**, **Take over** or **Restore** in the profile holding your existing test sale as part of practice.
 
 ## Check the current shop
 
@@ -111,7 +126,7 @@ After activation, manage staff in the **installed register**. Ordinary employees
 ### Add the first cashier
 
 1. Sign in as owner. Open **Staff / الموظفون → Access Control / التحكم في الصلاحيات**. Under **Edit access for** choose **Position**. Select **Seller**, or enter a position name in **+ Add Position** and click **Add**.
-2. Review the permissions grid. A newly created Seller role can start empty. Grant **View** in each needed area, then the actions required for that job. Include the POS and any customer creation or editing needed at checkout. Leave staff administration, refunds, voids and deletion off unless part of that person's job. Wait for **Saved**.
+2. A new **Seller** starts with no permissions. In the **New Sale** row, enable **View** and **Create**. View alone lets someone open the screen but cannot finish a sale. In **Customers**, grant **View** for lookup and **Create** if the cashier adds new customers. Grant **Edit** only where needed. Leave staff administration, refunds, voids and deletion off unless part of that person's job. Wait for **Saved**.
 3. In **Staff → Employees**, click **+ Add Staff / + إضافة موظف**. Enter a distinct username, full name and PIN. Select the position and press **Save**. A person with no position cannot use the shop.
 4. Check **Active** and the selected position. Use **Lock** on the top bar, choose the employee and let them enter their PIN privately. Check both what they can do and what should be hidden. Lock again and return to your own name.
 5. To change one employee only, go to **Staff → Access Control → Edit access for → Employee**. Pick that person and review the exceptions. Position changes affect everyone assigned to it. Admin and Owner positions have full access.
@@ -229,7 +244,7 @@ Find manual exports in the top bar under **Saved on this PC** while signed in as
 1. Agree the final business date and confirm who is authorized to request closure. Identify the exact shop and environment. For one departing employee, use **Staff → Employees → Active** instead.
 2. Finish pending orders and refunds, close the last shift, resolve all held operations and photos, and compare the phone to the PC. Download a final backup and full archive. Save required reports, receipts and full-size photos separately. Verify an independent copy before proceeding.
 3. Disable departing staff, lock the PC and sign out on shared phones. Have the platform administrator handle licence expiry or authorized suspension. Expiry controls access. It does not erase records. A disconnected PC may still have a valid local licence.
-4. If the shop is returning to web-only operation, arrange a supported transition. Staff accounts, invoice numbering and pending register operations must be reconciled. **Revoke register** alone will not convert the shop back to web sales.
+4. If the shop is returning to web-only operation, have support confirm zero unsent changes and photos on the PC, compare the last receipt and end register mode without forcing it. **Revoke register** alone will not convert the shop back to web sales. Keep the old register out of service. Sign in again online as the owner. Check the last invoice, cashier, payments and next invoice number before resuming sales. Register-only employees are switched off and their usernames gain a suffix. Their past invoices keep the employee link. Arrange new online logins and check permissions for returning staff. Their old PC PINs cannot sign them in online.
 5. Keep records and backups private according to the agreed retention policy. Record who holds the archive and verify the owner can recover it. Remove an old device from service only after confirming the replacement or closure.
 
 ### When permanent deletion really is intended
@@ -269,6 +284,8 @@ There is **no supported Delete store or Reset shop button** in this build. For r
 - [ ] Before live use, support has approved the permanent address, private photo access, signup controls, server release, migration and rollback plan.
 
 ## First platform login
+
+**On this test PC, the platform account already exists.** Use [Try the rehearsal shop](#try-the-rehearsal-shop). Skip the database steps below. No customer needs the administrator login or access to Supabase or Render.
 
 **Only for the person administering the LensyPOS installation.** Skip this section if your account already opens Platform. This is a one-time task per environment. Never make a customer, cashier, shop owner or register device a platform administrator.
 

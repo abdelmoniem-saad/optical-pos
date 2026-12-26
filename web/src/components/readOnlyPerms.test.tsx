@@ -292,7 +292,7 @@ describe('read-only phone view: no write controls on the gated components', () =
 })
 
 describe('read-only shell', () => {
-  async function renderShell(perms: Record<string, unknown>) {
+  async function renderShell(perms: Record<string, unknown>, path = '/customers', till = vi.fn(() => <div>till</div>)) {
     freshRoot()
     m.perms = perms
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -301,10 +301,12 @@ describe('read-only shell', () => {
         <QueryClientProvider client={qc}>
           <LanguageProvider>
             <FeedbackProvider>
-              <MemoryRouter initialEntries={['/customers']}>
+              <MemoryRouter initialEntries={[path]}>
                 <Routes>
                   <Route path="/" element={<AppLayout />}>
+                    <Route index Component={till} />
                     <Route path="customers" element={<div>customers</div>} />
+                    <Route path="platform" element={<div>vendor controls</div>} />
                   </Route>
                 </Routes>
               </MemoryRouter>
@@ -317,6 +319,34 @@ describe('read-only shell', () => {
   }
 
   const navLabels = () => [...container.querySelectorAll('nav a')].map((a) => a.textContent)
+
+  it.each(['/', '/customers'])('opens only Platform for a dedicated vendor visiting %s', async path => {
+    m.rpcData.is_platform_admin = true
+    m.rpcData.my_license_state = null
+    m.rpcData.auth_store_id = null
+    const till = vi.fn(() => <div>till</div>)
+    await renderShell(ADMIN, path, till)
+    expect(till).not.toHaveBeenCalled()
+    expect(container.textContent).toContain('vendor controls')
+    expect(new Set(navLabels())).toEqual(new Set(['Platform']))
+    expect(container.querySelector('header input')).toBeNull()
+  })
+
+  it('preserves both sets of tabs for a platform user linked to a shop', async () => {
+    m.rpcData.is_platform_admin = true
+    await renderShell(ADMIN, '/')
+    expect(container.textContent).toContain('till')
+    expect(navLabels()).toContain('Platform')
+    expect(navLabels()).toContain('New Sale')
+  })
+
+  it('keeps the unlinked account warning for a non-vendor', async () => {
+    m.rpcData.my_license_state = null
+    m.rpcData.auth_store_id = null
+    await renderShell(ADMIN, '/')
+    expect(container.textContent).toContain('This account is not linked to a store')
+    expect(navLabels()).not.toContain('Platform')
+  })
 
   it('shows the banner and hides the POS when read_only', async () => {
     await renderShell(READ_ONLY_STAFF)
