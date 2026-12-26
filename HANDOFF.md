@@ -2,7 +2,11 @@
 
 Read this first if you are picking the project up with no history. It says what
 is live, what is waiting, what comes next and how to work in this repository
-without tripping over its quirks. Last updated 2026-12-26 (Phase 4 large-shop Chrome recovery test).
+without tripping over its quirks. Last updated 2026-12-26 (Phase 4 phone History fix and shop onboarding).
+
+For setup, operating instructions, deletion and offboarding, start with
+[the shop owner's guide](ONBOARDING.md). The short [staff reference](web/OFFLINE.md)
+also has Arabic reminders.
 
 ## 1. What the project is
 
@@ -333,6 +337,26 @@ Sale**. Check protection again after a Windows restart.
 An isolated in-memory file restore of the downloaded backup matched all
 24 local tables and both thumbnail references. The restored copy had no
 server credential and could not sync. No replacement register was activated.
+
+### Phone History and first-owner setup · 2026-12-26
+
+Both test sites deployed `5a54935`. Phone TEST uses the owner's online
+password. The installed register PIN is local. One-time photo tickets
+require no login. History failed with PostgREST PGRST201 because migration
+032 gave sales a second relationship to users through voided_by. Select
+`users!user_id` to show the original cashier. Staging now returns the
+invoice, customer and cashier. Invoice search, date ranges, payments, exams
+and Lab reads passed. The signed-in Zen owner page opened the invoice and
+showed payments and Print without trading controls after a second reload.
+Check the same query when preparing the web release from main.
+
+The web Platform page now offers an opt-in first-owner assignment for
+new stores only. It checks the create-user response and reads the fresh
+store before calling the vendor-only set_store_owner RPC. Store creation,
+licensing, roles, login and assignment remain separate writes. Inspect the
+existing store on a partial failure. Never retry the entire form blindly.
+Mocked UI tests cover the decision and failure paths. A real new-store
+rehearsal under a staging platform account is still pending.
 
 ### Remaining Phase 4 work
 

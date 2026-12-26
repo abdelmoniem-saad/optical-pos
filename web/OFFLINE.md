@@ -1,5 +1,8 @@
 # LensyPOS register guide
 
+See [the full onboarding guide](../ONBOARDING.md) for account setup,
+employee access, refunds, data removal and closing a shop.
+
 **Test build.** Continue using the existing shop system until the owner and
 support have rehearsed setup and recovery on a separate test shop.
 
@@ -16,7 +19,8 @@ password, orders and customer details out of this exercise.
    test owner login. Confirm the test shop, then set a local PIN of at least
    six digits. Choose a separate backup folder for this test.
 3. Sign in to [Phone TEST](https://lensy-phone-test.onrender.com/) with the
-   same test owner login. On the PC, choose **New Sale** before starting
+   owner's original online username and password. The PIN only unlocks the
+   PC. On the PC, choose **New Sale** before starting
    another order. The previous sale can still be open for editing after a
    restart. While both devices are online, select **Phone QR** on the PC,
    scan the code with the phone, send a blank sheet photo and choose
@@ -144,6 +148,7 @@ PC and contact support. Reserve **Revoke register** for loss or theft.
 - للتجربة فقط، افتح [برنامج الكاشير التجريبي](https://lensy-register-test.onrender.com/)
   في ملف منفصل على كروم وثبّته على الجهاز. استخدم حساب التجربة نفسه في
   [موقع الهاتف التجريبي](https://lensy-phone-test.onrender.com/).
+  استخدم كلمة مرور الموقع على الهاتف. الرقم السري يفتح جهاز الكاشير فقط.
   لا تُدخل بيانات عملاء حقيقيين أو صور روشتات حقيقية. جرّب تصوير ورقة بيضاء.
   سجّل عملية بيع بدون إنترنت ثم أعد الاتصال وتأكد من ظهور فاتورة واحدة على الهاتف.
 
