@@ -152,11 +152,7 @@ describe('renderOrderUnitHTML', () => {
     expect(html).not.toContain('<div class="rcpt-sub">شارع 1 · ')
   })
 
-  // The unit is direction:rtl, so the FIRST <th> emitted is the one the eye reads
-  // first on the sheet. The source order is therefore the mirror of the printed
-  // one, and these two assertions are the only thing stopping a well-meaning
-  // "tidy up the column order" edit from silently printing AXIS CYL SPH again.
-  it('emits the eye columns mirrored so the SHEET prints SPH, CYL, AXIS', () => {
+  it('prints OS under LEFT and OD under RIGHT on both the shop and lab copies', () => {
     const html = renderOrderUnitHTML(
       buildOrderDocument(
         order({
@@ -173,20 +169,18 @@ describe('renderOrderUnitHTML', () => {
       shop,
     )
 
-    // Mirrored headers: the leftmost printed column is the LAST one emitted.
-    expect(html).toContain(
-      '<tr><th>AXIS</th><th>CYL</th><th>SPH</th><th>AXIS</th><th>CYL</th><th>SPH</th></tr>',
-    )
-    // And the values follow the same mirrored order, so no value drifts out from
-    // under its own label.
-    expect(html).toContain(
-      '<td class="rcpt-num">180</td>' +
-        '<td class="rcpt-num">-0.50</td>' +
-        '<td class="rcpt-num">-1.25</td>' +
-        '<td class="rcpt-num">90</td>' +
-        '<td class="rcpt-num">-1.00</td>' +
-        '<td class="rcpt-num">+2.00</td>',
-    )
+    const copies = html.match(/<table class="rcpt-rx[^"]*">[\s\S]*?<\/table>/g) ?? []
+    expect(copies).toHaveLength(2)
+    for (const table of copies) {
+      // The RTL table reverses the headings and data together. Count cells
+      // after IPD to catch shifts from either copy's extra leading columns.
+      expect(table).toContain('<th rowspan="2">IPD</th><th colspan="3" class="grp">LEFT</th><th colspan="3" class="grp">RIGHT</th>')
+      expect(table).toContain('<tr><th>AXIS</th><th>CYL</th><th>SPH</th><th>AXIS</th><th>CYL</th><th>SPH</th></tr>')
+      const cells = [...table.matchAll(/<td[^>]*>([^<]*)<\/td>/g)].map(m => m[1])
+      const firstEye = table.includes(' wide') ? 5 : 2
+      expect(cells.slice(firstEye, firstEye + 3)).toEqual(['90', '-1.00', '+2.00'])
+      expect(cells.slice(firstEye + 3, firstEye + 6)).toEqual(['180', '-0.50', '-1.25'])
+    }
   })
 
   it('gives the lab strip the shop identity and leaves the doctor off it', () => {
