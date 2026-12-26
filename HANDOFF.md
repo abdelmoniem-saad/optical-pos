@@ -73,7 +73,7 @@ Other background in `docs/offline-v2/`: `critique.md` (review of revision 1) and
 | 3a | Cloud half of the data seam | 6-9 | Built locally on `codex/offline-v2-phase3a`, pending review and release |
 | 2 | PC database and rules (`lib/register/*`) | 12-16 | Built and tested locally on `codex/offline-v2-phase2` |
 | 3b | Register shell, PIN lock screen, local backend | 12-18 | Built on `codex/offline-v2-phase3b` and hosted on staging. |
-| 4 | Sync, setup, backup/restore, phone status, QR photo drop, parity test, then 034 applied | 15-21 | **In progress.** Chrome TEST activated. First order and photos verified on staging. Check storage protection again after restart. |
+| 4 | Sync, setup, backup/restore, phone status, QR photo drop, parity test, then 034 applied | 15-21 | **In progress.** Chrome TEST activated. Verified one sale, both photos, storage protection after relaunch and an isolated restore. Physical phone and offline checks remain. |
 | - | Dry run on a test store, cutover, 2-week pilot | - | |
 | 5 | Thumbnails, paging, docs | 2-5 | |
 
@@ -322,14 +322,23 @@ The installed app later reported unprotected storage despite passing the
 initial setup check. The cause of the change is unconfirmed. The register
 now offers **Protect storage** and rechecks Chrome's response. A fresh
 backup and an empty queue remain essential even with persistence enabled.
-The Chrome smoke test simulates this request. The real device still needs
-the owner's action and a check after fully reopening the app.
+
+The installed register received the staging update from `f5209bd`. The
+owner retried protection and Chrome confirmed it. After closing the app
+and opening a fresh window, the warning stayed gone, **✓ Synced** was
+visible and the server had accepted the new session. There was still only
+one order. The completed sale intentionally stays editable until **New
+Sale**. Check protection again after a Windows restart.
+
+An isolated in-memory file restore of the downloaded backup matched all
+24 local tables and both thumbnail references. The restored copy had no
+server credential and could not sync. No replacement register was activated.
 
 ### Remaining Phase 4 work
 
 1. Continue the [test shop walkthrough](web/OFFLINE.md#test-shop-walkthrough)
-   from the phone and offline checks. Verify persistent storage,
-   a real camera scan, printing and Windows folder permission after restart.
+   from the phone and offline checks. Verify a real camera scan, printing,
+   storage protection and Windows folder permission after a PC restart.
    Repeat recovery with a user-selected folder and the installed app.
    The automated test uses Chrome's private test filesystem, which does
    not exercise permission prompts for an external folder.

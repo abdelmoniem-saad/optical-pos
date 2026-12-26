@@ -16,12 +16,15 @@ password, orders and customer details out of this exercise.
    test owner login. Confirm the test shop, then set a local PIN of at least
    six digits. Choose a separate backup folder for this test.
 3. Sign in to [Phone TEST](https://lensy-phone-test.onrender.com/) with the
-   same test owner login. While both devices are online, select **Phone QR**
-   on the PC, scan the code with the phone, send a blank sheet photo and
-   choose **Attach** on the PC.
-4. Disconnect the PC, complete a test sale, close and reopen the installed
-   app, then unlock with the PIN. Verify the receipt and download a backup.
-   Reconnect and use **Sync now**. Check for zero waiting changes and photos.
+   same test owner login. On the PC, choose **New Sale** before starting
+   another order. The previous sale can still be open for editing after a
+   restart. While both devices are online, select **Phone QR** on the PC,
+   scan the code with the phone, send a blank sheet photo and choose
+   **Attach** on the PC.
+4. Disconnect the PC, complete the test sale, close and reopen the installed
+   app, then unlock with the PIN.
+   Verify the receipt and download a backup. Reconnect and watch the register
+   sync automatically. Check for **✓ Synced** and no waiting photos.
    Compare the single receipt, payments, balance and photo on the phone.
 5. Keep the original Chrome profile intact. Use the recovery instructions
    below for a supervised spare-profile test. Reconnecting a replacement
@@ -146,6 +149,8 @@ PC and contact support. Reserve **Revoke register** for loss or theft.
 
 - افتح التطبيق المثبت من نفس حساب ويندوز ونفس ملف كروم كل مرة. إذا ظهرت
   شاشة الإعداد فجأة، تحقق من العنوان والملف واتصل بالدعم. لا تمسح بيانات الموقع.
+- قد يظل آخر طلب مفتوحًا للتعديل بعد إعادة فتح التطبيق. اختر **بيع جديد**
+  قبل بدء طلب آخر حتى لا تعدّل الفاتورة السابقة.
 - افتح **محفوظ على هذا الجهاز** لمتابعة المبيعات التي تنتظر المزامنة.
   الرقم يوضح عدد التغييرات. إضافة منتج وبيعه قد تسجل تغييرين لطلب واحد.
   تتم المزامنة تلقائيًا أثناء فتح التطبيق واتصاله بالإنترنت. راقب رفع الصور
