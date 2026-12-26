@@ -6,7 +6,7 @@ export type Shop = { name: string; address: string; phone: string; currency: str
  * Print layout (2026 redesign, v2):
  * ONE order = ONE landscape page of ~210×140 mm - the useful half of an A4
  * sheet cut horizontally. Three cut-apart parts:
- *   • Upper tier (65% height) → two equal columns: LEFT = customer, RIGHT = shop
+ *   • Upper tier → two equal columns: LEFT = shop, RIGHT = customer
  *   • Lower tier (35% height) → lab strip, full width
  * Prescriptions are TABULATED with grouped split cells - each eye is a group
  * (RIGHT / LEFT) whose SPH / CYL / AXIS values sit in their own labeled
@@ -161,13 +161,14 @@ function rxTable(doc: OrderDoc, wide: boolean): string {
         `<td>${esc(r.status)}</td>`,
         wide ? `<td>${esc(r.color)}</td><td>${esc(r.frame)}</td><td>${esc(r.lens)}</td>` : '',
         `<td class="rcpt-num">${esc(r.ipd)}</td>`,
-        // Mirror image of head2 - see the note above it.
-        `<td class="rcpt-num">${esc(r.axOd)}</td>`,
-        `<td class="rcpt-num">${esc(r.cylOd)}</td>`,
-        `<td class="rcpt-num">${esc(r.sphOd)}</td>`,
+        // Match head1 in DOM order: LEFT (OS), then RIGHT (OD).
+        // Within each group head2 is AXIS, CYL, SPH before RTL layout.
         `<td class="rcpt-num">${esc(r.axOs)}</td>`,
         `<td class="rcpt-num">${esc(r.cylOs)}</td>`,
         `<td class="rcpt-num">${esc(r.sphOs)}</td>`,
+        `<td class="rcpt-num">${esc(r.axOd)}</td>`,
+        `<td class="rcpt-num">${esc(r.cylOd)}</td>`,
+        `<td class="rcpt-num">${esc(r.sphOd)}</td>`,
         `<td>${esc(r.type)}</td>`,
         wide ? `<td class="rcpt-num">${r.index}</td>` : '',
       ]
