@@ -73,7 +73,7 @@ Other background in `docs/offline-v2/`: `critique.md` (review of revision 1) and
 | 3a | Cloud half of the data seam | 6-9 | Built locally on `codex/offline-v2-phase3a`, pending review and release |
 | 2 | PC database and rules (`lib/register/*`) | 12-16 | Built and tested locally on `codex/offline-v2-phase2` |
 | 3b | Register shell, PIN lock screen, local backend | 12-18 | Built on `codex/offline-v2-phase3b` and hosted on staging. |
-| 4 | Sync, setup, backup/restore, phone status, QR photo drop, parity test, then 034 applied | 15-21 | **In progress.** Hosted rehearsal passed. Chrome TEST installed. Owner activation and physical phone checks remain. |
+| 4 | Sync, setup, backup/restore, phone status, QR photo drop, parity test, then 034 applied | 15-21 | **In progress.** Chrome TEST activated. First order and photos verified on staging. Check storage protection again after restart. |
 | - | Dry run on a test store, cutover, 2-week pilot | - | |
 | 5 | Thumbnails, paging, docs | 2-5 | |
 
@@ -312,10 +312,23 @@ installation and reads the storage protection state without claiming a shop.
 Submitting setup still checks the address, requests persistence if necessary
 and verifies the device marker before online owner verification.
 
+The owner subsequently activated the test shop and created an order. The
+PC and hosted owner view agreed after reopening. The server recorded one
+sale, its payment and two separate JPEG uploads. Both queues emptied. A
+downloaded backup passed the app's checksum and contents checks. Retain
+this profile and use the existing PIN. Do not set up or replace it again.
+
+The installed app later reported unprotected storage despite passing the
+initial setup check. The cause of the change is unconfirmed. The register
+now offers **Protect storage** and rechecks Chrome's response. A fresh
+backup and an empty queue remain essential even with persistence enabled.
+The Chrome smoke test simulates this request. The real device still needs
+the owner's action and a check after fully reopening the app.
+
 ### Remaining Phase 4 work
 
-1. Follow the [test shop walkthrough](web/OFFLINE.md#test-shop-walkthrough)
-   on installed Windows Chrome and a real phone. Verify persistent storage,
+1. Continue the [test shop walkthrough](web/OFFLINE.md#test-shop-walkthrough)
+   from the phone and offline checks. Verify persistent storage,
    a real camera scan, printing and Windows folder permission after restart.
    Repeat recovery with a user-selected folder and the installed app.
    The automated test uses Chrome's private test filesystem, which does

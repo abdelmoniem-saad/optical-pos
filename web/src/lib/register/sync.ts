@@ -16,6 +16,8 @@ interface Progress {
   skipped: number
   parked: number
   flags: number
+  lastRefusal?: number
+  lastPushAt?: number
 }
 const initial: Progress = { batchOps: 100, successes: 0, skipped: 0, parked: 0, flags: 0 }
 
@@ -33,6 +35,17 @@ export async function snapshot(db: RegisterDB) {
     head, oldest, starts: Date.parse(license?.starts_at) - clock.offsetMs }
 }
 type Snapshot = Awaited<ReturnType<typeof snapshot>>
+
+// Acknowledging the order can precede both image uploads. An empty
+// outbox alone is also possible before setup or after a refused change.
+export function deliveryStatus(s: Snapshot & { configured: boolean; pendingPhotos: number; aside: number }) {
+  if (!s.configured || !s.register?.epoch) return 'local'
+  if (s.sync.state !== 'idle' || s.sync.hold) return 'busy'
+  if (s.aside || s.progress.flags || s.progress.skipped || s.progress.parked || s.progress.lastRefusal) return 'review'
+  if (s.pending || s.pendingPhotos) return 'waiting'
+  return s.ack > 0 && s.ack + 1 === s.next && s.clock.serverSeenAt ? 'synced' : 'local'
+}
+
 export function due(s: Snapshot, now: number, urgent = false) {
   return nextAttempt(s.sync, s.pending, s.oldest, s.clock.serverSeenAt, now, s.starts, urgent)
 }
@@ -162,6 +175,10 @@ async function accept(tx: Tx, s: Snapshot, body: Request, reply: Envelope): Prom
   const verified = reply.more && reply.dup ? Math.min(reply.dup, sent.length) : sent.length
   const ack = Math.min(remote, s.ack + Math.max(verified, Number(parked)))
   if (ack > s.ack) {
+    progress.lastPushAt = now
+    for (const result of reply.results) {
+      if (result.st === 'refused' && result.s <= ack) progress.lastRefusal = result.s
+    }
     // 034 can advance the sequence past a refused or vendor-parked edit.
     // Keep both sides for review, since the cloud may still use the old one.
     const exceptions = new Set(reply.results.filter(r => r.st === 'refused' || r.st === 'parked').map(r => r.s))

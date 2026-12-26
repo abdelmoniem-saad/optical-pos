@@ -10,7 +10,8 @@ import { clockStatus } from './lib/register/rules/clock'
 import { evaluateLicense } from './lib/register/rules/license'
 import { AuthProvider, useAuth } from './lib/auth'
 import { LanguageProvider, useI18n } from './i18n/LanguageContext'
-import { FeedbackProvider } from './components/Feedback'
+import { FeedbackProvider, useToast } from './components/Feedback'
+import { protectStorage } from './lib/register/provision'
 import { AppRouter } from './routes/AppRouter'
 import { PinButton } from './components/PinButton'
 import { RegisterSync } from './components/RegisterSync'
@@ -84,7 +85,7 @@ async function status() {
   const [clock, license, store, sync, idle, persisted, usage] = await Promise.all([
     db.get('meta', 'clock'), db.get('meta', 'license'), db.get('meta', 'store'), db.get('meta', 'sync'),
     db.getFromIndex('settings', 'key', 'idle_lock_minutes'),
-    navigator.storage.persisted(), navigator.storage.estimate(),
+    navigator.storage.persisted().catch(() => false), navigator.storage.estimate(),
   ])
   return { clock: clockStatus(clock), license: evaluateLicense(license, clock), expires: license?.expires_at,
     store, sync: sync?.state ?? sync, idle: Number(idle?.value), persisted,
@@ -94,7 +95,21 @@ async function status() {
 function RegisterBar() {
   const { user } = useAuth()
   const { t } = useI18n()
-  const { data: s } = useQuery({ queryKey: ['device-status'], queryFn: status })
+  const { data: s, refetch } = useQuery({ queryKey: ['device-status'], queryFn: status, refetchOnWindowFocus: 'always' })
+  const [protecting, setProtecting] = useState(false)
+  const notify = useToast()
+  async function retryStorage() {
+    if (protecting) return
+    setProtecting(true)
+    try {
+      await protectStorage()
+      const result = await refetch()
+      if (!result.isSuccess || !result.data.persisted) throw new Error('Storage unavailable')
+      notify(t('Storage protection is active.'), 'success')
+    } catch {
+      notify(t('Storage protection could not be confirmed. Download a backup and keep this Chrome profile.'))
+    } finally { setProtecting(false) }
+  }
   const idle = s?.idle
   useEffect(() => idleLock(idle ?? 5, () => void device.end('idle').catch(device.warn)), [idle])
   const clock = s?.clock
@@ -109,7 +124,12 @@ function RegisterBar() {
     </div>
     {s && <div className={'flex flex-wrap items-center gap-x-3 px-3 text-xs empty:hidden ' +
         (danger ? 'bg-red-50 text-danger' : 'bg-warning-bg text-amber-900')}>
-      {!s.persisted && <span>{t('Storage is not protected. Do not clear site data.')}</span>}
+      {!s.persisted && <>
+        <span>{t('Storage is not protected. Do not clear site data.')}</span>
+        <button className={button + ' my-1'} disabled={protecting} onClick={() => void retryStorage()}>
+          {protecting ? t('Loading…') : t('Protect storage')}
+        </button>
+      </>}
       {s.full && <span>{t('Storage over 80% full')}</span>}
       {s.sync === 'stranded' && <span>{t('Another register took over. View only.')}</span>}
       {license?.state !== 'active' && <span>{t('License')} · {t(license!.state)} · {t('View only')}</span>}

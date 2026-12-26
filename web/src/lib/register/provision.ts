@@ -31,13 +31,22 @@ export function installedChrome() {
     matchMedia('(display-mode: standalone)').matches && !!navigator.locks
 }
 
+// Ask only during setup or when the user explicitly retries protection.
+// A previous grant is not evidence that this profile is still protected.
+export async function protectStorage() {
+  try {
+    if (!await navigator.storage.persisted()) await navigator.storage.persist()
+    if (await navigator.storage.persisted()) return
+  } catch { /* Keep the warning visible if Chrome cannot confirm the grant. */ }
+  throw new Error('Chrome has not protected this storage')
+}
+
 export async function checkDevice(origin = import.meta.env.VITE_REGISTER_ORIGIN) {
   if (!origin || !origin.startsWith('https://') || location.origin !== origin || !window.isSecureContext) {
     throw new Error('Open the permanent register address')
   }
   if (!installedChrome()) throw new Error('Install and open this app in Chrome')
-  if (!await navigator.storage.persisted()) await navigator.storage.persist()
-  if (!await navigator.storage.persisted()) throw new Error('Chrome has not protected this storage')
+  await protectStorage()
   const marker = localStorage.getItem(DEVICE_MARKER_KEY)
   if ((marker && marker !== 'register' && marker !== 'local') ||
       localStorage.getItem('lensy-query-cache') || localStorage.getItem('lensy-checkout-journal')) {

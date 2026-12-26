@@ -5,7 +5,7 @@ import { commit } from './commit'
 import { cart, cashier, connect, fixture, id, owner, product, store } from './fixtures.test-support'
 import { startSession, verifyPin } from './pins'
 import { CATALOG, DAY } from './protocol'
-import { checkDevice, history, prepare, type Gateway, type Plan, type Rpc } from './provision'
+import { checkDevice, history, prepare, protectStorage, type Gateway, type Plan, type Rpc } from './provision'
 import { activate, importPlan, preflight, staffForPins } from './recovery'
 
 afterEach(() => vi.unstubAllGlobals())
@@ -47,6 +47,19 @@ function server(archive: Archive, lastSeq = 0, accepted: string[] = []) {
     register: (_c, run) => run(rpc as Rpc), claim }
   return { gateway, claim, calls, tables }
 }
+
+it('rechecks storage protection without re-registering the PC or trusting the request alone', async () => {
+  const persisted = vi.fn().mockResolvedValue(false)
+  const persist = vi.fn().mockResolvedValue(true)
+  vi.stubGlobal('navigator', { storage: { persisted, persist } })
+  await expect(protectStorage()).rejects.toThrow(/not protected/)
+  persisted.mockResolvedValueOnce(false).mockResolvedValue(true)
+  await protectStorage()
+  await protectStorage()
+  expect(persist).toHaveBeenCalledTimes(2)
+  persisted.mockRejectedValue(new Error('unavailable'))
+  await expect(protectStorage()).rejects.toThrow(/not protected/)
+})
 
 it('requires a fixed origin, Chrome installation, a dedicated profile and actual persistent storage', async () => {
   const origin = 'https://pc.example.test'

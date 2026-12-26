@@ -71,10 +71,20 @@ for sales. Keep the original copy until verification is complete.
 
 ## Every shift
 
-- Open **Saved on this PC** for the queue, last contact and backup controls.
-  Sales stay on the PC until the server confirms them. A long queue or a
-  blocked item needs attention. Check the connection and choose **Sync now**.
+- Open **Saved on this PC** for sync details. The number counts changes.
+  Adding a product and completing its sale can put two changes in the queue.
+  Photos upload separately. Look for **✓ Synced** once the server has
+  acknowledged the changes and the photos have finished uploading.
+- Leave the register open and online. Small batches normally start syncing
+  when the oldest change reaches 90 seconds. Opening the app, signing in or
+  reconnecting can send them sooner. **Last sync** records the last confirmed
+  batch. **Last contact** also includes check-ins with no sales.
+  To send sooner, choose **Sync now**. A retry delay may still apply.
   If a hold remains, ask support before skipping anything.
+- If Chrome reports unprotected storage, keep the current profile and
+  download a backup. Choose **Protect storage** and check the warning
+  again after restarting. If it remains, contact support before live use.
+  Never clear site data to dismiss it.
 - Closing a shift creates a backup. Check that the file actually arrived.
   The default is Downloads. In Settings an admin can choose a private folder.
   Chrome may ask for permission again. The selected folder keeps the newest
@@ -137,7 +147,12 @@ PC and contact support. Reserve **Revoke register** for loss or theft.
 - افتح التطبيق المثبت من نفس حساب ويندوز ونفس ملف كروم كل مرة. إذا ظهرت
   شاشة الإعداد فجأة، تحقق من العنوان والملف واتصل بالدعم. لا تمسح بيانات الموقع.
 - افتح **محفوظ على هذا الجهاز** لمتابعة المبيعات التي تنتظر المزامنة.
+  الرقم يوضح عدد التغييرات. إضافة منتج وبيعه قد تسجل تغييرين لطلب واحد.
+  تتم المزامنة تلقائيًا أثناء فتح التطبيق واتصاله بالإنترنت. راقب رفع الصور
+  بشكل منفصل وانتظر ظهور **تمت المزامنة**. يمكنك اختيار **مزامنة الآن**.
   لا تتخطَّ أي عملية متوقفة قبل مراجعة الدعم.
+- إذا ظهر تحذير بأن التخزين غير محمي، نزّل نسخة احتياطية واضغط **حماية التخزين**.
+  تأكد من اختفاء التحذير بعد إعادة فتح التطبيق ولا تمسح بيانات الموقع.
 - اختر **رمز الهاتف** للصورة المطلوبة وامسحه بكاميرا الهاتف. الرمز خاص
   بصورة واحدة لمدة ١٥ دقيقة. راجع الصورة على الجهاز ثم أرفقها واحفظ الطلب.
   إذا انقطع الإنترنت أرفق الصورة من جهاز المحل مباشرة.

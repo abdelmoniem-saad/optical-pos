@@ -9,7 +9,7 @@ import {
   type Envelope, type Reply, type Request, type Transport,
 } from './protocol'
 import { dayAt, storeDayRange } from './rules/time'
-import { drain, resolveHold, snapshot, uploadOne } from './sync'
+import { deliveryStatus, drain, resolveHold, snapshot, uploadOne } from './sync'
 
 afterEach(() => vi.restoreAllMocks())
 
@@ -47,6 +47,34 @@ it('recognises the current ordered permission catalog and exact age, traffic and
   expect(backoff(0, 0, 1)).toBe(36000)
   expect(backoff(1, 180000, 0.5)).toBe(180000)
   expect(backoff(8, 0, 0.5)).toBe(1800000)
+})
+
+it('distinguishes a clean acknowledgement from a heartbeat, queued images and exceptions', async () => {
+  const db = await fixture()
+  const summary = async () => ({ ...await snapshot(db), configured: true, pendingPhotos: 0, aside: 0 })
+  await drain(db, server(() => ok(0)), true)
+  expect(deliveryStatus(await summary())).toBe('local')
+  await commit(db, owner, 'sale.create', cart())
+  expect(deliveryStatus(await summary())).toBe('waiting')
+  const now = vi.spyOn(Date, 'now').mockReturnValue(Date.now())
+  const pushedAt = Date.now()
+  await drain(db, server(() => ok(1)), true)
+  now.mockReturnValue(pushedAt + MINUTE)
+  await drain(db, server(() => ok(1)), true)
+  const s = await summary()
+  expect(s.progress.lastPushAt).toBe(pushedAt)
+  expect(s.clock.serverSeenAt).toBe(pushedAt + MINUTE)
+  expect(deliveryStatus(s)).toBe('synced')
+  expect(deliveryStatus({ ...s, pendingPhotos: 1 })).toBe('waiting')
+  expect(deliveryStatus({ ...s, aside: 1 })).toBe('review')
+  expect(deliveryStatus({ ...s, progress: { ...s.progress, skipped: 1 } })).toBe('review')
+  expect(deliveryStatus({ ...s, configured: false })).toBe('local')
+  expect(deliveryStatus({ ...s, next: 3 })).toBe('local')
+  expect(deliveryStatus({ ...s, sync: { state: 'backoff' } })).toBe('busy')
+  await commit(db, owner, 'note.upsert', { id: id(), body: 'sample', user_id: null })
+  await drain(db, server(() => ok(2, { results: [{ s: 2, st: 'refused' }] })), true)
+  expect((await summary()).progress.lastRefusal).toBe(2)
+  expect(deliveryStatus(await summary())).toBe('review')
 })
 
 it('does not poll while offline or ahead of schedule, and counts request, reply and overhead', async () => {

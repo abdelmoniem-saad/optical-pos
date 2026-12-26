@@ -110,7 +110,21 @@ async function smoke(testQR) {
       }
     }
     offline()
+    // Simulate Chrome reporting loss of persistence, then an explicit
+    // retry. Never request browser permissions in the user's profile.
+    let protectedStorage = false
+    let requests = 0
+    Object.defineProperties(win().navigator.storage, {
+      persisted: { value: async () => protectedStorage },
+      persist: { value: async () => { requests++; protectedStorage = true; return true } },
+    })
     await unlock()
+    await until(() => button('Protect storage'), 'storage warning with retry')
+    assert(!requests, 'Storage requested before a user action')
+    await click('Protect storage')
+    await until(() => !button('Protect storage') && body().includes('Storage protection is active.'), 'storage rechecked')
+    assert(requests === 1, 'Unexpected number of persistence requests')
+    steps.push('storage warning, explicit retry and verified result')
     await click('waiting to sync')
     await until(() => body().includes('Last sync'), 'register sync details')
     assert(body().includes('Register setup required') && !button('Sync now'), 'Unprovisioned worker was enabled')
@@ -245,6 +259,8 @@ async function smoke(testQR) {
       assert(sale?.rx_image_path && (await all('images')).every(i => i.status === 'pending' && i.ref_seq === image.ref_seq),
         'Both images must enter the same checkout')
     }
+    await until(() => button('Photos waiting ' + (testQR ? 2 : 1)), 'photo count in collapsed sync button')
+    assert(!button('Synced'), 'Claimed sync before confirmation')
     steps.push('cash checkout, receipt, re-checkout, exam, new frame, local photo, thumbnail and stock')
     await click('waiting to sync')
     let backup

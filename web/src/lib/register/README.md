@@ -108,7 +108,14 @@ An empty profile does not mean the old profile's data was erased.
   exchanges and app updates.
 - Local schema 3 adds an image status index. Three permanent refusals set
   an image aside without removing it. The PC panel shows the count.
-  Provisioning, real Supabase transport and recovery need a separate dry run.
+- `progress.lastPushAt` tracks an advance in the acknowledged sequence.
+  Heartbeats update the clock's last contact separately. The sync indicator
+  requires a configured register, a contiguous acknowledged queue and no
+  pending or set-aside photos. Skips, parked edits, flags or a known refusal
+  prompt review. Older profiles acquire the timestamp on the next push.
+- Setup checks storage protection before claiming the register. The status
+  bar rechecks it on focus and periodically. Request protection again only
+  on user action, without rerunning setup or touching the register login.
 
 ## Setup and recovery
 

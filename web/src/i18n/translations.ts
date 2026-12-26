@@ -130,6 +130,10 @@ export const ar: Record<string, string> = {
   'Update required to edit this draft': 'يلزم التحديث لتعديل هذه المسودة',
   'Saved on this PC': 'محفوظ على هذا الجهاز',
   'waiting to sync': 'بانتظار المزامنة',
+  'Synced': 'تمت المزامنة',
+  'Offline': 'غير متصل بالإنترنت',
+  'Sync runs automatically while the app is open and online. One order can include several changes.':
+    'تتم المزامنة تلقائيًا عندما يكون التطبيق مفتوحًا ومتصلًا بالإنترنت. قد يشمل الطلب الواحد عدة تغييرات.',
   'Up to date': 'تمت المزامنة',
   'Oldest (hours)': 'الأقدم بالساعات',
   'Syncing': 'جارٍ المزامنة',
@@ -154,6 +158,10 @@ export const ar: Record<string, string> = {
   'A later operation depends on this one': 'هناك عملية لاحقة تعتمد على هذه العملية',
   'Cannot skip this operation': 'لا يمكن تخطّي هذه العملية',
   'Storage is not protected. Do not clear site data.': 'التخزين غير محمي. لا تمسح بيانات الموقع.',
+  'Protect storage': 'حماية التخزين',
+  'Storage protection is active.': 'تم تفعيل حماية التخزين.',
+  'Storage protection could not be confirmed. Download a backup and keep this Chrome profile.':
+    'تعذر التأكد من حماية التخزين. نزّل نسخة احتياطية واحتفظ بملف كروم الحالي.',
   'Storage over 80% full': 'تم استخدام أكثر من ٨٠٪ من مساحة التخزين',
   'Another register took over. View only.': 'تم نقل العمل إلى جهاز كاشير آخر. للعرض فقط.',
   'License': 'الترخيص',
