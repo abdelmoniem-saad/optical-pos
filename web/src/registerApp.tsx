@@ -188,7 +188,9 @@ async function updateSafely() {
 export function renderRegister(ready: boolean) {
   device.auth.onChange(() => queryClient.clear())
   device.subscribe(event => {
-    if (!event || event.kind === 'clock.reset' || event.kind === 'setting.set' || event.kind === 'store.update') {
+    // First focus can happen during installation, before a shop exists.
+    // Setup reloads the shell with ready=true after the import commits.
+    if (ready && (!event || event.kind === 'clock.reset' || event.kind === 'setting.set' || event.kind === 'store.update')) {
       void device.refreshClock().catch(device.warn)
     }
     void queryClient.invalidateQueries()

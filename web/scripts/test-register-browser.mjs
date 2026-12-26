@@ -81,15 +81,22 @@ async function smoke(testQR) {
     await until(() => button('English'), 'unconfigured register')
     await click('English')
     assert(body().includes('Register setup required'), 'Missing setup guard')
+    await until(() => body().includes('Install and open this app in Chrome'), 'browser tab installation guidance')
+    // Installing the PWA or switching back to the setup window can trigger
+    // refreshes before the first shop snapshot has been imported.
+    win().dispatchEvent(new (win().Event)('pageshow'))
+    win().dispatchEvent(new (win().Event)('focus'))
+    doc().dispatchEvent(new (win().Event)('visibilitychange'))
     await click('Set up or restore')
     await until(() => body().includes('Register setup'), 'setup dialog')
     assert(doc().querySelector('select')?.options.length === 3, 'Missing recovery option')
     await click('Cancel')
+    assert(!doc().querySelector('[role="alert"]'), 'Unexpected warning on an empty register after focus')
     const db = await request(indexedDB.open('lensy-register'))
     await seed(db)
     const all = name => request(db.transaction(name).objectStore(name).getAll())
     await Promise.race([navigator.serviceWorker.ready, sleep(12000).then(() => { throw new Error('Precache did not finish') })])
-    steps.push('setup guard and precache')
+    steps.push('first-run focus without warnings, setup guard and precache')
     // The HTTP server will now refuse every asset, including index.html.
     await fetch('/__offline', { method: 'POST' })
     win().location.reload()

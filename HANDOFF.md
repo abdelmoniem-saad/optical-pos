@@ -73,7 +73,7 @@ Other background in `docs/offline-v2/`: `critique.md` (review of revision 1) and
 | 3a | Cloud half of the data seam | 6-9 | Built locally on `codex/offline-v2-phase3a`, pending review and release |
 | 2 | PC database and rules (`lib/register/*`) | 12-16 | Built and tested locally on `codex/offline-v2-phase2` |
 | 3b | Register shell, PIN lock screen, local backend | 12-18 | Built on `codex/offline-v2-phase3b` and hosted on staging. |
-| 4 | Sync, setup, backup/restore, phone status, QR photo drop, parity test, then 034 applied | 15-21 | **In progress.** Hosted rehearsal passed. Installed Chrome and physical phone checks remain. |
+| 4 | Sync, setup, backup/restore, phone status, QR photo drop, parity test, then 034 applied | 15-21 | **In progress.** Hosted rehearsal passed. Chrome TEST installed. Owner activation and physical phone checks remain. |
 | - | Dry run on a test store, cutover, 2-week pilot | - | |
 | 5 | Thumbnails, paging, docs | 2-5 | |
 
@@ -296,6 +296,21 @@ to 24.9 seconds. The latter excludes reading and checking the file.
 Sampled JavaScript heap peaked at 142 MiB on setup/backup and 173 MiB on
 restore. These are individual runs with synthetic export pages. They
 exclude production network time and total browser process memory.
+
+### Installed test app · 2026-12-26
+
+The staging register is installed in a dedicated Chrome profile on the
+test PC. Use the **LensyPOS Register TEST** shortcut. The owner test shop
+was still empty and unclaimed at installation. Leave personal credentials,
+test shortcuts, profile data and exported backups outside this repository.
+
+Opening the app from a browser tab triggered a focus refresh before a store
+existed. This produced a time zone warning. The shell now waits for an
+installed shop before refreshing its clock. The Chrome test covers focus,
+page show and visibility changes on a blank profile. The first screen checks
+installation and reads the storage protection state without claiming a shop.
+Submitting setup still checks the address, requests persistence if necessary
+and verifies the device marker before online owner verification.
 
 ### Remaining Phase 4 work
 

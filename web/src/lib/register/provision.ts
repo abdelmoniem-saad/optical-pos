@@ -26,14 +26,16 @@ type Logged = { seq: number; op_id: string | null; status: string; detail?: { op
 const tables: string[] = [...MIRROR.filter(name => name !== 'note_seen' && name !== 'prescriptions'),
   'stores', 'store_licenses', 'invoice_counter']
 
+export function installedChrome() {
+  return /Chrome\//.test(navigator.userAgent) && !/Edg\/|OPR\//.test(navigator.userAgent) &&
+    matchMedia('(display-mode: standalone)').matches && !!navigator.locks
+}
+
 export async function checkDevice(origin = import.meta.env.VITE_REGISTER_ORIGIN) {
   if (!origin || !origin.startsWith('https://') || location.origin !== origin || !window.isSecureContext) {
     throw new Error('Open the permanent register address')
   }
-  if (!/Chrome\//.test(navigator.userAgent) || /Edg\/|OPR\//.test(navigator.userAgent) ||
-    !matchMedia('(display-mode: standalone)').matches || !navigator.locks) {
-    throw new Error('Install and open this app in Chrome')
-  }
+  if (!installedChrome()) throw new Error('Install and open this app in Chrome')
   if (!await navigator.storage.persisted()) await navigator.storage.persist()
   if (!await navigator.storage.persisted()) throw new Error('Chrome has not protected this storage')
   const marker = localStorage.getItem(DEVICE_MARKER_KEY)

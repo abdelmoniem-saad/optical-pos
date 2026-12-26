@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { device as selected } from '@backend'
 import { useI18n } from '../i18n/LanguageContext'
 import { readBackup } from '../lib/register/backup'
-import { checkDevice, prepare, type Plan } from '../lib/register/provision'
+import { checkDevice, installedChrome, prepare, type Plan } from '../lib/register/provision'
 import { activate, exclusive, importPlan, preflight, staffForPins } from '../lib/register/recovery'
 import { transferLock } from '../lib/register/worker'
 import { useConfirm } from './Feedback'
@@ -23,6 +23,17 @@ export function RegisterSetup({ existing = false }: { existing?: boolean }) {
   const [error, report] = useState('')
   const [review, showReview] = useState<Review>()
   const [mode, setMode] = useState<Choice>(existing ? 'restore' : 'setup')
+  // Preview readiness without requesting persistence or writing a device
+  // marker. The full check still runs at submit before any cloud claim.
+  const { data: browser } = useQuery({
+    queryKey: ['device-status', 'browser'], enabled: !existing, refetchOnWindowFocus: 'always',
+    queryFn: async () => {
+      if (!installedChrome()) return 'Install and open this app in Chrome'
+      return await navigator.storage.persisted()
+        ? 'Chrome app installed. Storage protection is active.'
+        : 'Chrome app installed. Setup will request storage protection.'
+    },
+  })
   const { data: state, refetch } = useQuery({ queryKey: ['device-status','setup'], queryFn: async () => ({
     pending: !!await db.getKey('meta','pendingActivation'),
     attempt: (await db.get('meta','claimAttempt'))?.mode as Choice | undefined,
@@ -128,6 +139,7 @@ export function RegisterSetup({ existing = false }: { existing?: boolean }) {
   }
   const archive = review?.plan.archive
   return <>
+    {!existing && browser && <p className="mt-2 text-sm text-brand-dark">{t(browser)}</p>}
     <button className={button + ' my-2 text-sm'} type="button" disabled={!state} onClick={launch}>
       {pending ? t('Finish register setup') : existing ? t('Owner recovery') : t('Set up or restore')}</button>
     {show && <div className="fixed inset-0 z-[60] grid place-items-center bg-black/50 p-4">

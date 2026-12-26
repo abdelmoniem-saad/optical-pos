@@ -82,6 +82,8 @@ export const ar: Record<string, string> = {
   'Use Chrome to choose a backup folder': 'استخدم كروم لاختيار مجلد النسخ الاحتياطي',
   'Open the permanent register address': 'افتح العنوان الثابت للكاشير',
   'Install and open this app in Chrome': 'ثبّت التطبيق وافتحه في كروم',
+  'Chrome app installed. Storage protection is active.': 'تم تثبيت التطبيق في كروم وحماية التخزين مفعّلة.',
+  'Chrome app installed. Setup will request storage protection.': 'تم تثبيت التطبيق في كروم. سيطلب حماية التخزين أثناء الإعداد.',
   'Chrome has not protected this storage': 'لم يحمِ كروم مساحة التخزين هذه',
   'Use a dedicated register profile': 'استخدم ملف كروم المخصص للكاشير',
   'Invalid backup': 'النسخة الاحتياطية غير صالحة',
