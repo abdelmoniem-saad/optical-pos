@@ -1,8 +1,8 @@
 # Render Blueprint — LensyPOS web app (React + Supabase), a STATIC site.
 #
 # The old Flet/Python service has been RETIRED from this repo (its code, Procfile
-# and requirements are gone), so this static site with rootDir: web is the only
-# deployment that exists here.
+# and requirements are gone). This file manages only the existing phone/web
+# service. The PC uses render-register.yaml. TEST uses render-staging.yaml.
 #
 # Setup: Render Dashboard → New → Blueprint → select this repo (deploys
 # "lensy-web"), then set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in the

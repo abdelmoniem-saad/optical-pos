@@ -1,7 +1,7 @@
 # LensyPOS — Web (React + Supabase)
 
-The LensyPOS application: a React SPA talking directly to the Supabase project
-(Postgres + RLS). This is the **only UI** — the legacy Flet/Python app was
+LensyPOS is a React SPA. Shared screens and hooks access Supabase through the
+cloud backend (Postgres + RLS). This is the **only UI** — the legacy Flet/Python app was
 removed from the repo (see the root README's History section).
 
 ## Stack
@@ -24,6 +24,18 @@ npm ci               # first time (npm install works too)
 npm run dev          # http://localhost:5173 (also exposed on LAN for tablets)
 npm run build        # type-check + production bundle
 ```
+
+## Data access
+
+Use `import { backend } from '@backend'` in shared code. Hooks own query keys
+and cache invalidation. Put operations in `src/data/backend/cloud/` and update
+`src/data/backend/types.ts` when adding an operation. The app, Vitest and QA
+use the same build-time selection in `backendPlugin.ts`. Only `cloud` is
+available today, and it is the default when `VITE_DATA_MODE` is unset.
+
+The cloud app can resume a queued first checkout after reconnecting. Full
+offline operation depends on the future local register backend. See the
+[offline design](../docs/offline-v2/design.md) and [QA checks](qa/README.md).
 
 ## Config
 

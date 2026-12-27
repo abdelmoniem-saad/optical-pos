@@ -1,5 +1,6 @@
 import { usePermissions } from '../../data/permissions'
 import { SalePayments } from '../history/SalePayments'
+import { SalesLoadError } from '../../components/SalesLoadError'
 import { useToast } from '../../components/Feedback'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -122,19 +123,17 @@ export function LabPage() {
         </select>
       </div>
 
-      <p className="mb-4 text-sm text-muted">
+      {(!query.isError || rows.length > 0) && <p className="mb-4 text-sm text-muted">
         {query.isLoading
           ? t('Loading…')
           : `${rows.length}${total > rows.length ? ` / ${total}` : ''} ${t('orders')}`}
-      </p>
+      </p>}
 
       {query.isError && (
-        <div className="rounded-lg bg-warning-bg px-3 py-2 text-sm text-warning">
-          {t("Couldn't load sales:")} {String(query.error)}
-        </div>
+        <SalesLoadError error={query.error} busy={query.isFetching} retry={() => void query.refetch()}/>
       )}
 
-      {rows.length === 0 && !query.isLoading ? (
+      {rows.length === 0 && !query.isLoading && !query.isError ? (
         <p className="text-sm text-faint">{t('No lab orders.')}</p>
       ) : (
         <div className="space-y-2">

@@ -59,13 +59,13 @@ Rejected alternatives, unchanged from revision 1's analysis: row upserts (v1; re
 | Register (`lensy-register`) | `VITE_DATA_MODE=register` | The shop PC only | IndexedDB plus the sync worker |
 
 - `VITE_READ_ONLY` and the `lensy-phone` site are dropped (OE2). Read-only comes from the server (§2.8).
-- The register site is created at the **start** of Phase 3b on one fixed custom domain (for example `register.<vendor-domain>`), never a `*.onrender.com` service name, so the IndexedDB origin never changes (H9). It is installed as a PWA with `registerType: 'prompt'`.
+- Use a single fixed HTTPS origin for each installed register (H9). A vendor-owned domain keeps the address portable across hosting providers. The first pilot uses a separate free Render static site at the owner's request. Confirm the assigned address before activation. Preserve that service and address for the life of the installation. A different hostname, even a custom alias on the same site, requires a supervised backup and move. Install as a PWA with `registerType: 'prompt'`.
 - An update is applied only between commits: it waits until the commit queue is idle and the sync Web Lock is free. Drafts and held ops never block an update; when an op is held, the sync panel says "Update available - may fix the held change".
 - Ported from v1: the build-flag check and misspelt-flag guard (`v1:web/src/lib/config.ts:16-54`, `v1:web/vite.config.ts:11-30`), the wrong-build guard and DB-open failure screen (`v1:web/src/main.tsx:50-107`), and the one-reload `vite:preloadError` guard, added to **both** builds. `VITE_CLOUD_URL` and `publicAppUrl` are dropped with the QR flow (§2.9).
 
 ### 2.2 Data seam
 
-Counted in non-test `src/`: 119 `.from(` plus 34 `.rpc(` call sites in 22 files; 24 files import `lib/supabase` (sales.ts 39, suppliers.ts 15, inventory.ts 13, POSContext.tsx 12, customers.ts 12, PlatformPage.tsx 8, and the rest).
+Phase 3a is implemented locally on `codex/offline-v2-phase3a`, pending cloud release. At `bfe76c6`, 25 application modules imported `lib/supabase`. The 21 shared modules now select their backend through `@backend`. The four cloud-only exceptions are listed below. The local implementation is on `codex/offline-v2-phase3b`. Both builds await review.
 
 - `src/data/backend/types.ts` defines `Backend`, grouped by area, including an `auth` area (signIn, signOut, session, onChange).
 - `src/data/backend/cloud/*.ts` holds today's `queryFn`/`mutationFn` bodies, moved verbatim. Hooks keep their names, query keys and invalidation groups (`data/refresh.ts`).
@@ -79,6 +79,8 @@ Counted in non-test `src/`: 119 `.from(` plus 34 `.rpc(` call sites in 22 files;
 The cloud build's Phase 0 offline queue stays as built and is **not** extended (no queued re-checkout, refund or collect). It covers only a connection lost after cart entry (`POSContext.tsx:685-688` documents that re-checkout is not queued). The register is the answer for this shop; other stores are online by design.
 
 ### 2.3 Local store (IndexedDB `lensy-register`)
+
+Phase 2 is implemented locally on `codex/offline-v2-phase2`. See [the register implementation notes](../../web/src/lib/register/README.md) for the write API, recovery boundary and test commands. Phase 3b connects the screens to this database.
 
 `src/lib/register/db.ts`:
 - **Versioned upgrade ladder** on `oldVersion` (`if (oldVersion < 1) …; if (oldVersion < 2) …`) keyed on `LOCAL_SCHEMA_VERSION`. A database newer than the build opens a "this computer's data is newer than this app; update the app" screen with no writes (v1's fixed `DB_VERSION=1`, `v1:db.ts:11`, never upgraded).
@@ -102,7 +104,9 @@ The cloud build's Phase 0 offline queue stays as built and is **not** extended (
 8. any throw aborts the transaction, so a failed rule consumes no seq;
 9. after `oncomplete`, notify and broadcast.
 
-`applyOp` is the **only** code that turns an op into mirror rows. Restore re-hydration (§6.2) uses it too, and the golden parity test checks it. A payload is at most 128 KB; a builder over that splits items into follow-up ops of the same kind.
+`applyOp` is the **only** code that turns an op into mirror rows. Restore re-hydration (§6.2) uses it too, and the golden parity test checks it.
+
+The payload limit is 128 KiB of UTF-8 JSON. Phase 2 splits appendable collections and purchase receipts into consecutive operations in the same transaction. Each part sees the previous part's ledger or cost changes. Migration 034 creates a whole invoice or replaces a whole set of items. Splitting those writes would duplicate the invoice or erase earlier items. An oversized indivisible write therefore fails before commit and keeps the draft. Supporting larger single invoices would require a protocol change.
 
 ### 2.4 Rules engine (`src/lib/register/rules/`)
 
@@ -153,7 +157,7 @@ The SQL is the specification and the SQL tests are the oracle. Sources are the *
 - **Identity by id.** The lock screen lists active users with a role in the store (029:74-79 rule) from the mirror; the user taps a name and enters a PIN. There is no username-to-email mapping and no online check (v1 `belongsTo`, `verifyOnline`, `pullStaffMember` dropped).
 - **Verifier:** PBKDF2-SHA256, 600,000 iterations (stored per record, upgraded on next sign-in), 16-byte salt, constant-time compare. This reworks `v1:localAuth.ts:81-140`: the derive/compare helpers are reused, but v1 uses a fixed `ITERATIONS = 150_000` (`v1:localAuth.ts:21`) and its `setOfflinePassword` is rewritten.
 - **PIN policy:** digits; ≥ 4 for cashiers, ≥ 6 for admin/owner roles; blocklist of runs and repeats; 5 failures lock the user for 60 s, doubling to 30 min, persisted and emitted as `auth.lockout`.
-- **Who sets a PIN:** self with the current PIN; a `staff.edit` holder for non-admins; the owner for admins; the owner's own PIN only after an online re-auth (`signInWithPassword` in a non-persisting client, then `am_store_owner()`). At setup the owner chooses a **new** PC PIN; it is never derived from his cloud password (comparison: v1 `sync.ts:925`). Every change emits `credential.set {user_id, by, kind}` with no secret.
+- **Who sets a PIN**. Staff can change their own PIN with the current PIN. A `staff.edit` holder can reset non-admins and the owner can reset admins. The owner's own PIN requires online re-authentication with `signInWithPassword` in a non-persisting client, a matching owner id and the `is_owner` field of `my_permissions()` from 033. The owner chooses a **new** PC PIN at setup. Never derive it from the cloud password. Every change emits `credential.set {user_id, by, kind}` with no secret.
 - **Session ops.** `session.start {sid, user_id}` and `session.end {sid, reason: signout|idle|switch|deactivated|reload}`. At boot, and when the sync worker takes the Web Lock, the PC emits `session.end reason:'reload'` for every open sid that no live window claims within 500 ms. Idle lock after `idle_lock_minutes` (setting, default 5); the POS draft survives it.
 - **Staff on the PC.** New cashiers get a PC uuid, `password_hash = 'register-local'` and a PIN. Usernames match `^[^@\s]{2,32}$` and are not `superadmin` or `register` (applied to new `staff.create` only; converted rows keep their names). `perms.ts` also refuses `staff.create` at commit when `lower(btrim(username))` equals that of **any** mirror `users` row of the store, active or not, cloud login or register-local, so the server's per-store index (§4.3) can never turn an entity create, which cannot be skipped, into an INT hold (`'Ahmed '` vs `'ahmed'` is refused). Seats count **active** users. `perms.ts` refuses ops on protected targets (owner, cloud logins, platform admins) using the snapshot's `protected` flag.
 - **Remote deactivation** (comparison finding: v2 lost remote revocation). The owner's phone issues `owner_deactivate_staff(p_user)` (§4.3), which only queues a command. Ingest and ping responses carry unapplied commands; the PC commits `staff.set_access {user_id, active:false, via_command}` with `actor = owner_uid` and `sid = null`, ends that user's sessions in every window, and records the command id. The PC pings at app start, at each staff sign-in and every 30 min while open and online if nothing was pushed in that time.
@@ -535,8 +539,8 @@ Developer-days for one developer, remaining after the built Phase 0. Global gate
 | 0 | PR #3 (merged ad23a6b, 030 applied 2026-11-27) | done | Live |
 | 0b | 031 (incl. `referenced_image_paths`) + `settings.ts` + create-user active seats + paged orphan scan with 14-day age gate; EXPECTED 31 (PR #4, 1283587) | done | Live |
 | 1 | 032 (live once every device has reloaded the 0b client), 033 (live, dark) + phone read-only client (EXPECTED 33) + create-user 409 + orphan scan skips `register_only`; 034 (working number, §4) written with the undo log and `register_revert_ops` but kept on the branch | 15-22 | 032/033 live |
-| 3a | Cloud half of the seam (§2.2), auth area, frozen checkout key | 6-9 | Live (pure refactor) |
-| 2 | `lib/register/db.ts`, `money.ts`, `rules/*`, `ops.ts`, `applyOp`, clock, licence, invoice, drafts | 12-16 | Not shipped |
+| 3a | Cloud half of the seam (§2.2), auth area, frozen checkout key | 6-9 | Built locally, cloud release pending |
+| 2 | `lib/register/db.ts`, `rules/*`, `ops.ts`, `applyOp`, clock, licence, invoice, drafts | 12-16 | Built locally, excluded from the cloud bundle |
 | 3b | Local backend, register shell, lock screen and PINs, local PermissionsProvider, register site created first | 12-18 | Register origin, test store only |
 | 4 | Sync, setup, backup/restore/takeover/reclaim (incl. invoice renumbering at re-claim), phone banner with last-sync time and Flags page, commands, photo compression, QR photo drop, golden parity | 15-21 | Then 034 applied under the next free number (§4); create-register deployed |
 | — | Dry run on the test store; cutover; pilot 1-2 calendar weeks | — | Real shop |

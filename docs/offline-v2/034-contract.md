@@ -3,9 +3,10 @@
 `web/supabase/034_register_ingest.sql` is the cloud side of the offline register:
 the shop PC sends its ordered operation log and `register_ingest` applies each
 operation through one writer per kind. It was built and reviewed in Phase 1b
-(2026-11-28) and is **not applied to production**: it is applied in Phase 4,
-under the next free migration number, after the end-to-end parity test is
-green (design section 4.4). This file lists what the PC code (Phases 2-4) and
+(2026-11-28). The Phase 4 release candidate includes the installation claim,
+has passed the end-to-end parity gate and has run on isolated staging.
+See [release state and verification](../../RELEASE_034.md) before changing a
+live project. This file lists what the PC code (Phases 2-4) and
 the `create-register` Edge Function must honour. The migration's header
 (parts 1-7) is the authoritative, line-level version; design sections 3 and
 4.4 are the spec.
@@ -74,6 +75,13 @@ the `create-register` Edge Function must honour. The migration's header
   actor = `owner_uid`, sid = null; this sets `applied_seq`.
 
 ## Setup and re-hydrate (Phase 4, create-register)
+- Phase 4 local amendment. The service-only `_register_claim` wraps
+  `_register_install` in a transaction that checks the expected epoch and
+  setup mode under row locks. Call with a null login for preflight and
+  supply the new login for installation. An unfinished attempt with the same
+  owner, id, mode and epoch can resume until the snapshot closes. A reclaim
+  attests under the same locks. A foreign suffix returns an error object
+  without raising so the recorded attestation survives for vendor review.
 - Setup: read the 25 exported tables with `register_export` during the snapshot
   window (`{table, rows, after, more}`, `p_after` = last key as text),
   `register_export_heads` for sizes, `protected` marks the PC's protected
@@ -81,6 +89,10 @@ the `create-register` Edge Function must honour. The migration's header
 - Re-hydrate: `register_export_ops` (owner session only, <= 500 rows); error
   `retention` (55000) means set up again. dup_import rows have `op_id` null and
   the original id in `detail.op_id`; lost rows have no payload.
+- On file recovery, the PC uses the owner log for id matching and a new
+  paged snapshot for accepted data. It folds only remaining local operations
+  over that snapshot. This trades a full download for simpler recovery of
+  partially edited invoices and exactly-once ledger and stock changes.
 
 ## Recovery after a stolen register token (design 6.3, rewritten by R34-5)
 1. create-register `reclaim` calls `_register_attest(store, pc.acked_seq,

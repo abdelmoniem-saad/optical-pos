@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { device } from '@backend'
 import { useI18n } from '../../i18n/LanguageContext'
 import { usePermissions } from '../../data/permissions'
 import { useConfirm, useToast } from '../../components/Feedback'
@@ -21,6 +22,7 @@ const money = (n: number) => n.toFixed(2)
  *  store_day_range regardless, so a tablet with the wrong clock cannot move the
  *  books - but picking a DIFFERENT day is exact, and that is what this is for. */
 function todayLocal(): string {
+  if (device) return device.today()
   const d = new Date()
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
     d.getDate(),
@@ -60,6 +62,8 @@ export function CloseShiftPage() {
   const report = useZReport(day)
   const closes = useShiftCloses(10)
   const closeShift = useCloseShift()
+  const [folder, setFolder] = useState<Awaited<ReturnType<NonNullable<typeof device>['backups']['folder']>>>()
+  useEffect(() => { if (device) void device.backups.folder().then(setFolder).catch(device.warn) }, [])
 
   // Two different questions. `closing.view` may SEE the day's figures;
   // `closing.edit` may COMMIT a close. The database enforces the second; this
@@ -82,6 +86,8 @@ export function CloseShiftPage() {
       notify(t('Enter the cash you counted before closing.'), 'error')
       return
     }
+    // Ask while the original click still grants browser user activation.
+    const destination = await device?.backups.access(folder)
     const ok = await confirm(t('A close cannot be edited later. Record this close for the day?'), {
       confirmLabel: t('Close the shift'),
     })
@@ -100,7 +106,14 @@ export function CloseShiftPage() {
       })
       setCounted('')
       setNote('')
-      notify(t('Shift closed.'), 'success')
+      if (device) {
+        try {
+          const written = await device.backups.daily(destination)
+          notify(written ? t('Shift closed. Backup saved.') : t('Shift closed. Check Downloads for the backup.'), 'success')
+        } catch {
+          notify(t('Shift closed. Backup failed. Export a backup now.'), 'error')
+        }
+      } else notify(t('Shift closed.'), 'success')
     } catch (err) {
       notify((err as Error)?.message ?? t('Could not close the shift.'), 'error')
     }

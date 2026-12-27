@@ -64,12 +64,14 @@ for t in web/supabase/tests/*_test.sql; do
     failed=1
     continue
   fi
-  if printf '%s\n' "$out" | grep -qE '^not ok'; then
+  # A pipe to grep -q can kill printf with SIGPIPE on a long TAP stream.
+  # With pipefail this masks both a real failure and a valid plan.
+  if grep -qE '^not ok' <<< "$out"; then
     echo "FAIL: $(basename "$t") has at least one failing assertion" >&2
     failed=1
     continue
   fi
-  if ! printf '%s\n' "$out" | grep -qE '^1\.\.[0-9]'; then
+  if ! grep -qE '^1\.\.[0-9]' <<< "$out"; then
     echo "FAIL: no TAP plan in $(basename "$t") - the test file did not run" >&2
     failed=1
   fi

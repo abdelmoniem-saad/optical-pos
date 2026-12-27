@@ -10,8 +10,8 @@ if (!url || !anonKey) {
   )
 }
 
-// Single shared client. Points at the SAME Supabase project as the Flet
-// desktop app, so the two share one database during the migration.
+// Shared by the cloud backend and cloud-only screens. Shared hooks and
+// screens use @backend so the register can supply local operations.
 export const supabase = createClient(url, anonKey, {
   auth: {
     persistSession: true,

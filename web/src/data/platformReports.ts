@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
-import { callReport } from './sales'
+import { callReport } from './backend/cloud/reports'
 import { buildPlatformReport, EMPTY_REPORT, type PlatformReport } from '../lib/platformReportShape'
 
 export type { PlatformReport, PlatformStoreRow } from '../lib/platformReportShape'

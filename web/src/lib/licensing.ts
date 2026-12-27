@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { supabase } from './supabase'
+import { backend } from '@backend'
 import { useAuth } from './auth'
 
 // Thin client for the multi-tenancy/licensing SQL functions (008/009).
@@ -31,11 +31,12 @@ function useSessionReady(): boolean {
   return !loading && !!session
 }
 
-export type LicenseState = 'active' | 'grace' | 'expired' | 'none'
+export type LicenseState = 'pending' | 'active' | 'grace' | 'expired' | 'none'
 
 export type MyLicense = {
   state: LicenseState
   plan: string | null
+  starts_at?: string | null
   expires_at: string | null
   store_name: string | null
 }
@@ -46,11 +47,7 @@ export function useMyLicense() {
     queryKey: ['my-license'],
     staleTime: 60_000,
     enabled: useSessionReady(),
-    queryFn: async (): Promise<MyLicense | null> => {
-      const { data, error } = await supabase.rpc('my_license_state').maybeSingle<MyLicense>()
-      if (error) throw error
-      return data
-    },
+    queryFn: backend.licensing.current,
   })
 }
 
@@ -60,11 +57,7 @@ export function useStoreId() {
     queryKey: ['my-store-id'],
     staleTime: Infinity,
     enabled: useSessionReady(),
-    queryFn: async (): Promise<string | null> => {
-      const { data, error } = await supabase.rpc('auth_store_id')
-      if (error) throw error
-      return (data as string | null) ?? null
-    },
+    queryFn: backend.licensing.storeId,
   })
 }
 
@@ -79,11 +72,7 @@ export function useIsPlatformAdminQuery() {
     queryKey: ['is-platform-admin'],
     staleTime: Infinity,
     enabled: useSessionReady(),
-    queryFn: async (): Promise<boolean> => {
-      const { data, error } = await supabase.rpc('is_platform_admin')
-      if (error) return false
-      return !!data
-    },
+    queryFn: backend.licensing.isPlatformAdmin,
   })
 }
 
