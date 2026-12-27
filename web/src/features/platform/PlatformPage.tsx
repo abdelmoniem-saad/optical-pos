@@ -19,6 +19,15 @@ type StoreRow = {
     | null
 }
 
+function StoreId({ id }: { id: string }) {
+  const { t } = useI18n()
+  return (
+    <div className="text-xs text-muted">
+      {t('Shop ID')} <bdi dir="ltr" className="select-all break-all font-mono">{id}</bdi>
+    </div>
+  )
+}
+
 /**
  * VENDOR control panel (platform admins only): create stores, issue/renew
  * licenses, and spin up each store's first admin login via the create-user
@@ -32,7 +41,7 @@ export function PlatformPage() {
   const [err, setErr] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
   const [makeOwner, setMakeOwner] = useState(false)
-  const [created, setCreated] = useState<{ name: string; username: string; owner: boolean } | null>(null)
+  const [created, setCreated] = useState<{ id: string; name: string; username: string; owner: boolean } | null>(null)
   // The browser's own idea of today is only the DEFAULT: 025 re-derives every
   // store's real day bounds server-side, so a wrong tablet clock cannot move the
   // books. Picking a different day here is exact, and that is its purpose.
@@ -156,7 +165,7 @@ export function PlatformPage() {
         })
         if (ownerErr) throw new Error(t('The admin login exists. Check the owner assignment before register setup.'))
       }
-      setCreated({ name, username: adminUsername, owner: makeOwner })
+      setCreated({ id: store.id, name, username: adminUsername, owner: makeOwner })
     } catch (e) {
       const reason = e instanceof Error ? e.message : (e as { message?: string })?.message ?? t('Store setup failed')
       setErr(createdId ? [name, createdId, t('This store already exists. Check setup before continuing. Do not create it again.'), reason].join(' · ') : reason)
@@ -211,6 +220,7 @@ const money = (n: number) => n.toFixed(2)
       )}
       {created && <div role="status" className="mb-3 rounded-lg bg-success-bg p-4 text-sm text-brand-dark">
         <strong>{created.name} · <bdi>{created.username}</bdi></strong>
+        <StoreId id={created.id} />
         <p>{t(created.owner
           ? 'Owner login ready. Test it on the website, then use it to set up the register. Choose a separate PIN on the PC.'
           : 'Admin login ready. A shop owner is required before register setup.')}</p>
@@ -361,8 +371,9 @@ describing the same stretch of wall-clock time. */}
               const lic = s.store_licenses?.[0]
               return (
                 <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-                  <div>
+                  <div className="min-w-0">
                     <div className="font-semibold">{s.name}</div>
+                    <StoreId id={s.id} />
                     <div className="text-xs text-muted">{t(s.register_only ? 'Register mode'
                       : s.owner_uid ? 'Owner assigned' : 'Owner required for register setup')}</div>
                     <div className="text-xs text-faint">

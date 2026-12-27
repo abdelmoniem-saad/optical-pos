@@ -65,7 +65,22 @@ it('assigns only the first admin created for the new store on explicit selection
   await submit(true)
   expect(api.rpc).toHaveBeenCalledExactlyOnceWith('set_store_owner', { p_store: 'new-shop', p_uid: 'admin' })
   expect(el.textContent).toContain('Owner login ready')
+  expect(el.querySelector('[role=status] bdi[dir=ltr]')?.textContent).toBe('new-shop')
   expect(field('Store admin password').value).toBe('')
+})
+
+it('keeps the full setup ID with the right shop even when names match in Arabic', async () => {
+  const ids = ['12345678-90ab-4cde-8fab-1234567890ab', 'abcdefab-1234-4567-8910-111213141516']
+  localStorage.setItem('lensy-lang', 'ar')
+  await act(async () => {
+    client.setQueryData(['platform-stores'], ids.map(id => ({ id, name: 'نظارات', owner_uid: 'owner' })))
+    root.render(<LanguageProvider key="ar"><QueryClientProvider client={client}>
+      <PlatformPage/>
+    </QueryClientProvider></LanguageProvider>)
+  })
+  const rows = Array.from(el.querySelectorAll('li')).filter(row => row.textContent?.includes('نظارات'))
+  expect(rows.map(row => row.querySelector('bdi[dir=ltr]')?.textContent)).toEqual(ids)
+  expect(rows[0].textContent).toContain('معرّف المتجر')
 })
 
 it('leaves ordinary web shops unassigned by default', async () => {

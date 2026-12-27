@@ -690,6 +690,7 @@ export const ar: Record<string, string> = {
   'Password must be at least 6 characters': 'كلمة المرور 6 أحرف على الأقل',
   'Platform access only': 'هذه الصفحة لمشرف المنصة فقط',
   'Store name': 'اسم المتجر',
+  'Shop ID': 'معرّف المتجر',
   'Store name and admin login (6+ chars) are required':
     'اسم المتجر وبيانات دخول المدير (6 أحرف على الأقل) مطلوبة',
   'No license': 'لا يوجد ترخيص',

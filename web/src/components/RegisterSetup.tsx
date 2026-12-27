@@ -107,7 +107,8 @@ export function RegisterSetup({ existing = false }: { existing?: boolean }) {
         form.querySelector<HTMLInputElement>('input[name="password"]')!.value = ''
         plan = await withOwner(value('username'), password, async gateway => {
           if (!await confirm(t('Confirm the owner account and shop before continuing') + '\n' +
-            value('username') + ' · ' + gateway.storeId + '\n' + names[mode])) throw new Error('Cancelled')
+            t('Username') + ' \u2066' + value('username').trim() + '\u2069\n' +
+            t('Shop ID') + ' \u2066' + gateway.storeId + '\u2069\n' + names[mode])) throw new Error('Cancelled')
           return navigator.locks.request(transferLock(db), async () => {
             await preflight(db, guard, replace)
             return prepare(db, gateway, mode, guard.expected, async size => {
