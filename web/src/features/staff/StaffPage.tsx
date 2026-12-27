@@ -6,7 +6,8 @@ import { ACTIONS, RESOURCES, code, isBypassRoleName, isSuperUsername, resolveCan
 import { useCurrentUser, useUpdateUserRole, useUsers } from '../../data/staff'
 import { useRoles } from '../../data/metadata'
 import { invalidateAccess } from '../../data/refresh'
-import { supabase } from '../../lib/supabase'
+import { backend, device } from '@backend'
+import { PinButton } from '../../components/PinButton'
 import { useI18n } from '../../i18n/LanguageContext'
 import { useToast, useConfirm } from '../../components/Feedback'
 import { useOwnerDeactivateStaff } from '../../data/register'
@@ -29,15 +30,7 @@ function AddUserForm({ onClose, storeId }: { onClose: () => void; storeId: strin
     if (busy || !perms.can('staff.create')) return
     setBusy(true); setError(null)
     try {
-      const { data, error: failure } = await supabase.functions.invoke('create-user', {
-        body: { ...f, username:f.username.trim(), role_id:f.role_id || null, store_id:storeId },
-      })
-      if (failure) {
-        const response = (failure as { context?: Response }).context
-        const detail = response ? await response.json().catch(() => null) : null
-        throw new Error(detail?.error ?? failure.message)
-      }
-      if (data?.error) throw new Error(data.error)
+      await backend.staff.create({ ...f, username:f.username.trim(), role_id:f.role_id || null, store_id:storeId })
       await invalidateAccess(qc); onClose()
     } catch (e) { setError(message(e)) } finally { setBusy(false) }
   }
@@ -45,9 +38,10 @@ function AddUserForm({ onClose, storeId }: { onClose: () => void; storeId: strin
     <form onSubmit={submit} className="w-full max-w-md space-y-3 rounded-2xl bg-white p-5 shadow-xl">
       <h2 className="text-lg font-semibold text-brand-dark">{t('New User')}</h2>
       {(['username','full_name','password'] as const).map((key,i) => <label key={key} className="block text-sm">
-        {t(['Username','Full Name','Password'][i])}
+        {t(['Username','Full Name',device ? 'PIN' : 'Password'][i])}
         <input className={`${field} mt-1 w-full`} type={key==='password' ? 'password':'text'}
-          required={key!=='full_name'} minLength={key==='password' ? 6:undefined}
+          required={key!=='full_name'} minLength={key==='password' ? (device ? 4 : 6):undefined}
+          inputMode={device && key==='password' ? 'numeric' : undefined}
           autoComplete={key==='password' ? 'new-password':'off'} value={f[key]}
           onChange={e => setF({ ...f,[key]:e.target.value })}/>
       </label>)}
@@ -55,7 +49,7 @@ function AddUserForm({ onClose, storeId }: { onClose: () => void; storeId: strin
         <select className={`${field} mt-1 w-full`} value={f.role_id} disabled={!perms.can('staff.edit') || roles.isPending || roles.isError}
           onChange={e => setF({ ...f,role_id:e.target.value })}>
           <option value="">{t('No position — no access')}</option>
-          {(roles.data ?? []).filter(r => perms.isAdmin || !isBypassRoleName(r.name)).map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
+          {(roles.data ?? []).filter(r => (device ? perms.isOwner : perms.isAdmin) || !isBypassRoleName(r.name)).map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
         </select>
       </label>
       <p className="text-xs text-muted">{t('A position is required before this person can use the shop.')}</p>
@@ -82,7 +76,7 @@ function AccessControl() {
   const [creating, setCreating] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
-  const editable = (users.data ?? []).filter(u => u.id !== me.data?.id && !isSuperUsername(u.username))
+  const editable = (users.data ?? []).filter(u => u.id !== me.data?.id && !isSuperUsername(u.username) && !(device && u.protected))
   const roleId = roleSelection || roles.data?.find(r => !isBypassRoleName(r.name))?.id || roles.data?.[0]?.id || null
   const userId = userSelection || editable[0]?.id || null
   const person = editable.find(u => u.id===userId)
@@ -112,9 +106,8 @@ function AccessControl() {
     if (!newName.trim() || creating) return
     setCreating(true); setError(null); setSaved(false)
     try {
-      const { data,error } = await supabase.rpc('create_staff_role',{ p_name:newName.trim() })
-      if (error) throw error
-      await invalidateAccess(qc); setRoleSelection(data.id); setNewName(''); setMode('position'); setSaved(true)
+      const roleId = await backend.staff.createRole(newName.trim())
+      await invalidateAccess(qc); setRoleSelection(roleId); setNewName(''); setMode('position'); setSaved(true)
     } catch (e) { setError(message(e)) } finally { setCreating(false) }
   }
   return <div className="space-y-4">
@@ -209,10 +202,10 @@ export function StaffPage() {
     {access ? <AccessControl/> : <div className="overflow-x-auto rounded-xl border border-line bg-white">
       <table className="w-full text-sm"><thead className="bg-surface"><tr>
         {['Username','Full Name','Position','Active'].map(h=><th key={h} className="p-3 text-start">{t(h)}</th>)}
-        {ownerPhone && <th className="p-3"/>}
+        {(ownerPhone || device) && <th className="p-3"/>}
       </tr></thead><tbody className="divide-y divide-line/40">
         {(users.data ?? []).filter(u=>!isSuperUsername(u.username)).map(u=>{
-          const locked=!canEdit || u.id===me.data?.id || update.isPending || roles.isPending || roles.isError ||
+          const locked=!canEdit || u.id===me.data?.id || update.isPending || roles.isPending || roles.isError || (device && u.protected) ||
             (!perms.isAdmin && isBypassRoleName(u.roles?.name))
           return <tr key={u.id}><td className="p-3 font-medium">{u.username}</td><td className="p-3">{u.full_name}</td>
             <td className="p-3"><select aria-label={`${t('Position')}: ${u.username}`} className={field} value={u.role_id ?? ''} disabled={locked}
@@ -223,6 +216,8 @@ export function StaffPage() {
             <td className="p-3"><label className="flex items-center gap-2"><input type="checkbox" aria-label={`${t('Active')}: ${u.username}`}
               checked={u.is_active===true} disabled={locked || !perms.can('staff.delete')}
               onChange={e=>void change(u,u.role_id,e.target.checked)}/>{t(u.is_active ? 'Active':'Inactive')}</label></td>
+            {device && <td className="p-3 text-end">{u.id !== me.data?.id && (isBypassRoleName(u.roles?.name) ? perms.isOwner : canEdit) &&
+              <PinButton id={u.id} name={u.username}/>}</td>}
             {ownerPhone && <td className="p-3 text-end">{u.is_active===true && u.id!==me.data?.id &&
               <button type="button" className="rounded-lg border border-danger/40 px-3 py-1 text-xs font-semibold text-danger disabled:opacity-50"
                 disabled={switchOff.isPending} onClick={()=>void requestSwitchOff(u)}>{t('Switch off')}</button>}</td>}

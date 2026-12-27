@@ -51,12 +51,17 @@ a mid-checkout failure could leave a partial order). Running this closes that ga
 
 ## Step 4 — Prescription image uploads (for the exam "attach" button)
 
-1. Dashboard → **Storage → New bucket** → name **`prescriptions`**, mark it **Public**.
+1. Dashboard → **Storage → New bucket** → name **`prescriptions`**. Leave **Public bucket** off. Apply the store-scoped Storage policies before testing uploads. Keep public signup disabled.
 2. Re-run [`002_create_sale_rpc.sql`](./002_create_sale_rpc.sql) (it was updated to
    also save the exam `image_path`).
 
-The 📎 button on each exam row uploads to this bucket and stores the path on the
-examination.
+Orders store paths. The web viewer downloads with the signed-in session and
+creates a temporary browser URL. Existing public buckets need a coordinated
+transition. Deploy the authenticated viewer first, refresh previously open
+clients and verify the owner can view existing images. Then make the bucket
+private and verify owner access, denial to anonymous and other-shop viewers,
+and a fresh QR photo round trip. Keep production separate from testing. Old
+public links and previously cached copies require separate review.
 
 ## Step 5 — In-app user creation (the "Add Staff" button)
 

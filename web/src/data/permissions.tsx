@@ -2,51 +2,35 @@ import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'r
 /* eslint-disable react-refresh/only-export-components */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useLocation } from 'react-router-dom'
-import { supabase } from '../lib/supabase'
+import { backend } from '@backend'
 import { useAuth } from '../lib/auth'
-import { ACCESS_STALE_MS, accessAllows, isAuthDenial, readEffectiveAccess, type EffectiveAccess } from './permissionModel'
+import { ACCESS_STALE_MS, accessAllows, isAuthDenial, type EffectiveAccess } from './permissionModel'
 import { invalidateAccess } from './refresh'
 export * from './permissionModel'
 
 export function useRoleGrants(roleId: string | null) {
   return useQuery({
     queryKey: ['role_permissions', roleId], enabled: !!roleId,
-    queryFn: async (): Promise<string[]> => {
-      const { data, error } = await supabase.from('role_permissions').select('permissions(code)')
-        .eq('role_id', roleId!).returns<{ permissions: { code: string } | null }[]>()
-      if (error) throw error
-      return (data ?? []).flatMap(r => r.permissions ? [r.permissions.code] : [])
-    },
+    queryFn: () => backend.permissions.roleGrants(roleId!),
   })
 }
 export function useUserOverrides(userId: string | null) {
   return useQuery({
     queryKey: ['user_permissions', userId], enabled: !!userId,
-    queryFn: async (): Promise<Record<string, boolean>> => {
-      const { data, error } = await supabase.from('user_permissions').select('allow, permissions(code)')
-        .eq('user_id', userId!).returns<{ allow: boolean | null; permissions: { code: string } | null }[]>()
-      if (error) throw error
-      return Object.fromEntries((data ?? []).flatMap(r => r.permissions ? [[r.permissions.code, r.allow === true]] : []))
-    },
+    queryFn: () => backend.permissions.userOverrides(userId!),
   })
 }
 export function useToggleRoleGrant() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async ({ roleId, permCode, granted }: { roleId: string; permCode: string; granted: boolean }) => {
-      const { error } = await supabase.rpc('set_role_permission', { p_role: roleId, p_code: permCode, p_granted: granted })
-      if (error) throw error
-    },
+    mutationFn: backend.permissions.toggleRoleGrant,
     onSuccess: () => invalidateAccess(qc),
   })
 }
 export function useSetUserOverride() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async ({ userId, permCode, allow }: { userId: string; permCode: string; allow: boolean | null }) => {
-      const { error } = await supabase.rpc('set_user_permission', { p_user: userId, p_code: permCode, p_allow: allow })
-      if (error) throw error
-    },
+    mutationFn: backend.permissions.setUserOverride,
     onSuccess: () => invalidateAccess(qc),
   })
 }
@@ -70,11 +54,7 @@ const Ctx = createContext<PermsState | undefined>(undefined)
 export function myPermissionsQuery(userId: string | undefined) {
   return {
     queryKey: ['my-permissions', userId] as const,
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc('my_permissions')
-      if (error) throw error
-      return readEffectiveAccess(data)
-    },
+    queryFn: backend.permissions.current,
     staleTime: ACCESS_STALE_MS,
     refetchOnMount: true,
     refetchOnWindowFocus: true,

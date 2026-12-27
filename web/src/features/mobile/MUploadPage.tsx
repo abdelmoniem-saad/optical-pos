@@ -7,7 +7,8 @@ import { useI18n } from '../../i18n/LanguageContext'
 import { usePermissions } from '../../data/permissions'
 import { useIsAdmin } from '../../data/staff'
 import { useSetOrderImage } from '../../data/sales'
-import { prescriptionImageUrl, uploadOrderImage } from '../../lib/storage'
+import { uploadOrderImage } from '../../lib/storage'
+import { OrderPhotoLink } from '../../components/OrderPhotoLink'
 import { useStoreId } from '../../lib/licensing'
 import type { Sale } from '../../lib/database.types'
 
@@ -143,13 +144,7 @@ export function MUploadPage() {
                   <div className="mb-1 text-sm font-semibold text-brand-dark">{label}</div>
                   {path ? (
                     <div className="flex items-center gap-3">
-                      <a href={prescriptionImageUrl(path)} target="_blank" rel="noreferrer">
-                        <img
-                          src={prescriptionImageUrl(path)}
-                          alt={label}
-                          className="h-20 w-20 rounded-lg border border-line object-cover"
-                        />
-                      </a>
+                      <OrderPhotoLink path={path} thumbnail={{ alt: label, className: 'h-20 w-20 rounded-lg border border-line object-cover' }} />
                       {canReplace ? (
                         <label className="cursor-pointer text-sm text-brand hover:underline">
                           {t('Replace')}

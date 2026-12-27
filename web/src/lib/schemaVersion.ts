@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { supabase } from './supabase'
-import { isMissingRpc } from '../data/rpc'
+import { backend } from '@backend'
 
 /** The migration number this build of the app was written against (017 -> 17).
  *
@@ -54,13 +53,6 @@ export function useSchemaVersion() {
     // add a query per session.
     staleTime: Infinity,
     retry: false,
-    queryFn: async (): Promise<SchemaVersion> => {
-      const { data, error } = await supabase.rpc('schema_version')
-      if (error) {
-        if (isMissingRpc('schema_version', error)) return { state: 'unknown', version: null }
-        throw error
-      }
-      return toState(data)
-    },
+    queryFn: async () => toState(await backend.schema.version()),
   })
 }

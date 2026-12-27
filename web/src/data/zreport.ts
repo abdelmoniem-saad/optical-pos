@@ -1,8 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { supabase } from '../lib/supabase'
-import { callReportRow, fetchStoreDay } from './sales'
-import { isMissingRpc, type RpcErrorLike } from './rpc'
+import { backend } from '@backend'
+import { fetchStoreDay } from './sales'
 
 /** One row of public.z_report(). Money is net of refunds by construction - a void
  *  writes a compensating negative payment, so it cancels itself in the sum. */
@@ -39,22 +38,6 @@ export interface ShiftClose {
 export interface DayBounds {
   from: string
   to: string
-}
-
-const num = (v: unknown): number => {
-  const x = typeof v === 'string' ? Number(v) : typeof v === 'number' ? v : NaN
-  return Number.isFinite(x) ? x : 0
-}
-
-const int = (v: unknown): number => Math.trunc(num(v))
-
-/** Postgres jsonb arrives as an object; anything else means "no tenders", which
- *  is a real state (a day with no money) rather than an error. */
-function tenderMap(v: unknown): Record<string, number> {
-  if (!v || typeof v !== 'object' || Array.isArray(v)) return {}
-  const out: Record<string, number> = {}
-  for (const [k, val] of Object.entries(v as Record<string, unknown>)) out[k] = num(val)
-  return out
 }
 
 /**
@@ -115,60 +98,8 @@ export function useZReport(day: string | null) {
   return useQuery({
     queryKey: ['z-report', day],
     enabled: !!bounds.data,
-    queryFn: async (): Promise<ZReportResult> => {
-      const b = bounds.data
-      if (!b) return { status: 'no-bounds' }
-      try {
-        // Single-row `returns table` - PostgREST wraps it in an array, which is
-        // why this goes through callReportRow and not callReport.
-        const row = await callReportRow<Record<string, unknown>>('z_report', () =>
-          supabase.rpc('z_report', { p_from: b.from, p_to: b.to }),
-        )
-        if (!row) {
-          // callReportRow swallows a MISSING function (it returns null) and
-          // throws on a real error, so null here means "not installed".
-          return { status: 'missing' }
-        }
-        return {
-          status: 'ready',
-          bounds: b,
-          report: {
-            expectedCash: num(row.expected_cash),
-            expectedByTender: tenderMap(row.expected_by_tender),
-            expectedTotal: num(row.expected_total),
-            orderCount: int(row.order_count),
-            prescriptionCount: int(row.prescription_count),
-            voidCount: int(row.void_count),
-            refundTotal: num(row.refund_total),
-            labDelivered: int(row.lab_delivered),
-          },
-        }
-      } catch (err) {
-        if (isMissingRpc('z_report', err as RpcErrorLike)) return { status: 'missing' }
-        return { status: 'error', message: (err as Error)?.message ?? 'unknown error' }
-      }
-    },
+    queryFn: () => backend.closing.report(bounds.data),
   })
-}
-
-function mapClose(row: Record<string, unknown>): ShiftClose {
-  return {
-    id: String(row.id ?? ''),
-    closedAt: (row.closed_at as string) ?? null,
-    fromAt: String(row.from_at ?? ''),
-    toAt: String(row.to_at ?? ''),
-    countedCash: num(row.counted_cash),
-    expectedCash: num(row.expected_cash),
-    expectedByTender: tenderMap(row.expected_by_tender),
-    expectedTotal: num(row.expected_total),
-    variance: num(row.variance),
-    orderCount: int(row.order_count),
-    prescriptionCount: int(row.prescription_count),
-    voidCount: int(row.void_count),
-    refundTotal: num(row.refund_total),
-    labDelivered: int(row.lab_delivered),
-    note: (row.note as string) ?? null,
-  }
 }
 
 /** Recent closes, newest first. The ledger is append-only, so this is the only
@@ -177,15 +108,7 @@ function mapClose(row: Record<string, unknown>): ShiftClose {
 export function useShiftCloses(limit = 20) {
   return useQuery({
     queryKey: ['shift-closes', limit],
-    queryFn: async (): Promise<ShiftClose[]> => {
-      const { data, error } = await supabase
-        .from('shift_closes')
-        .select('*')
-        .order('closed_at', { ascending: false })
-        .limit(limit)
-      if (error) throw error
-      return ((data ?? []) as Record<string, unknown>[]).map(mapClose)
-    },
+    queryFn: () => backend.closing.list(limit),
   })
 }
 
@@ -194,24 +117,7 @@ export function useShiftCloses(limit = 20) {
 export function useCloseShift() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (input: {
-      from: string
-      to: string
-      countedCash: number
-      note?: string | null
-    }): Promise<ShiftClose> => {
-      // `returns public.shift_closes` is a COMPOSITE, so this arrives as ONE
-      // object rather than an array - the opposite of z_report above.
-      const { data, error } = await supabase.rpc('close_shift', {
-        p_from: input.from,
-        p_to: input.to,
-        p_counted_cash: input.countedCash,
-        p_note: input.note ?? null,
-      })
-      if (error) throw error
-      if (!data) throw new Error('the close returned no row - nothing was recorded')
-      return mapClose(data as Record<string, unknown>)
-    },
+    mutationFn: backend.closing.close,
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['shift-closes'] })
       qc.invalidateQueries({ queryKey: ['z-report'] })

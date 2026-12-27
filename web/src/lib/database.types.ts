@@ -14,6 +14,7 @@ export interface Role {
 }
 
 export interface User {
+  protected?: boolean
   id: string
   username: string
   full_name: string | null
@@ -105,7 +106,7 @@ export interface Sale {
   doctor_name: string | null
   lab_status: LabStatus | null
   // Photo slots per order (migration 007): the prescriptions paper and the
-  // glasses frame picture. Paths in the public 'prescriptions' bucket.
+  // glasses frame picture. Paths in the 'prescriptions' bucket.
   rx_image_path: string | null
   frame_image_path: string | null
   /** Migration 022. What this sale IS. 'prescription' marks a standalone
@@ -118,7 +119,7 @@ export interface Sale {
   sale_items?: SaleItem[]
   // Present when selected with `*, order_examinations(*)`.
   order_examinations?: OrderExamination[]
-  // Present when selected with `*, users(full_name, username)` - the staff
+  // Present when selected with `*, users!user_id(full_name, username)` - the staff
   // member who made the sale (null on legacy/unattributed invoices).
   users?: Pick<User, 'id' | 'username' | 'full_name'> | null
   // Present when selected with `customers(name)` - display name only.

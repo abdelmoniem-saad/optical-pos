@@ -9,8 +9,10 @@ import { rxArrowNav } from '../enterNav'
 import { SearchableSelect } from '../../../components/SearchableSelect'
 import { emptyExam, type Exam } from '../types'
 import { usePermissions } from '../../../data/permissions'
-import { prescriptionImageUrl, uploadOrderImage } from '../../../lib/storage'
+import { uploadOrderImage } from '../../../lib/storage'
+import { OrderPhotoLink } from '../../../components/OrderPhotoLink'
 import { QrDialog } from '../../../components/QrDialog'
+import { RegisterPhoto } from '../../../components/RegisterPhoto'
 import { useToast } from '../../../components/Feedback'
 
 const small =
@@ -302,17 +304,17 @@ export function ExamSection() {
           </span>
           <OrderImageSlot slot="rx" label={t('Rx paper photo')} />
           <OrderImageSlot slot="frame" label={t('Frame photo')} />
-          <button
+          {import.meta.env.VITE_DATA_MODE !== 'register' && <button
             type="button"
             onClick={() => setQrOpen(true)}
             className="rounded-md border border-line px-2 py-1.5 text-xs text-brand hover:bg-surface"
           >
             📱 {t('Attach from mobile')}
-          </button>
+          </button>}
         </div>
       </div>
 
-      {qrOpen && (
+      {import.meta.env.VITE_DATA_MODE !== 'register' && qrOpen && (
         <QrDialog
           url={`${window.location.origin}/m-upload?inv=${encodeURIComponent(state.invoiceNo)}`}
           title={`${t('Invoice')} #${state.invoiceNo}`}
@@ -353,6 +355,7 @@ function OrderImageSlot({ slot, label }: { slot: 'rx' | 'frame'; label: string }
   const replaceLocked = !!path && !!state.savedSale && !perms.isAdmin
 
   return (
+    <>
     <label
       className={`relative cursor-pointer rounded-md border px-2 py-1.5 text-xs font-semibold ${
         path ? 'border-success/50 text-success' : 'border-line text-muted'
@@ -380,21 +383,13 @@ function OrderImageSlot({ slot, label }: { slot: 'rx' | 'frame'; label: string }
           }
         }}
       />
-      {path && (
-        <a
-          href={prescriptionImageUrl(path)}
-          target="_blank"
-          rel="noreferrer"
-          onClick={(e) => {
-            e.preventDefault()
-            e.stopPropagation()
-            window.open(prescriptionImageUrl(path), '_blank')
-          }}
-          className="ms-1 text-brand hover:underline"
-        >
-          {t('View Image')}
-        </a>
-      )}
     </label>
+    {path && <OrderPhotoLink path={path} className="ms-1 text-brand hover:underline">
+      {t('View Image')}
+    </OrderPhotoLink>}
+    {import.meta.env.VITE_DATA_MODE === 'register' && !replaceLocked && !busy &&
+      <RegisterPhoto invoice={state.invoiceNo} target={state.savedSale?.id ?? state.idempotencyKey ?? ''}
+        slot={slot} previous={path ?? null} save={async p => setOrderImage(slot, p)} />}
+    </>
   )
 }

@@ -10,11 +10,14 @@ import { useI18n } from '../../i18n/LanguageContext'
 import { OrderExamsLazy } from '../../components/ExamView'
 import { OrderReceiptDialog } from '../../components/OrderReceiptDialog'
 import { QrDialog } from '../../components/QrDialog'
+import { RegisterPhoto } from '../../components/RegisterPhoto'
+import { SalesLoadError } from '../../components/SalesLoadError'
 import { EditOrderForm } from './EditOrderForm'
 import { SalePayments } from './SalePayments'
 import { VoidSaleButton } from './VoidSaleButton'
 import { usePermissions } from '../../data/permissions'
-import { prescriptionImageUrl, uploadOrderImage } from '../../lib/storage'
+import { uploadOrderImage } from '../../lib/storage'
+import { OrderPhotoLink } from '../../components/OrderPhotoLink'
 import { useStoreId } from '../../lib/licensing'
 import { useToast } from '../../components/Feedback'
 import type { Sale } from '../../lib/database.types'
@@ -36,9 +39,9 @@ export function HistoryPage() {
   const perms = usePermissions()
   const [params, setParams] = useSearchParams()
   const termInput = params.get('q') ?? ''
-  const setTermInput = (q: string) => setParams({ q }, { replace: true })
   const [term, setTerm] = useState(termInput.trim())
   const range: SalesRange = params.get('range') === 'today' ? 'today' : params.get('range') === 'month' ? 'month' : 'all'
+  const setTermInput = (q: string) => setParams({ q, range }, { replace: true })
   const setRange = (range: SalesRange) => setParams({ q: termInput, range }, { replace: true })
   const [open, setOpen] = useState<string | null>(params.get('sale'))
   const saleId = params.get('sale')
@@ -79,20 +82,20 @@ export function HistoryPage() {
   }, [query])
 
   return (
-    <div className="mx-auto max-w-5xl p-6">
+    <div className="mx-auto max-w-5xl p-3 sm:p-6">
       <h1 className="mb-1 text-2xl font-semibold text-brand-dark">{t('Sales History')}</h1>
-      <p className="mb-4 text-sm text-muted">
+      {(!query.isError || rows.length > 0) && <p className="mb-4 text-sm text-muted">
         {query.isLoading
           ? t('Loading…')
           : `${rows.length}${total > rows.length ? ` / ${total}` : ''} ${t('orders')}`}
-      </p>
+      </p>}
 
       <div className="mb-4 flex gap-2">
         <input
           value={termInput}
           onChange={(e) => setTermInput(e.target.value)}
           placeholder={t('Search invoice # or customer…')}
-          className="flex-1 rounded-lg border border-line bg-white px-3 py-2.5 outline-none focus:border-brand"
+          className="min-w-0 flex-1 rounded-lg border border-line bg-white px-3 py-2.5 outline-none focus:border-brand"
         />
         <select
           value={range}
@@ -106,9 +109,7 @@ export function HistoryPage() {
       </div>
 
       {query.isError && (
-        <div className="mb-4 rounded-lg bg-warning-bg px-3 py-2 text-sm text-warning">
-          {t("Couldn't load sales:")} {String(query.error)}
-        </div>
+        <SalesLoadError error={query.error} busy={query.isFetching} retry={() => void query.refetch()}/>
       )}
 
       <div className="space-y-2">
@@ -125,9 +126,9 @@ export function HistoryPage() {
             <div key={s.id} className="overflow-hidden rounded-xl border border-line bg-white">
               <button
                 onClick={() => setOpen(expanded ? null : s.id)}
-                className="flex w-full items-center justify-between px-4 py-3 text-start hover:bg-surface"
+                className="flex w-full flex-wrap items-center justify-between gap-2 px-3 py-3 text-start hover:bg-surface sm:px-4"
               >
-                <div>
+                <div className="min-w-0 break-words">
                   <div className="font-semibold">
                     #{s.invoice_no}{' '}
                     <span className="font-normal text-muted">{custName}</span>
@@ -215,7 +216,7 @@ export function HistoryPage() {
       )}
 
       {reprint && <OrderReceiptDialog sale={reprint} onClose={() => setReprint(null)} />}
-      {qrFor && (
+      {import.meta.env.VITE_DATA_MODE !== 'register' && qrFor && (
         <QrDialog
           url={`${window.location.origin}/m-upload?inv=${encodeURIComponent(qrFor.invoice_no)}`}
           title={`${t('Invoice')} #${qrFor.invoice_no}`}
@@ -258,14 +259,8 @@ function OrderImages({ sale, onQr }: { sale: Sale; onQr: () => void }) {
     const has = !!path
     return (
       <div className="flex items-center gap-2">
-        {has ? (
-          <a href={prescriptionImageUrl(path!)} target="_blank" rel="noreferrer">
-            <img
-              src={prescriptionImageUrl(path!)}
-              alt={label}
-              className="h-14 w-14 rounded-md border border-line object-cover"
-            />
-          </a>
+        {path ? (
+          <OrderPhotoLink path={path} thumbnail={{ alt: label, className: 'h-14 w-14 rounded-md border border-line object-cover' }} />
         ) : (
           <div className="flex h-14 w-14 items-center justify-center rounded-md border border-dashed border-line text-faint">
             🖼
@@ -299,6 +294,9 @@ function OrderImages({ sale, onQr }: { sale: Sale; onQr: () => void }) {
               />
             </label>
           ) : null}
+          {import.meta.env.VITE_DATA_MODE === 'register' && (has ? perms.isAdmin : canAttach) && !busy &&
+            <RegisterPhoto invoice={sale.invoice_no} target={sale.id} slot={slot} previous={path ?? null}
+              save={async p => { await setImg.mutateAsync({ saleId: sale.id, slot, path: p }) }} />}
         </div>
       </div>
     )
@@ -309,7 +307,7 @@ function OrderImages({ sale, onQr }: { sale: Sale; onQr: () => void }) {
       <span className="text-xs font-semibold text-faint">{t('Order images')}</span>
       {renderSlot('rx', t('Rx paper photo'))}
       {renderSlot('frame', t('Frame photo'))}
-      {canAttach && (
+      {import.meta.env.VITE_DATA_MODE !== 'register' && canAttach && (
         <button
           onClick={onQr}
           className="ms-auto rounded-md border border-line px-2 py-1 text-xs text-brand hover:bg-surface"

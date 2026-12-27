@@ -5,7 +5,7 @@ import { useCustomer, useUpdateCustomer } from '../../data/customers'
 import { useCustomerBalance } from '../../data/customerLedger'
 import { useCustomerOrders } from '../../data/sales'
 import { useI18n } from '../../i18n/LanguageContext'
-import { prescriptionImageUrl } from '../../lib/storage'
+import { OrderPhotoLink } from '../../components/OrderPhotoLink'
 import { ExamList } from '../../components/ExamView'
 import { OrderReceiptDialog } from '../../components/OrderReceiptDialog'
 import type { Customer, Sale } from '../../lib/database.types'
@@ -159,34 +159,20 @@ export function CustomerDetailPage() {
                   {(o.rx_image_path || o.frame_image_path) && (
                     <div className="mt-2 flex flex-wrap items-center gap-3">
                       {o.rx_image_path && (
-                        <a
-                          href={prescriptionImageUrl(o.rx_image_path)}
-                          target="_blank"
-                          rel="noreferrer"
+                        <OrderPhotoLink path={o.rx_image_path}
+                          thumbnail={{ alt: t('Rx paper photo'), className: 'mb-1 h-16 w-16 rounded-md border border-line object-cover' }}
                           className="text-center text-xs text-brand hover:underline"
                         >
-                          <img
-                            src={prescriptionImageUrl(o.rx_image_path)}
-                            alt={t('Rx paper photo')}
-                            className="mb-1 h-16 w-16 rounded-md border border-line object-cover"
-                          />
                           {t('Rx paper photo')}
-                        </a>
+                        </OrderPhotoLink>
                       )}
                       {o.frame_image_path && (
-                        <a
-                          href={prescriptionImageUrl(o.frame_image_path)}
-                          target="_blank"
-                          rel="noreferrer"
+                        <OrderPhotoLink path={o.frame_image_path}
+                          thumbnail={{ alt: t('Frame photo'), className: 'mb-1 h-16 w-16 rounded-md border border-line object-cover' }}
                           className="text-center text-xs text-brand hover:underline"
                         >
-                          <img
-                            src={prescriptionImageUrl(o.frame_image_path)}
-                            alt={t('Frame photo')}
-                            className="mb-1 h-16 w-16 rounded-md border border-line object-cover"
-                          />
                           {t('Frame photo')}
-                        </a>
+                        </OrderPhotoLink>
                       )}
                     </div>
                   )}

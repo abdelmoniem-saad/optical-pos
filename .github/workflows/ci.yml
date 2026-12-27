@@ -25,6 +25,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Check register rule fixtures against the generated SQL gate
+        run: |
+          node scripts/gen-rules-parity.mjs
+          git diff --exit-code -- supabase/tests/rules_parity_test.sql
+
       - name: Lint (oxlint)
         run: npm run lint
 
@@ -36,6 +41,12 @@ jobs:
 
       - name: Production build (vite)
         run: npm run build
+
+      - name: Register build (separate output)
+        run: npm run build:register
+
+      - name: Offline register smoke test in a disposable Chrome profile
+        run: npm run test:register:browser
 
   db:
     name: pgTAP · migration gate
