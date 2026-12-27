@@ -16,7 +16,7 @@ Use this guide to set up a shop, train the cashier, manage access and close a sh
 4. Together you set up backups, receipt details, products and employee permissions.
 5. Rehearse a sale with the internet disconnected. Confirm the printed receipt, the phone copy after reconnection and a recoverable backup before handover.
 
-**What has been checked on TEST** — The installed register reopened in the right shop after an update. The website in Zen showed the synced invoice, payments and both private photos. A fresh backup restored in isolation and matched the receipt and both thumbnails. In a separate rehearsal, the Platform form created a shop and its first owner. An isolated register completed staff setup, an offline sale, a shift close, backup restore and sync. Phone History showed the same invoice before and after returning that shop to online mode. That rehearsal came before the changes to photo access and public signup.
+**What has been checked on TEST** — The installed register reopened in the right shop after an update. A fresh rehearsal with public signup off and private photos covered shop creation, first owner, cashier, two one-use uploads, offline checkout, shift close and sync. Restores matched before and after sync. The signed-in phone view showed the correct totals and two photos in Arabic and English. You can view that example using helper 7 below. It used simulated camera input.
 
 **Still needed before handover** — On the actual equipment, check the phone camera, receipt printer, offline sale and restart, then check storage protection, backup folder access after restarting Windows and recovery from a real backup file. See the [handover checklist](#handover-checklist). Support can use the [release checklist](RELEASE_034.md) to prepare the live services. Keep real customer data off TEST.
 
@@ -49,6 +49,7 @@ Use this guide to set up a shop, train the cashier, manage access and close a sh
 | A code beside a frame or prescription photo | Anyone holding that one-use code | Scan it with the phone camera. Sending one photo needs no account. |
 | [Platform on TEST](https://lensy-phone-test.onrender.com/platform) | You as the software provider | **4 - Show platform login**. This account manages every test shop. Keep it private. |
 | [History on TEST](https://lensy-phone-test.onrender.com/history) for the separate rehearsal shop | You practicing as the second owner | **5 - Show rehearsal owner login**. This shop has returned to online mode. |
+| [Phone TEST](https://lensy-phone-test.onrender.com/login) for the worked example in [FIRST_SHOP.md](FIRST_SHOP.md) | You checking the partially paid sale | **7 - Show first shop practice login**. This shop has returned to online mode. |
 | [Current live website](https://lensy-web.onrender.com/) | Existing online shops | Their normal live credentials. Keep test credentials and experiments on TEST. |
 
 **Find the private test password on this PC**
@@ -60,14 +61,15 @@ Use this guide to set up a shop, train the cashier, manage access and close a sh
 
 ## Try the rehearsal shop
 
-**You can look around without creating anything.** The three logins below are for TEST. Their private windows work under the Windows account used for setup. Close them with **Enter**. Anyone using that Windows account can open them, so keep this PC locked when unattended.
+**You can look around without creating anything.** The logins below are for TEST. Their private windows work under the Windows account used for setup. Close them with **Enter**. Anyone using that Windows account can open them, so keep this PC locked when unattended.
 
 1. In **File Explorer**, paste `%LOCALAPPDATA%\LensyPOS\Test Register` into the address bar. Keep the installed register in its own Chrome profile.
 2. **To see what you manage**, open **4 - Show platform login**. In Zen open a private window with **Ctrl+Shift+P** and go to [Phone TEST](https://lensy-phone-test.onrender.com/login). Type the username and online password shown. You should see **Platform / المنصة** and **Create store**. If needed, open [Platform](https://lensy-phone-test.onrender.com/platform) after signing in. Scroll to the store list. Find the name starting with **Lensy Rehearsal** and check **Owner assigned**. Leave its settings alone. Sign out and close the private window.
 3. **To see what that owner sees**, open **5 - Show rehearsal owner login**. Use a fresh private window to sign in at the same website. Open **History → All Time**, find `000001` and open it. The test sale totals 100, with 60 cash and 40 card. The owner can trade online again, so there is no read-only banner. Sign out when done.
 4. **To check your installed PC's order**, use **2 - Show test login** and follow [Check the current shop](#check-the-current-shop). This shop still uses its register and shows a read-only phone. Different shops can both have invoice `000001`. Check the shop name first.
+5. **To see the worked example**, open **7 - Show first shop practice login**. In a new private window sign in to Phone TEST. Check the shop name above search starts with **Lensy Practice**. In **History → All Time** open `000001`. Expect a total of 100, a cash payment of 40, a balance of 60, **Demo Seller** and two plain test images. This shop returned to online mode after the drill.
 
-For a fresh practice run, follow [Create a new shop](#create-a-new-shop) with fictional details and a unique username. A new owner's login is the one **you choose in the form**. Helpers 2, 4 and 5 stay with their existing accounts. Use a new, separate Chrome profile for any new register. Never run **Replace**, **Take over** or **Restore** in the profile holding your existing test sale as part of practice.
+For a fresh practice run, follow [Create a new shop](#create-a-new-shop) with fictional details and a unique username. A new owner's login is the one **you choose in the form**. Helpers 2, 4, 5 and 7 stay with their existing accounts. Use a new, separate Chrome profile for any new register. Never run **Replace**, **Take over** or **Restore** in the profile holding your existing test sale as part of practice.
 
 ## Check the current shop
 

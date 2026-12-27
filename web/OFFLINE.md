@@ -8,6 +8,11 @@ support have rehearsed setup and recovery on a separate test shop.
 
 ## Test shop walkthrough
 
+**Already see a list of names on your installed register?** Skip to step 3.
+Use the original shop's current login from **2 - Show test login** on the
+setup PC. [Helper 7](../FIRST_SHOP.md#english) is a separate worked example.
+Never activate it on your existing register.
+
 Use invented names and a photo of a blank sheet. The TEST websites are
 publicly reachable. Viewing saved photos now requires authorized sign-in
 and public signup is off. Keep actual passwords, orders and customer
@@ -20,7 +25,7 @@ details out of this exercise.
    test owner login. Confirm the test shop, then set a local PIN of at least
    six digits. Choose a separate backup folder for this test.
 3. Sign in to [Phone TEST](https://lensy-phone-test.onrender.com/) with the
-   owner's original online username and password. The PIN only unlocks the
+   owner's current online username and password. The PIN only unlocks the
    PC. On the PC, choose **New Sale** before starting
    another order. The previous sale can still be open for editing after a
    restart. While both devices are online, select **Phone QR** on the PC,
@@ -151,6 +156,10 @@ installed register's site data.
   Verify any export before typing `DISCARD`. Replacement also clears drafts.
 
 ## تذكير لموظفي المحل
+
+- لو بتشوف أسماء المستخدمين عند فتح الكاشير، فهو جاهز بالفعل. لا تعيد الإعداد.
+  للمحل التجريبي المثبّت استخدم بيانات الملف رقم **2** على الموبايل.
+  الملف رقم **7** يخص [مثالًا منفصلًا](../FIRST_SHOP.md#arabic).
 
 - للتجربة فقط، افتح [برنامج الكاشير التجريبي](https://lensy-register-test.onrender.com/)
   في ملف منفصل على كروم وثبّته على الجهاز. استخدم حساب التجربة نفسه في

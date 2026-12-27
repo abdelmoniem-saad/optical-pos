@@ -5,9 +5,9 @@
 | Environment | Current scope |
 |---|---|
 | [Live website](https://lensy-web.onrender.com/) | Online checkout on schema 033. [PR #9](https://github.com/abdelmoniem-saad/optical-pos/pull/9) corrected both printed eye groups. No live offline register has been approved. |
-| [Phone TEST](https://lensy-phone-test.onrender.com/) and [Register TEST](https://lensy-register-test.onrender.com/) | Verified hosted build `25c6cdc`, Phase 4 schema 034, private prescription storage, public signup disabled. Synthetic data only. |
+| [Phone TEST](https://lensy-phone-test.onrender.com/) and [Register TEST](https://lensy-register-test.onrender.com/) | Both served `8eb33c1`, including the UI changes in `89694e5`. Phase 4 schema 034, private prescription storage, public signup disabled. Synthetic data only. |
 
-Build `89694e5` adds the shop name above search and clarifies the original TEST login. The updated client passed the two existing shop checks against staging. Verify both hosted builds after manual deployment.
+Verified all 110 precached files against the local builds. A fresh staging shop passed the first-owner workflow, offline checkout, sync, private phone history and restore checks under the final signup and photo settings. See [the rehearsal record](HANDOFF.md#practice-shop-with-private-photos). Physical equipment checks and the rehearsal in the eventual production project are still outstanding.
 
 ## 1. Before a production change
 

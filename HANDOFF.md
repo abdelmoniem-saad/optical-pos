@@ -446,10 +446,44 @@ Mocked UI tests cover the decision and failure paths.
   English online shop and Arabic read-only shop showed their correct names
   and opened invoice 000001 under History. TypeScript, 526 unit tests,
   two cloud tests, both staging builds and all three Chrome runs passed.
-  Manual deployment and hosted asset checks for this build remain pending.
+  The following deployment included these changes.
 - The [first-shop guide](FIRST_SHOP.md) covers a new shop, not a migration.
   The English and Arabic versions have matching checklists. Use the
   [full guide](ONBOARDING.md) for access changes, corrections and recovery.
+
+### Practice shop with private photos
+
+On 2026-12-27 both TEST services deployed `8eb33c1`. Verified the login,
+Platform, History and register routes, cache revisions and all 110 files
+byte for byte. The installed TEST app reopened at its name selector.
+Its online owner login was rotated and verified via helper 2. The server
+reported zero pending operations, no hold and no alert for that shop.
+
+- With public signup disabled, the React Platform form created a new
+  standard shop and linked its first owner in one submission. The owner
+  had no vendor role. The IDs matched. An isolated register claimed the
+  new shop. An existing web session could no longer add customers.
+- The owner configured Seller with view and create for POS and Customers.
+  A cashier with a separate PIN attached two synthetic JPEGs using the
+  hosted one-use endpoint. Each code returned 204 then 410 on reuse.
+  The delivered bytes matched, and the temporary copies were removed.
+- With network calls blocked, submitting one checkout twice produced
+  invoice 000001 once, 100 total, 40 cash and 60 due. Demo Blue stock
+  went from 5 to 4. The shift closed with zero variance. Restoring the
+  pre-sync file offline matched both originals, totals, stock and shift.
+- The register synced all 21 operations with no flags, holds or refusals.
+  The test harness initially mixed DOM form data with Node fetch. That
+  combination encoded a plain text request. Matching native multipart
+  and Blob types allowed the pending uploads to retry successfully.
+  Authenticated originals matched. A different test owner and public
+  URLs were denied. Arabic and English History showed both thumbnails.
+  The post-sync restore had both thumbnails and no device credential.
+- The owner returned only this practice shop to online mode without
+  force. Its temporary cashier became inactive and the receipt remained.
+  Helper 7 opens the owner login for this example. The disposable register
+  checkpoint was removed. Keep this shop online and the original TEST
+  register in its own profile. This used isolated test clients with real
+  staging services. It did not exercise a physical camera or printer.
 
 ### Remaining Phase 4 work
 
@@ -459,9 +493,10 @@ Mocked UI tests cover the decision and failure paths.
    Repeat recovery with a user-selected folder and the installed app.
    The automated test uses Chrome's private test filesystem, which does
    not exercise permission prompts for an external folder.
-2. Repeat a full new-shop setup and a real phone QR upload with the final
-   signup and private Storage settings. The original creation rehearsal
-   preceded these changes. Do not replace the installed test register.
+2. Repeat the synthetic setup in the intended production project after
+   its approved release, with a separate profile and real phone camera.
+   See [pilot checks](RELEASE_034.md#4-first-customer). Do not replace
+   the installed TEST register.
 3. Before shop cutover, review design sections 3, 4, 6 and 8, resolve the
    security and release checks, and choose a permanent custom HTTPS domain
    for the register. Coordinate the migration, CI fingerprint, Edge deployment

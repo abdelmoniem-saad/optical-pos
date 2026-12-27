@@ -18,6 +18,7 @@ You create the shop once on **your PC**. The owner checks sales on **their phone
 
 - **Just want to see the screens?** On your setup PC press **Windows + E**. Click the address bar, paste `%LOCALAPPDATA%\LensyPOS\Test Register` and press **Enter**. Double-click **4 - Show platform login** for your administrator login. Press **Enter** to close the private window when finished.
 - **Want to see your existing sale?** Open **2 - Show test login** instead. Use those two values on [Phone TEST](https://lensy-phone-test.onrender.com/login) and go to **History → All Time**. **1** opens the existing register. **5** belongs to another practice shop. Keep these accounts and files on your PC.
+- **Want to see the example from step 6?** Open **7 - Show first shop practice login**. Use a fresh private window for [Phone TEST](https://lensy-phone-test.onrender.com/login). Check the name starts with **Lensy Practice**. Open **History → All Time → 000001**. Expect **100 total, 40 paid, 60 due** and two sample images. This practice shop is back online. Keep it separate from the installed register.
 - **Want to practice creating a shop?** Follow steps 2–7 with invented details, [Phone TEST](https://lensy-phone-test.onrender.com/login) and [Register TEST](https://lensy-register-test.onrender.com/). Look for **TEST ONLY**. Use a fresh Chrome profile. Leave your installed test shop alone.
 - **Real installation later** — Confirm your [live Platform login](ONBOARDING.md#first-platform-login), the owner's phone link and the permanent register link with the person releasing LensyPOS. Write both links on a private handover sheet. Neither should say TEST. The [existing site](https://lensy-web.onrender.com/) is for online use. **Stop if you’re missing a link or login.** For an existing shop, use [the transfer steps](ONBOARDING.md#prepare-an-existing-shop).
 
@@ -41,7 +42,7 @@ You create the shop once on **your PC**. The owner checks sales on **their phone
 
 ### 3. On the owner’s phone, test the new login
 
-1. Open the phone link. Enter the **Store admin username** and **Store admin password** you just created. Tap **Sign in**. Check the name above the search box when shown. Earlier TEST builds omit it. Always match the full ID in step 4. Swipe along the bottom menu to find **History**. An empty list is normal for a new shop.
+1. Open the phone link. Enter the **Store admin username** and **Store admin password** you just created. Tap **Sign in**. Check the shop name above the search box. Always match the full ID in step 4. Swipe along the bottom menu to find **History**. An empty list is normal for a new shop.
 2. Save the link as a bookmark. Have the owner keep the password safely for their phone, PC setup and recovery. If login fails, check the site, spelling and capital letters. **A PIN only unlocks the installed register.** The numbered helpers cannot show a new owner’s password.
 
 ### 4. At the counter, install and activate once
@@ -70,6 +71,8 @@ You create the shop once on **your PC**. The owner checks sales on **their phone
 4. Click **Lock** and let them try their own name and PIN. Have them lock the PC again. The owner can then unlock it to finish setup.
 
 ### 6. Practice on TEST before the visit
+
+**Already installed on your PC?** Skip setup. Use shortcut **1**, unlock as owner and use **2** for the phone. Add the step 5 frame only if it is missing. If you already sold one, note the current quantity and expect one less after this sale.
 
 1. Choose **↺ New Sale → Glasses**. Enter an invented name → **Continue with Customer**. In **Frame**, choose `Demo Blue` once with status **New**. Give the two eyes different test values. Set **Total Price** to **100**.
 2. Online, click **Phone QR** beside **Rx paper photo**. Scan with the phone camera, open the link, photograph blank paper and tap **Send photo**. Check the preview on the PC and click **Attach**. Use a fresh code for **Frame photo**.
@@ -111,6 +114,7 @@ Only after live approval, repeat steps 2–5 with real details. Supervise the fi
 
 - **لو حابب تشوف الشاشات فقط**، افتح جهازك الذي استخدمناه للتجربة. اضغط **Windows + E** لفتح مستكشف الملفات. اضغط على شريط العنوان بالأعلى، والصق `%LOCALAPPDATA%\LensyPOS\Test Register` ثم اضغط **Enter**. افتح الملف **4 - Show platform login** بنقرتين لتعرف بيانات دخولك أنت للمنصة. بعد الانتهاء اضغط **Enter** لإغلاق نافذة البيانات.
 - **لو عايز تشوف فاتورتك السابقة**، افتح الملف **2 - Show test login**. استخدم اسم المستخدم وكلمة المرور الظاهرين فيه على [موقع الموبايل التجريبي](https://lensy-phone-test.onrender.com/login). افتح **السجل** واختر **كل الوقت**. الملف رقم **1** يفتح الكاشير الموجود عندك، ورقم **5** يخص محل تدريب آخر. احتفظ بهذه الملفات والحسابات على جهازك.
+- **لو عايز تشوف مثال الخطوة ٦ جاهز**، افتح الملف **7 - Show first shop practice login**. افتح [موقع الموبايل التجريبي](https://lensy-phone-test.onrender.com/login) في نافذة خاصة جديدة وسجّل الدخول ببيانات الملف. تأكد أن اسم المحل يبدأ بـ **Lensy Practice**. افتح **السجل** ثم **كل الوقت** ثم الفاتورة **000001**. ستجد **الإجمالي ١٠٠ والمدفوع ٤٠ والباقي ٦٠** وصورتين للتجربة. هذا المحل رجع لوضع الأونلاين. اتركه منفصلًا عن الكاشير المثبّت عندك.
 - **لو عايز تتدرّب على محل جديد**، اتبع الخطوات من ٢ إلى ٧ ببيانات وهمية. استخدم [موقع الموبايل التجريبي](https://lensy-phone-test.onrender.com/login) و[رابط الكاشير التجريبي](https://lensy-register-test.onrender.com/). تأكد من ظهور **TEST ONLY**. استخدم ملفًا شخصيًا جديدًا في كروم واترك الكاشير الموجود عندك كما هو.
 - **عند التركيب الحقيقي لاحقًا**، راجع مع مسؤول تجهيز النسخة الفعلية [حسابك على المنصة](ONBOARDING.md#first-platform-login) ورابط الموبايل ورابط الكاشير الدائم. اكتب الرابطين في ورقة تسليم خاصة بالمحل. يجب ألا تظهر كلمة TEST. [الموقع الحالي](https://lensy-web.onrender.com/) يعمل أونلاين. **إذا كان ينقصك رابط أو حساب، توقّف هنا.** لو المحل موجود بالفعل، اتبع [خطوات نقل المحل](ONBOARDING.md#prepare-an-existing-shop).
 
@@ -134,7 +138,7 @@ Only after live approval, repeat steps 2–5 with real details. Supervise the fi
 
 ### ٣. على موبايل صاحب المحل، جرّب الحساب الجديد
 
-1. افتح رابط الموبايل. اكتب **اسم مستخدم مدير المتجر** و**كلمة مرور مدير المتجر** اللذين اخترتهما حالًا. اضغط **تسجيل الدخول**. راجع اسم المحل فوق مربع البحث لو ظهر. بعض نسخ التجربة الأقدم لا تعرضه. طابق المعرّف كاملًا في الخطوة ٤ دائمًا. حرّك الشريط أسفل الشاشة يمينًا أو يسارًا حتى تجد **السجل**. طبيعي أن يكون فارغًا في البداية.
+1. افتح رابط الموبايل. اكتب **اسم مستخدم مدير المتجر** و**كلمة مرور مدير المتجر** اللذين اخترتهما حالًا. اضغط **تسجيل الدخول**. راجع اسم المحل فوق مربع البحث. طابق المعرّف كاملًا في الخطوة ٤ دائمًا. حرّك الشريط أسفل الشاشة يمينًا أو يسارًا حتى تجد **السجل**. طبيعي أن يكون فارغًا في البداية.
 2. احفظ الرابط في المفضلة. خلّي المالك يحتفظ بكلمة مرور الموقع للموبايل ولإعداد الكاشير واستعادة البيانات. لو الدخول فشل، راجع الرابط وكتابة الحروف الكبيرة والصغيرة. **الرقم السري PIN يفتح الكاشير المثبّت فقط.** الملفات المرقّمة على جهازك لا تعرض كلمة مرور المالك الجديد.
 
 ### ٤. على كمبيوتر المحل، ثبّت الكاشير وفعّله مرة واحدة
@@ -163,6 +167,8 @@ Only after live approval, repeat steps 2–5 with real details. Supervise the fi
 4. اضغط **قفل** وخلّيه يجرّب اسمه ورقمه بنفسه. بعدها يقفل الموظف الشاشة ويدخل المالك باسمه ليكمل الإعداد.
 
 ### ٦. تدرّب على TEST قبل الزيارة
+
+**الكاشير مثبّت على جهازك بالفعل؟** لا تعيد الإعداد. افتح الاختصار رقم **1** وادخل باسم المالك. استخدم بيانات الملف رقم **2** على الموبايل. أضف إطار الخطوة ٥ إذا لم يكن موجودًا. لو سبق وبعت منه، سجّل الكمية الحالية وتأكد أنها تقل بمقدار واحد بعد البيع.
 
 1. اضغط **بيع جديد** ثم **نظارات طبية**. اكتب اسمًا وهميًا واضغط **استمر مع العميل**. في **إطار** اختر `Demo Blue` مرة واحدة وحالته **جديد**. اكتب قياسات تجريبية مختلفة للعينين. اجعل **السعر الإجمالي ١٠٠**.
 2. والإنترنت متصل، اضغط **رمز الهاتف** بجوار **صورة الروشتة**. امسح الكود بكاميرا الموبايل، افتح الرابط، صوّر ورقة بيضاء واضغط **إرسال الصورة**. راجعها على الكمبيوتر واضغط **إرفاق**. استخدم كودًا جديدًا عند **صورة الفريم**.
