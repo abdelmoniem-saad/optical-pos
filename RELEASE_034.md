@@ -1,11 +1,13 @@
 # Offline register release and first pilot
 
-**Status on 2026-12-27 — TEST only.** Use this checklist for the release engineer. The shop owner can follow [ONBOARDING.md](ONBOARDING.md). A working TEST register does not authorize a production release.
+**Status on 2026-12-27 — TEST only.** Use this checklist for the release engineer. For the installation visit, use [the English and Arabic walkthrough](FIRST_SHOP.md) and [the full manual](ONBOARDING.md). A working TEST register does not authorize a production release.
 
 | Environment | Current scope |
 |---|---|
 | [Live website](https://lensy-web.onrender.com/) | Online checkout on schema 033. [PR #9](https://github.com/abdelmoniem-saad/optical-pos/pull/9) corrected both printed eye groups. No live offline register has been approved. |
-| [Phone TEST](https://lensy-phone-test.onrender.com/) and [Register TEST](https://lensy-register-test.onrender.com/) | Staging build `8c21abb`, Phase 4 schema 034, private prescription storage, public signup disabled. Synthetic data only. |
+| [Phone TEST](https://lensy-phone-test.onrender.com/) and [Register TEST](https://lensy-register-test.onrender.com/) | Verified hosted build `25c6cdc`, Phase 4 schema 034, private prescription storage, public signup disabled. Synthetic data only. |
+
+Build `89694e5` adds the shop name above search and clarifies the original TEST login. The updated client passed the two existing shop checks against staging. Verify both hosted builds after manual deployment.
 
 ## 1. Before a production change
 
@@ -61,7 +63,7 @@ from api;
 
 ### One shop
 
-Confirm the shop in **Table Editor → stores**. Replace only `null::uuid` with the confirmed store ID in single quotes followed by `::uuid`. With no ID the query deliberately returns zero rows. Use it before and after setup. A missing row or unexpected mode means stop. An old revoked register can remain on an online shop, so review its history before any new claim.
+Match the **Shop ID** under the shop name on **Platform** with **Table Editor → stores → id** in the intended project. Replace only `null::uuid` with the confirmed store ID in single quotes followed by `::uuid`. With no ID the query deliberately returns zero rows. Use it before and after setup. A missing row or unexpected mode means stop. An old revoked register can remain on an online shop, so review its history before any new claim.
 
 ```sql
 with target as (select null::uuid as store_id)

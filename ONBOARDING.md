@@ -1,5 +1,7 @@
 # LensyPOS shop owner's guide
 
+**Installing your first shop?** Follow the shorter [English walkthrough](FIRST_SHOP.md#english) or [دليل أول محل بالعربي](FIRST_SHOP.md#arabic). Keep this manual for transfers, staff changes, corrections, backups and closing a shop.
+
 Use this guide to set up a shop, train the cashier, manage access and close a shop safely. The English button names match the app. Arabic names appear alongside the main controls. On a phone, swipe sideways along the bottom menu to see more tabs.
 
 > **Use invented data on TEST only.** The offline register and first-owner option are on the test sites. TEST photos now require an authorized login to view. Public signup is off. Keep using blank sheets and made-up names, numbers and amounts. The [existing website](https://lensy-web.onrender.com/) has the receipt correction. The photo privacy change is still limited to TEST. There is no approved live register address yet.
@@ -92,7 +94,7 @@ For a fresh practice run, follow [Create a new shop](#create-a-new-shop) with fi
 | Store admin password | A unique online password of at least six characters. Use a long password and give it to the owner privately. |
 | Make this first admin the shop owner | **Check this for a new register shop.** It starts unchecked. Select it only if this login belongs to the person who should control setup and recovery. |
 
-4. Press **Create store** once. Wait for **Owner login ready**. Find the shop lower on the page and check **Owner assigned**, plan and expiry. The shop still operates online until the owner activates the register.
+4. Press **Create store** once. Wait for **Owner login ready**. Record **Shop ID / معرّف المتجر**, including all dashes. The ID is also under the name in the shop list on Platform. Match the ID even if two branches have the same name. Check **Owner assigned**, plan and expiry. The shop still operates online until the owner activates the register.
 5. If you see **Admin login ready** alone, **Owner required for register setup**, or a partial failure, stop. Record the shop name, ID if shown and the exact error. Have support check the existing shop, licence, roles, login and owner link. Repeating **Create store** can produce a second shop. A username collision can happen after the shop was saved.
 6. In a different browser or profile, ask the owner to sign in themselves. Verify the correct shop and licence, then set up the PC. Never give them the platform login. No routine shop setup requires a new Render service, database project or SQL command.
 
@@ -113,7 +115,7 @@ For a fresh practice run, follow [Create a new shop](#create-a-new-shop) with fi
 3. Use the install icon in Chrome's address bar, or open Chrome's menu and look for **Install** or **Install page as app**. Open the installed shortcut in its own window. If the app says **Install and open this app in Chrome**, check the profile and shortcut.
 4. Click **Set up or restore / الإعداد أو الاستعادة**. Under **Action**, select **Set up this shop / إعداد هذا المحل**. Use this only for the first register. A replacement or restore follows a different path.
 5. Enter the owner's online username and password. Read the switch-to-register warning, then tick it only when every old checkout is finished and the backup is verified. Click **Continue**. If storage cannot be protected, stop and fix the issue before trading.
-6. **Check the account and shop ID before agreeing.** If either is wrong, cancel here. Confirming can change the shop to register mode and switch staff to local access. The download size prompt comes after the claim. Keep the same profile online until the download and installation finish.
+6. **Check the account and shop ID before agreeing.** Compare the entire ID with the one under the shop name on Platform. If either is wrong, cancel here. Confirming can change the shop to register mode and switch staff to local access. The download size prompt comes after the claim. Keep the same profile online until the download and installation finish.
 7. Review the shop and invoice total. Choose and confirm a new personal owner PIN. Admins use 6–32 digits. Other staff use 4–32 digits. Avoid repeated or consecutive digits. You can set employee PINs later. Choose **Install shop data**.
 8. After reload, select your name and enter the PIN. Look for the correct shop and check History, stock and open balances against your list. If interrupted, return to the same app and resume setup within 24 hours. If **Finish register setup** appears, connect and choose it. Ask support if the deadline has passed.
 9. In **Settings / الإعدادات** enter the receipt name, phone, address, currency and country code. Review the idle lock time. Save the changes. Under **Shift backups** choose **Choose backup folder / اختر مجلد النسخ الاحتياطي**. Pick a private folder for this shop and grant access yourself.

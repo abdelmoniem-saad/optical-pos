@@ -2,7 +2,10 @@
 
 Read this first if you are picking the project up with no history. It says what
 is live, what is waiting, what comes next and how to work in this repository
-without tripping over its quirks. Last updated 2026-12-27 (receipt release, private TEST photos and installed update).
+without tripping over its quirks. Last updated 2026-12-27 (first-shop setup and bilingual walkthrough).
+
+For a new installation start with [FIRST_SHOP.md in English](FIRST_SHOP.md#english)
+or [دليل أول محل بالعربي](FIRST_SHOP.md#arabic). Use synthetic details on TEST.
 
 For setup, operating instructions, deletion and offboarding, start with
 [the shop owner's guide](ONBOARDING.md). The short [staff reference](web/OFFLINE.md)
@@ -425,6 +428,28 @@ Mocked UI tests cover the decision and failure paths.
   payments after a browser restart. The [release checks](RELEASE_034.md#3-read-only-checks)
   were run read-only on both synthetic shops. The empty selection returned
   zero rows. The live receipt CI did not exercise the Phase 4 migration.
+
+### First-shop walkthrough and identity checks · 2026-12-27
+
+- Both TEST sites served `25c6cdc`. Confirmed the HTML, 54 phone and 56
+  register precache entries and revisions, and the served Shop ID bundles.
+  Platform shows the full ID on creation and under each shop. Compare it
+  with the register prompt before committing to the mode switch. Arabic
+  and English Platform logins showed the same ID as the rehearsal owner.
+  Verified public signup was still disabled. With the register claim
+  endpoint blocked, the setup dialog in both languages showed the matching
+  ID and username, cleared the password input and stopped on Cancel before
+  attempting a claim. The original register and its profile stayed intact.
+- `89694e5` adds the shop name above search on the phone and distinguishes
+  a newly created owner's login from the original TEST helper. Verified
+  the client in an isolated DOM against hosted TEST accounts. Both the
+  English online shop and Arabic read-only shop showed their correct names
+  and opened invoice 000001 under History. TypeScript, 526 unit tests,
+  two cloud tests, both staging builds and all three Chrome runs passed.
+  Manual deployment and hosted asset checks for this build remain pending.
+- The [first-shop guide](FIRST_SHOP.md) covers a new shop, not a migration.
+  The English and Arabic versions have matching checklists. Use the
+  [full guide](ONBOARDING.md) for access changes, corrections and recovery.
 
 ### Remaining Phase 4 work
 
