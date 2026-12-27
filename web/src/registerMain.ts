@@ -1,4 +1,5 @@
 import { connectRegister } from './data/backend/local/index'
+import { appName } from './lib/appName'
 import { openRegister } from './lib/register/db'
 import { pruneDrafts } from './lib/register/drafts'
 import './index.css'
@@ -9,7 +10,7 @@ export async function boot(marker: string | null) {
     throw new Error('This address belongs to the web app. Open the dedicated register address.')
   }
   if (!navigator.locks || !crypto.subtle) throw new Error('Use Chrome on the secure register address.')
-  document.title = import.meta.env.VITE_LENSY_STAGING === 'true' ? 'LensyPOS Register TEST' : 'LensyPOS Register'
+  document.title = appName + (import.meta.env.VITE_LENSY_STAGING === 'true' ? ' Register TEST' : ' Register')
   const db = await openRegister()
   // Keep the chunk retry fuse on this PC, independent of auth and drafts.
   window.addEventListener('vite:preloadError', event => {

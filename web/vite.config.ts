@@ -9,12 +9,18 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd())
   const register = dataMode(env) === 'register'
   const staging = env.VITE_LENSY_STAGING === 'true'
-  const name = register ? 'LensyPOS Register' : 'LensyPOS'
-  const shortName = register ? 'Lensy Register' : 'LensyPOS'
+  const brand = register && !staging ? env.VITE_APP_BRAND : undefined
+  const name = register ? (brand || 'LensyPOS') + ' Register' : 'LensyPOS'
+  const shortName = register ? (brand || 'Lensy Register') : 'LensyPOS'
   if (mode === 'register' && !register) throw new Error('Register build requires VITE_DATA_MODE=register')
   return {
     build: { outDir: register ? 'dist-register' : 'dist' },
     plugins: [
+      !!brand && {
+        name: 'register-title',
+        transformIndexHtml: html => html.replace('<title>LensyPOS</title>', () =>
+          '<title>' + name.replaceAll('&', '&amp;').replaceAll('<', '&lt;') + '</title>'),
+      },
       backendPlugin(),
       react(),
       tailwindcss(),

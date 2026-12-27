@@ -381,7 +381,8 @@ const phone = process.argv.includes('--phone')
 const handler = phone ? (await import('../../supabase/functions/register-photo-drop/handler.ts')).photoDrop : null
 const root = resolve(phone ? 'dist' : 'dist-register')
 const paths = new Set((await readdir(root, { recursive: true })).map(p => '/' + p.replaceAll('\\', '/')))
-if (!paths.has('/sw.js') || (await readFile(join(root, 'manifest.webmanifest'), 'utf8')).includes('LensyPOS Register') === phone) {
+const manifest = JSON.parse(await readFile(join(root, 'manifest.webmanifest'), 'utf8'))
+if (!paths.has('/sw.js') || !manifest.name || / Register( TEST)?$/.test(manifest.name) === phone) {
   throw new Error('Build the selected app first')
 }
 const types = { html: 'text/html', css: 'text/css', js: 'text/javascript', webmanifest: 'application/manifest+json',

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { QueryClientProvider, useQuery } from '@tanstack/react-query'
 import { registerSW } from 'virtual:pwa-register'
+import { appInitial, appName } from './lib/appName'
 import { backend, device as selected } from '@backend'
 import { queryClient } from './lib/register/cache'
 import { idleLock } from './lib/register/idle'
@@ -44,8 +45,8 @@ function LockScreen({ ready }: { ready: boolean }) {
   return <main className="flex min-h-full flex-col bg-surface p-5">
     <header className="flex items-center justify-between">
       <div className="flex items-center gap-2 font-semibold text-brand-dark">
-        <span className="grid size-9 place-items-center rounded-xl bg-brand text-white">L</span>
-        LensyPOS <span className="text-xs text-muted">{t('Register')}</span>
+        <span className="grid size-9 place-items-center rounded-xl bg-brand text-white">{appInitial}</span>
+        <bdi dir="ltr">{appName}</bdi> <span className="text-xs text-muted">{t('Register')}</span>
       </div>
       <button className={button} onClick={toggle}>{lang === 'ar' ? 'English' : 'العربية'}</button>
     </header>

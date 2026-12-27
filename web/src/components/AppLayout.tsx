@@ -8,6 +8,7 @@ import { PermissionsProvider, usePermissions } from '../data/permissions'
 import { useMyLicense, useIsPlatformAdminQuery } from '../lib/licensing'
 import { NAV_ITEMS } from '../routes/nav'
 import { ReadOnlyBanner } from './ReadOnlyBanner'
+import { appInitial, appName } from '../lib/appName'
 
 /** Protected shell: redirects to /login when there's no Supabase session.
  *  Sidebar entries are filtered by the signed-in user's permissions. */
@@ -122,10 +123,10 @@ function AppShell() {
     <div className="flex h-full overflow-hidden">
       <aside className="hidden w-38 shrink-0 flex-col bg-white shadow-sm sm:flex">
         <div className="flex items-center gap-2 px-4 py-4">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand font-bold text-white">
-            L
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand font-bold text-white">
+            {appInitial}
           </div>
-          <span className="font-semibold text-brand-dark">LensyPOS</span>
+          <bdi dir="ltr" className="font-semibold text-brand-dark">{appName}</bdi>
         </div>
         <nav className="flex-1 overflow-auto px-2 py-2">
           {visibleNav.map((item) => (
