@@ -842,6 +842,20 @@ Then deploy `create-user` and the web app (version 33).
 
 Gate: [`tests/033_register_test.sql`](./tests/033_register_test.sql) (189 assertions).
 
+## Step 31 — `034_register_ingest.sql` (Phase 4 register)
+
+Read [the complete release sequence](../../RELEASE_034.md) first. Use the
+[read-only environment check](../scripts/production-readiness.sql) on the
+intended project. With 033, confirm the claim and ingest RPCs are absent.
+If the schema is already 034, verify privileges and deployment instead of
+rerunning this migration. A mix of old and new objects needs investigation.
+
+After verified database **and Storage** backups and the compatible phone
+viewer, run the reviewed file once as a transaction. It includes the
+installation claim and its own version stamp. Verify the new schema and grants
+before deploying the functions. Keep all actual shops in online mode until
+the [pilot gates](../../PILOT.md) pass. Never run the test SQL against a shop.
+
 ## Schema baseline (recommended, ~2 minutes)
 
 The hardening roadmap (Phase 0) wants a `pg_dump` of the **live** `public`

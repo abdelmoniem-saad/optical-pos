@@ -2,7 +2,18 @@
 
 Read this first if you are picking the project up with no history. It says what
 is live, what is waiting, what comes next and how to work in this repository
-without tripping over its quirks. Last updated 2026-12-27 (first-shop setup and bilingual walkthrough).
+without tripping over its quirks. Last updated 2026-12-27 (production release candidate).
+
+**Read this before the historical phase notes.** [PR #10](https://github.com/abdelmoniem-saad/optical-pos/pull/10)
+reconciles current main with the Phase 4 claim and the receipt fix. PostgreSQL
+16 CI and the web job passed on `8f5e609`. Verify the final merge and live
+status using [RELEASE_034.md](RELEASE_034.md). Do not merge the earlier draft
+of 034 or reapply the SQL if the server already reports 34.
+
+The reserved PC origin is [ST💫R Optics](https://star-optics.onrender.com).
+The existing web origin stays separate. A holding page is a stop signal.
+See the [first-day checklist](PILOT.md). No change to web hosting, server
+schema or register hosting by itself approves shop activation.
 
 For a new installation start with [FIRST_SHOP.md in English](FIRST_SHOP.md#english)
 or [دليل أول محل بالعربي](FIRST_SHOP.md#arabic). Use synthetic details on TEST.
@@ -497,10 +508,9 @@ reported zero pending operations, no hold and no alert for that shop.
    its approved release, with a separate profile and real phone camera.
    See [pilot checks](RELEASE_034.md#4-first-customer). Do not replace
    the installed TEST register.
-3. Before shop cutover, review design sections 3, 4, 6 and 8, resolve the
-   security and release checks, and choose a permanent custom HTTPS domain
-   for the register. Coordinate the migration, CI fingerprint, Edge deployment
-   and production hosting separately. Keep the existing phone site.
+3. Before shop cutover, review design sections 3, 4, 6 and 8. Verify the
+   production checks including the seven-day observation period and the
+   supervised rehearsal. Keep both approved addresses unchanged.
 
 ## 4. How to work here
 

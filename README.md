@@ -134,6 +134,7 @@ Migrations run in numeric order in the Supabase SQL editor:
 | 031 | `031_per_store_unique.sql` | SKU and lens/frame type and colour names unique per store (not globally), per-store settings key (global key kept until 032), paged `referenced_image_paths` so the photo sweep never lists a live photo, staff limit counts active staff and is checked when switching staff on. Ship SQL first, then `create-user` and the web client (see `RELEASE_031.md`) |
 | 032 | `032_actor_core.sql` | Permission checks stay inside a store, store-scoped internals for the register, `tender_key`, `_z_report`, payment/void/close actors must be staff rows, `sale_payments.store_id` NOT NULL, global settings key dropped, weighted-cost fix. Paste after reloading every shop device on the 031 client (see `RELEASE_033.md`) |
 | 033 | `033_register.sql` | Offline register groundwork, shipped dark: `register_only` guard on 25 tables, store owner, register tables, owner phone actions, photo tickets, register storage rules, per-store register usernames. See `RELEASE_033.md` |
+| 034 | `034_register_ingest.sql` | Register replay, owner claim, sync, recovery and exports. [Release procedure](RELEASE_034.md) and [supervised pilot](PILOT.md). Check the actual project before applying. |
 
 > **Note on 000:** it is the original bootstrap the app shipped with. The live
 > project has drifted from it (e.g. Supabase Auth now owns passwords, not the

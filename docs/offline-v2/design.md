@@ -59,7 +59,7 @@ Rejected alternatives, unchanged from revision 1's analysis: row upserts (v1; re
 | Register (`lensy-register`) | `VITE_DATA_MODE=register` | The shop PC only | IndexedDB plus the sync worker |
 
 - `VITE_READ_ONLY` and the `lensy-phone` site are dropped (OE2). Read-only comes from the server (§2.8).
-- Phase 3b is built locally. A permanent custom domain is pending. Confirm one fixed domain before hosting (for example `register.<vendor-domain>`), never a `*.onrender.com` service name, so the IndexedDB origin never changes (H9). Install as a PWA with `registerType: 'prompt'`.
+- Use a single fixed HTTPS origin for each installed register (H9). A vendor-owned domain keeps the address portable across hosting providers. The first pilot uses a separate free Render static site at the owner's request. Confirm the assigned address before activation. Preserve that service and address for the life of the installation. A different hostname, even a custom alias on the same site, requires a supervised backup and move. Install as a PWA with `registerType: 'prompt'`.
 - An update is applied only between commits: it waits until the commit queue is idle and the sync Web Lock is free. Drafts and held ops never block an update; when an op is held, the sync panel says "Update available - may fix the held change".
 - Ported from v1: the build-flag check and misspelt-flag guard (`v1:web/src/lib/config.ts:16-54`, `v1:web/vite.config.ts:11-30`), the wrong-build guard and DB-open failure screen (`v1:web/src/main.tsx:50-107`), and the one-reload `vite:preloadError` guard, added to **both** builds. `VITE_CLOUD_URL` and `publicAppUrl` are dropped with the QR flow (§2.9).
 

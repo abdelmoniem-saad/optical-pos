@@ -3,9 +3,10 @@
 `web/supabase/034_register_ingest.sql` is the cloud side of the offline register:
 the shop PC sends its ordered operation log and `register_ingest` applies each
 operation through one writer per kind. It was built and reviewed in Phase 1b
-(2026-11-28) and is **not applied to production**: it is applied in Phase 4,
-under the next free migration number, after the end-to-end parity test is
-green (design section 4.4). This file lists what the PC code (Phases 2-4) and
+(2026-11-28). The Phase 4 release candidate includes the installation claim,
+has passed the end-to-end parity gate and has run on isolated staging.
+See [release state and verification](../../RELEASE_034.md) before changing a
+live project. This file lists what the PC code (Phases 2-4) and
 the `create-register` Edge Function must honour. The migration's header
 (parts 1-7) is the authoritative, line-level version; design sections 3 and
 4.4 are the spec.

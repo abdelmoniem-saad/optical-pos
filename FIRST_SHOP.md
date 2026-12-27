@@ -2,9 +2,20 @@
 
 [English](#english) · [العربية](#arabic) · [Full manual / الدليل الكامل](ONBOARDING.md)
 
+**ST💫R Optics** · [First-day checklist / قائمة أول يوم](PILOT.md)
+
+| Device / الجهاز | Address / الرابط |
+|---|---|
+| Owner's phone and your Platform login / موبايل المالك وحساب الإدارة عندك | [lensy-web.onrender.com](https://lensy-web.onrender.com/login) |
+| Shop PC after approval / كمبيوتر المحل بعد الموافقة | [star-optics.onrender.com](https://star-optics.onrender.com/) |
+
+Use **ST💫R Optics** in **Store name**. Use a separate login in English letters and digits. A holding page means setup is closed. Never use the TEST password or PIN for the real shop.
+
+اكتب **ST💫R Optics** في خانة **اسم المحل**. اختار اسم مستخدم منفصل بحروف إنجليزية وأرقام. لو ظهرت صفحة «جاري تجهيز برنامج الكاشير» يبقى التفعيل لسه مقفول. ما تستخدمش كلمة سر التجربة أو رقمها السرّي في المحل الحقيقي.
+
 ## English
 
-**Today you can practice on TEST. Keep real customer information out.** The live website still works online only. Before a real installation, wait for the [release checks](RELEASE_034.md) and the permanent register link. A TEST shop stays on TEST.
+**Practice on TEST with invented information.** Before a real installation, wait for the [release checks](RELEASE_034.md) and pilot approval. A TEST shop stays on TEST.
 
 You create the shop once on **your PC**. The owner checks sales on **their phone**. Everyone sells from **one shop PC**. You don’t need a new website or database for each shop.
 
@@ -100,7 +111,7 @@ Only after live approval, repeat steps 2–5 with real details. Supervise the fi
 
 ## العربية
 
-**حاليًا تقدر تتدرّب على نسخة TEST ببيانات وهمية فقط.** الموقع الحالي يعمل بالإنترنت فقط. قبل تركيب الكاشير لمحل حقيقي، انتظر [اكتمال تجهيز النسخة الفعلية](RELEASE_034.md) والحصول على رابط الكاشير الدائم. المحل التجريبي يظل في بيئة التجربة.
+**اتدرّب على نسخة TEST ببيانات وهمية فقط.** قبل تركيب الكاشير لمحل حقيقي انتظر [اكتمال تجهيز النسخة الفعلية](RELEASE_034.md) والموافقة على أول تشغيل. المحل التجريبي يظل في بيئة التجربة.
 
 أنت تنشئ المحل مرة واحدة من **جهازك**. صاحب المحل يتابع المبيعات من **موبايله**. البيع يتم من **كمبيوتر واحد في المحل**. لا تحتاج لإنشاء موقع أو قاعدة بيانات لكل محل.
 
