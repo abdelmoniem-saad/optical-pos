@@ -330,6 +330,14 @@ describe('read-only shell', () => {
     expect(container.textContent).toContain('vendor controls')
     expect(new Set(navLabels())).toEqual(new Set(['Platform']))
     expect(container.querySelector('header input')).toBeNull()
+    expect(container.querySelector('header bdi')).toBeNull()
+  })
+
+  it.each([ADMIN, READ_ONLY_OWNER])('identifies the shop on the phone before and after register setup', async perms => {
+    const name = 'نظارات النور · Branch 2'
+    m.rpcData.my_license_state = { state: 'active', plan: 'standard', store_name: name }
+    await renderShell(perms)
+    expect(container.querySelector('header bdi')?.textContent).toBe(name)
   })
 
   it('preserves both sets of tabs for a platform user linked to a shop', async () => {

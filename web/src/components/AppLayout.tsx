@@ -186,7 +186,16 @@ function AppShell() {
           </div>
         )}
         <header className="flex items-center gap-3 border-b border-line/40 bg-white px-4 py-2.5">
-          {!platformOnly && <GlobalSearch />}
+          {!platformOnly && (
+            <div className="min-w-0 flex-1">
+              {cloud && license.data?.store_name && (
+                <bdi className="mb-1 block break-words text-sm font-semibold text-brand-dark">
+                  {license.data.store_name}
+                </bdi>
+              )}
+              <GlobalSearch />
+            </div>
+          )}
           <button
             onClick={() => setCalcOpen(true)}
             className="ms-auto rounded-lg border border-line px-3 py-2 text-sm text-muted hover:bg-surface"

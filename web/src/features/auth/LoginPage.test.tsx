@@ -19,6 +19,8 @@ it('reads autofilled credentials exactly and explains the register PIN on a reje
   try {
     act(() => root.render(<MemoryRouter><LanguageProvider><LoginPage/></LanguageProvider></MemoryRouter>))
     expect(el.textContent).toContain('Show test login')
+    expect(el.textContent).toContain('original test shop only')
+    expect(el.textContent).toContain('online password created for that shop')
     el.querySelector<HTMLInputElement>('[name=username]')!.value = ' owner '
     const password = el.querySelector<HTMLInputElement>('[name=password]')!
     password.value = ' example only '

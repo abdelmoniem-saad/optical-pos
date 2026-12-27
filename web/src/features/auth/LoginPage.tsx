@@ -54,7 +54,7 @@ export function LoginPage() {
           </div>
           <h1 dir="ltr" className="text-xl font-semibold text-brand-dark">LensyPOS{staging && ' · Phone TEST'}</h1>
           <p className="mt-1 text-sm text-muted">{t(staging
-            ? 'Use the test owner login from the setup PC.'
+            ? 'New test shop? Use the username and online password created for that shop.'
             : 'Sign in to continue')}</p>
         </div>
 
@@ -88,7 +88,7 @@ export function LoginPage() {
             className="w-full rounded-lg border border-line px-3 py-2.5 outline-none focus:border-brand"
           />
           <p id="web-password-hint" className="mt-2 text-sm text-muted">
-            {staging && <>{t('On the setup PC, open')} <bdi dir="ltr" className="font-semibold">2 - Show test login</bdi>. </>}
+            {staging && <>{t('For the original test shop only, open')} <bdi dir="ltr" className="font-semibold">2 - Show test login</bdi>. </>}
             {t('Your PIN only unlocks the register.')}
           </p>
         </div>

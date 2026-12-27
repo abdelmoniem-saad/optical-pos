@@ -229,8 +229,9 @@ export const ar: Record<string, string> = {
   'Online password': 'كلمة مرور الموقع',
   'Show password': 'إظهار كلمة المرور',
   'Hide password': 'إخفاء كلمة المرور',
-  'Use the test owner login from the setup PC.': 'استخدم بيانات دخول مالك المتجر التجريبي من جهاز الإعداد.',
-  'On the setup PC, open': 'على جهاز الإعداد، افتح',
+  'New test shop? Use the username and online password created for that shop.':
+    'متجر تجريبي جديد؟ استخدم اسم المستخدم وكلمة مرور الموقع اللذين اخترتهما لهذا المتجر.',
+  'For the original test shop only, open': 'للمتجر التجريبي الأول فقط، افتح',
   'Your PIN only unlocks the register.': 'الرقم السري يفتح جهاز الكاشير فقط.',
   'Keep the owner’s online password for the phone and recovery.': 'احتفظ بكلمة مرور المالك على الموقع للدخول من الهاتف واستعادة البيانات.',
   'Check the username and online password. A register PIN only unlocks the shop PC.':
