@@ -2,11 +2,12 @@
 
 Read this first if you are picking the project up with no history. It says what
 is live, what is waiting, what comes next and how to work in this repository
-without tripping over its quirks. Last updated 2026-12-26 (Phase 4 first-shop rehearsal).
+without tripping over its quirks. Last updated 2026-12-27 (receipt release, private TEST photos and installed update).
 
 For setup, operating instructions, deletion and offboarding, start with
 [the shop owner's guide](ONBOARDING.md). The short [staff reference](web/OFFLINE.md)
-also has Arabic reminders.
+also has Arabic reminders. Use the [Phase 4 release checklist](RELEASE_034.md)
+for the current environment split, read-only checks and pilot gates.
 
 ## 1. What the project is
 
@@ -263,8 +264,8 @@ user and Chrome profile. Unanswered items keep the defaults in brackets.
   has migrations 000 through the Phase 4 version of 034, `create-user`,
   `create-register`, and `register-photo-drop`. The repository's default
   Supabase project is production. Always target staging explicitly for QA.
-  Use synthetic data only. The prescriptions bucket is public for reads by
-  URL. Staging still allows public sign-ups. Disable them before wider testing.
+  Use synthetic data only. The original public bucket and signup settings
+  were changed after the authenticated viewer deployed. See the update below.
 - The owner's separate test shop was empty and unclaimed after the drill.
   Use the private test login on the setup PC. Never put credentials in Git,
   screenshots or logs. Do not use production accounts or the production teststore.
@@ -387,6 +388,44 @@ Mocked UI tests cover the decision and failure paths.
   The installed test shop is separate and stayed in register mode. This
   run did not test the physical printer, camera or Windows folder prompts.
 
+### Receipt release and installed update · 2026-12-27
+
+- Printing a synthetic Arabic A4 sheet with different eye values exposed
+  reversed measurements beneath the shop and lab headings. OD belongs to
+  RIGHT and OS to LEFT. Checkout data and stored exams were unchanged.
+  [PR #9](https://github.com/abdelmoniem-saad/optical-pos/pull/9) merged
+  into main as `246dbc1`. The two-file fix passed 366 tests, the web
+  build and CI. Production is still the online website on schema 033.
+  Preserve the fix when reconciling branches. The staging equivalent is
+  `918be1f`. All three hosted receipt bundles were checked.
+- Both Render TEST sites deployed `8c21abb`. The web viewer downloads
+  through authenticated Storage, uses temporary browser URLs and discards
+  them on account or path changes. Register images come from IndexedDB.
+  The staging prescriptions bucket is private and public signup is off.
+  The owner opened both existing images. Another test shop and unauthenticated
+  public URLs were denied. Platform and both shop accounts could sign in.
+  In Zen an older cached client initially retained public links. Ctrl+Shift+R
+  loaded the new viewer and both previews survived a normal reload.
+  Production photo access was not changed.
+- On the installed PC, the pre-update sync panel showed zero pending
+  photos, set-aside images, skips, parked edits and flags. A fresh manual
+  download was restored offline in a disposable database and copied to
+  the local Test backups folder. Receipt, payment totals and thumbnails
+  matched. A restore had no register credential. The full-size originals
+  were checked separately. This was a manual download and copy, not a test
+  of Chrome's permission to write to an external folder after reboot.
+- Applied the update through the TEST app, closed it and relaunched it
+  from the same shortcut. The original shop reopened, the unlocked status
+  showed synced with no storage warning, and the server reported one
+  invoice, zero pending changes, no hold and no alert.
+- Staging validation passed 523 unit tests, two cloud tests, both builds,
+  the Chrome phone and register tests, and 1,058 pgTAP assertions in a
+  disposable local database. All 110 hosted precache files matched local
+  output. Separate Chrome recovery restored 20,001 invoices and 20,002
+  payments after a browser restart. The [release checks](RELEASE_034.md#3-read-only-checks)
+  were run read-only on both synthetic shops. The empty selection returned
+  zero rows. The live receipt CI did not exercise the Phase 4 migration.
+
 ### Remaining Phase 4 work
 
 1. Continue the [test shop walkthrough](web/OFFLINE.md#test-shop-walkthrough)
@@ -395,7 +434,10 @@ Mocked UI tests cover the decision and failure paths.
    Repeat recovery with a user-selected folder and the installed app.
    The automated test uses Chrome's private test filesystem, which does
    not exercise permission prompts for an external folder.
-2. Before shop cutover, review design sections 3, 4, 6 and 8, resolve the
+2. Repeat a full new-shop setup and a real phone QR upload with the final
+   signup and private Storage settings. The original creation rehearsal
+   preceded these changes. Do not replace the installed test register.
+3. Before shop cutover, review design sections 3, 4, 6 and 8, resolve the
    security and release checks, and choose a permanent custom HTTPS domain
    for the register. Coordinate the migration, CI fingerprint, Edge deployment
    and production hosting separately. Keep the existing phone site.

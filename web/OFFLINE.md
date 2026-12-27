@@ -8,9 +8,10 @@ support have rehearsed setup and recovery on a separate test shop.
 
 ## Test shop walkthrough
 
-Use invented names and a photo of a blank sheet. The test sites are public
-and anyone with a stored photo's URL can view it. Keep your actual shop
-password, orders and customer details out of this exercise.
+Use invented names and a photo of a blank sheet. The TEST websites are
+publicly reachable. Viewing saved photos now requires authorized sign-in
+and public signup is off. Keep actual passwords, orders and customer
+details out of this exercise.
 
 1. In a dedicated Google Chrome profile on Windows, open
    [Register TEST](https://lensy-register-test.onrender.com/). Check for
@@ -27,7 +28,8 @@ password, orders and customer details out of this exercise.
    **Attach** on the PC.
 4. Disconnect the PC, complete the test sale, close and reopen the installed
    app, then unlock with the PIN.
-   Verify the receipt and download a backup. Reconnect and watch the register
+   Verify [both eye headings on the shop and lab copies](../ONBOARDING.md#check-a-printed-prescription)
+   and download a backup. Reconnect and watch the register
    sync automatically. Check for **✓ Synced** and no waiting photos.
    Compare the single receipt, payments, balance and photo on the phone.
 5. Keep the original Chrome profile intact. Use the recovery instructions
@@ -123,6 +125,11 @@ PC and contact support. Reserve **Revoke register** for loss or theft.
    delivery. If needed, request a new code. Without internet use the normal
    attachment button on the PC. A photo waiting for confirmation is a draft
    and does not appear in a backup.
+
+If an image is missing, wait for the PC's photo queue and retry while
+signed in to the correct shop. Reload the phone website. In Zen on Windows
+use Ctrl+Shift+R if the page still uses an old version. Never clear the
+installed register's site data.
 
 ## Recovery
 

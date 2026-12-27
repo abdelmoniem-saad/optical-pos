@@ -2,7 +2,7 @@
 
 Use this guide to set up a shop, train the cashier, manage access and close a shop safely. The English button names match the app. Arabic names appear alongside the main controls. On a phone, swipe sideways along the bottom menu to see more tabs.
 
-> **Today, use invented data on TEST only.** Keep trading on the [existing website](https://lensy-web.onrender.com/). The offline register and the new first-owner option are on the test sites. There is no approved live register address yet. Anyone with a staging photo URL can read that photo. Photograph a blank sheet and use made-up names, numbers and amounts.
+> **Use invented data on TEST only.** The offline register and first-owner option are on the test sites. TEST photos now require an authorized login to view. Public signup is off. Keep using blank sheets and made-up names, numbers and amounts. The [existing website](https://lensy-web.onrender.com/) has the receipt correction. The photo privacy change is still limited to TEST. There is no approved live register address yet.
 
 **Already have the test register installed?** Start with [Check the current shop](#check-the-current-shop). If you see the shop name and a list of people, setup has already happened. Keep that profile.
 
@@ -14,9 +14,9 @@ Use this guide to set up a shop, train the cashier, manage access and close a sh
 4. Together you set up backups, receipt details, products and employee permissions.
 5. Rehearse a sale with the internet disconnected. Confirm the printed receipt, the phone copy after reconnection and a recoverable backup before handover.
 
-**What has been checked on TEST** — The installed register retained an order after reopening and the website in Zen showed the synced invoice and payments. In a separate rehearsal, the Platform form created a shop and its first owner on the test server. An isolated register completed staff setup, an offline sale, a shift close, backup restore and sync. Phone History showed the same invoice before and after returning that shop to online mode.
+**What has been checked on TEST** — The installed register reopened in the right shop after an update. The website in Zen showed the synced invoice, payments and both private photos. A fresh backup restored in isolation and matched the receipt and both thumbnails. In a separate rehearsal, the Platform form created a shop and its first owner. An isolated register completed staff setup, an offline sale, a shift close, backup restore and sync. Phone History showed the same invoice before and after returning that shop to online mode. That rehearsal came before the changes to photo access and public signup.
 
-**Still needed before handover** — On the actual equipment, check the phone camera, receipt printer, offline sale and restart, then check storage protection, backup folder access after restarting Windows and recovery from a real backup file. See the [handover checklist](#handover-checklist). Keep real customer data off TEST.
+**Still needed before handover** — On the actual equipment, check the phone camera, receipt printer, offline sale and restart, then check storage protection, backup folder access after restarting Windows and recovery from a real backup file. See the [handover checklist](#handover-checklist). Support can use the [release checklist](RELEASE_034.md) to prepare the live services. Keep real customer data off TEST.
 
 | I want to… | Go to |
 |---|---|
@@ -29,6 +29,8 @@ Use this guide to set up a shop, train the cashier, manage access and close a sh
 | Set up the shop PC | [Install and activate](#install-and-activate) |
 | Give an employee access | [Staff and PINs](#staff-and-pins) |
 | Test an order, camera, printer or internet outage | [First sale rehearsal](#first-sale-rehearsal) |
+| Test the printer and check eye values | [Check a printed prescription](#check-a-printed-prescription) |
+| Finish the equipment checks | [Check after a Windows restart](#check-after-a-windows-restart) |
 | Finish the day or find the backup | [Shifts and backups](#shifts-and-backups) |
 | Fix a mistake or remove something | [Corrections and deletion](#corrections-and-deletion) |
 | Change PC, change address or recover data | [Recovery and moves](#recovery-and-moves) |
@@ -143,6 +145,22 @@ After activation, manage staff in the **installed register**. Ordinary employees
 | Employee returns | On the PC check the position and rights, select **Active**, confirm and reset the PIN privately. Use the original employee record. |
 | Change the business owner | Arrange a planned transfer with the platform administrator. Back up and sync first. Changing a designated owner can disconnect the register. Changing a contact name alone leaves ownership unchanged. |
 
+## Check a printed prescription
+
+1. Before using a newly updated site, finish any open order and check that changes have synced. Close the old browser tabs or register windows, then reopen while online. Refresh again if an old version is still showing. Keep site data intact.
+2. Test with **fictional data**. Enter different values for right and left. On the setup PC a ready-made layout sample is in **Test Register → 6 - A4 printer test.pdf**. Print the sample first, then print a new test order from the app to check the actual installed version.
+3. Choose **A4**, **Portrait**, **100%** or **Actual size**. Turn off browser headers and footers. One order occupies the top half. Two batched orders share the sheet. The customer gets the top-right copy with the amounts, the shop keeps the top-left copy with the prescription, and the lab gets the strip underneath.
+4. On both the shop and lab copies, compare each value under its heading against the original input. Check the signs as well as the digits. On the sample, **TEST-001** should read as follows.
+
+| Input | Heading on both copies | SPH | CYL | AXIS |
+|---|---|---:|---:|---:|
+| R (OD) | RIGHT | -1.25 | -0.50 | 170 |
+| L (OS) | LEFT | +0.75 | -0.25 | 85 |
+
+5. Check both edges, the cut line, the invoice number and the final lab row. The first customer copy shows 100 due, 40 paid and 60 left. If anything is missing or reversed, stop using that printout. Check the original prescription, the version and the printer setup. **Never swap the saved measurements to compensate for a print problem.**
+
+Earlier shop and lab printouts could show the two eyes under opposite headings. Review any existing slips against the original before use. A software update cannot change a paper slip or PDF already issued.
+
 ## First sale rehearsal
 
 Do this on TEST before a real rollout. Have the PC, a phone, a blank sheet of paper and the intended printer available.
@@ -152,10 +170,20 @@ Do this on TEST before a real rollout. Have the PC, a phone, a blank sheet of pa
 3. While both devices are online, select **Phone QR / رمز الهاتف** beside **Prescription** or **Frame photo**. Open the phone camera, scan the code, open the page, take or choose a harmless image and press **Send photo**. No login is needed for this one-use page. The code is valid for one photo for 15 minutes. Keep it private.
 4. On the PC check the preview and choose **Attach**. Use **Discard and retake** if incorrect. Use a fresh code for the other slot. A preview alone is not a saved order. If offline, attach a file on the PC instead.
 5. Disconnect **only the test PC** from the internet. Enter a partial test payment, check the balance, then press **Finish Checkout / إنهاء الطلب** once. For a total of 100 and a payment of 40 the balance should be 60. Record the receipt number.
-6. Press **Print** and verify the shop details, totals, customer copy and lab information. Check the preview before printing. Close and reopen the register while offline, unlock with the PIN and find the invoice under **History**. Confirm a single invoice, a single payment, the correct balance and stock of 4. Download a backup while still offline.
+6. Press **Print** and [check both eye headings](#check-a-printed-prescription), the shop details, totals, customer copy and lab information. Check the preview before printing. Close and reopen the register while offline, unlock with the PIN and find the invoice under **History**. Confirm a single invoice, a single payment, the correct balance and stock of 4. Download a backup while still offline.
 7. Reconnect the PC. Keep the app open. A small queue normally starts syncing within 90 seconds. Reopening, signing in or reconnecting can send sooner. For an immediate attempt use **Saved on this PC → Sync now / مزامنة الآن**. Retry delays may apply.
 8. Wait for **✓ Synced / تمت المزامنة**. A count of two can mean a product change and one sale. Photos have their own counter. Resolve any held, refused, skipped or set-aside entries. **Last sync** records confirmed changes. **Last contact** can be a check-in with no sale.
 9. On the phone open **History**, refresh and search the invoice. Check the same amount, payment, balance and photos. A second copy or missing amount means stop and investigate. Never ring up the sale again to force it to appear.
+
+## Check after a Windows restart
+
+Plan this when nobody is selling and it is safe to restart the PC. Do it on the intended equipment before handing over a register.
+
+1. Finish the [first sale rehearsal](#first-sale-rehearsal). Keep the invoice number. Check **✓ Synced**, the photo counter and the owner's phone. Finish or cancel any open drafts. Make a manual backup and check **Downloads**. The manual download goes there even when the app has a folder for automatic shift backups.
+2. Check **Settings → Shift backups** for the chosen folder. Record the last file's date and time. Save your other work, close the app and restart Windows.
+3. Use the same Windows account and the installed shortcut. Verify the shop name, PIN unlock, storage protection and last invoice. If you see setup, stop. If Chrome warns about storage, keep the backup and use **Protect storage** while online.
+4. At the next planned test shift close, check the actual destination and timestamp of the **new** automatic backup in File Explorer. Check **Downloads** too. If Chrome lost folder access, reselect the folder under **Shift backups** and allow access. Keep the downloaded file. Never close the same shift twice to retry a backup.
+5. Copy the newest file to separate protected storage. Rehearse [offline restore in a spare profile](#recovery-and-moves). Compare the last receipt and its payments. Expect thumbnails for synced photos and check the originals on the signed-in phone. Stop before reconnecting the spare.
 
 ## Shifts and backups
 
@@ -269,6 +297,7 @@ There is **no supported Delete store or Reset shop button** in this build. For r
 | Missing tab or disabled button | Confirm the device and account. Swipe the phone's bottom bar. The phone is read-only for trading. On the register check position, View permission, Active status and licence. |
 | A first shop was partly created | Record the displayed store ID and error. Check the existing record on **Platform**. Ask support to complete that shop. Do not resubmit the whole form. |
 | Backup folder is empty | Check **Downloads**, then **Settings → Shift backups**. Choose the folder again if permission expired. Make a fresh manual backup. |
+| Photos are blank or show **Photo unavailable / الصورة غير متاحة** | Confirm the register has finished photo uploads. On Phone TEST sign in as the owner of that shop, open **History** online and press **Retry**. Close and reopen the phone site. In Zen on Windows press **Ctrl+Shift+R** if the old site persists. Never clear register storage. A restored register can lack an older thumbnail. Check its full image on the owner's phone. |
 
 **When asking for help** include TEST or live, the affected screen, approximate time, invoice number if needed, last successful sync and the displayed error code. Keep PINs, passwords, full backups, QR tickets, customer details and prescriptions out of messages.
 
