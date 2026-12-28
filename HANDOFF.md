@@ -2,15 +2,15 @@
 
 Read this first if you are picking the project up with no history. It says what
 is live, what is waiting, what comes next and how to work in this repository
-without tripping over its quirks. Last updated 2026-12-27 (production release candidate).
+without tripping over its quirks. Last updated 2026-12-28 after production deployment.
 
 **Read this before the historical phase notes.** [PR #10](https://github.com/abdelmoniem-saad/optical-pos/pull/10)
 reconciles current main with the Phase 4 claim and the receipt fix. PostgreSQL
-16 CI and the web job passed on `8f5e609`. Verify the final merge and live
+16 CI and the web job passed on `6b8e363` and merged main `52687ff`. Both live websites serve that release. Verify
 status using [RELEASE_034.md](RELEASE_034.md). Do not merge the earlier draft
 of 034 or reapply the SQL if the server already reports 34.
 
-The reserved PC origin is [ST💫R Optics](https://star-optics.onrender.com).
+The production PC origin is [ST💫R Optics](https://star-optics.onrender.com).
 The existing web origin stays separate. A holding page is a stop signal.
 See the [first-day checklist](PILOT.md). No change to web hosting, server
 schema or register hosting by itself approves shop activation.
@@ -29,9 +29,9 @@ LensyPOS is a point-of-sale system for one optical shop (one store, one shop PC,
 the owner's phone), built so it can host more stores later.
 
 - `web/` - the app: React 19 + Vite + TanStack Query 5, talking to Supabase.
-- `web/supabase/NNN_*.sql` - numbered database migrations (000 to 033, all applied in production). Each is
-  pasted by hand into the Supabase SQL Editor, in order; each is one
-  transaction, safe to paste twice, and records its own number
+- `web/supabase/NNN_*.sql` - numbered database migrations through 034, applied in production. Each is
+  applied in order after checking the target and current schema. Each is one
+  transaction and records its own number
   (`record_schema_version(N, ...)`).
 - `web/supabase/tests/*_test.sql` - pgTAP gates. CI applies every migration to an
   empty database, then runs every gate.
@@ -51,9 +51,9 @@ the owner's phone), built so it can host more stores later.
 | 030 | Money fixes, offline checkout queue, security hardening (PR #3) | Live (applied 2026-11-27) |
 | 031 | Per-store names, safe photo sweep, active staff seats (PR #4) | Live (applied 2026-11-27, `create-user` deployed) |
 | 032 + 033 | Offline register groundwork, shipped dark; read-only phone client (PR #5) | Live (applied 2026-11-28, `create-user` deployed, merged as 1499640) |
-| 034 | Register ingest and Phase 4 claim | **Applied to isolated staging only.** Production and main are still on 033. Draft PR #7 predates the Phase 4 additions. Contracts in `docs/offline-v2/034-contract.md` |
+| 034 | Register ingest and Phase 4 claim | **Live** on 2026-12-28 via PR #10 and the verified migration. Draft PR #7 is superseded. |
 
-Production database version today: **33**. No store is register-only; the shop works online as before.
+Production database version at release: **34**. Private image bucket, signup off, all three functions deployed. No store is register-only. No real shop was created or claimed. The seven-day wait ends 2027-01-04 at 00:14 UTC, rounded up. The remaining gates are in [PILOT.md](PILOT.md).
 
 **Store owner.** Main Store (`d2fa0efc-5aab-445d-8888-ac68f8088928`) has two admin logins (`admin`, `d`), so 033's backfill left `owner_uid` empty. The owner chose `admin` (`c6abb73f-3f73-4aef-8bbe-b07bc88ab268`); the vendor set it with `set_store_owner` on 2026-11-28 (command in `RELEASE_033.md`, run as the `superadmin` platform account) and the owner confirmed `owner_uid` reads it. Re-check with `select id, name, owner_uid from public.stores;` before Phase 4 setup. Production `teststore` has no owner. Run drills only on the isolated project described below. Staff row `o` has no login (cannot sign in): recreate or switch off.
 
@@ -61,8 +61,8 @@ Production database version today: **33**. No store is register-only; the shop w
 
 The owner wants the shop PC to work fully without internet, forever, and sync
 to the cloud when it can so the owner's phone shows the latest data with a
-"last synced" status. Today (main) only a NEW sale is queued during an outage;
-everything else needs internet.
+"last synced" status. The cloud website still queues only new sales offline.
+The separate installed register uses the local database and synchronizes its queue.
 
 The whole plan is `docs/offline-v2/design.md` (revision 3). Key sections:
 
@@ -88,12 +88,12 @@ Other background in `docs/offline-v2/`: `critique.md` (review of revision 1) and
 | 0 | Money fixes (030) | - | Live |
 | 0b | 031 | - | Live |
 | 1a | 032 + 033 + read-only phone client + create-user 409 | - | Live (PR #5) |
-| 1b | 034 `register_ingest` (23 writers, undo log, revert, export) - written and tested, kept on its branch, applied only in Phase 4 | - | Built (draft PR #7) |
-| 3a | Cloud half of the data seam | 6-9 | Built locally on `codex/offline-v2-phase3a`, pending review and release |
-| 2 | PC database and rules (`lib/register/*`) | 12-16 | Built and tested locally on `codex/offline-v2-phase2` |
-| 3b | Register shell, PIN lock screen, local backend | 12-18 | Built on `codex/offline-v2-phase3b` and hosted on staging. |
-| 4 | Sync, setup, backup/restore, phone status, QR photo drop, parity test, then 034 applied | 15-21 | **In progress.** Chrome TEST activated. Verified one sale, both photos, storage protection after relaunch and an isolated restore. Physical phone and offline checks remain. |
-| - | Dry run on a test store, cutover, 2-week pilot | - | |
+| 1b | 034 register ingestion and exports | - | Live in PR #10 |
+| 3a | Cloud backend | 6-9 | Live in PR #10 |
+| 2 | PC database and rules | 12-16 | Live in register build |
+| 3b | Register shell, PIN lock screen, local backend | 12-18 | Live in register build |
+| 4 | Sync, setup, recovery, phone status, QR uploads | 15-21 | Deployed. Production rehearsal and actual hardware checks pending. |
+| - | Dry run on a test store, cutover, 2-week pilot | - | Pending. Never claim the owner's shop on the development PC. |
 | 5 | Thumbnails, paging, docs | 2-5 | |
 
 ### Owner decisions (design section 9)
@@ -550,7 +550,7 @@ npm run test:db:local     # recreates database "lensy", applies 000-NNN, runs ev
    when the client needs the new schema.
 4. `RELEASE_NNN.md` (order of SQL / Edge Function / merge, prechecks, checks),
    a step in `web/supabase/SETUP.md`, a row in `README.md`'s migration table.
-5. **Schema fingerprint:** `pg_dump` is not available locally. Open the PR; CI's
+5. **Schema fingerprint:** CI is authoritative. If the schema changed, CI's
    "Schema drift - fingerprint" step fails and prints the new hash; write it to
    `web/supabase/schema.fingerprint`, note it in the RELEASE file, push.
 6. The SQL must be applied to production BEFORE the PR is merged when the client

@@ -2,6 +2,12 @@
 
 **Release 034 — no automatic shop activation.** For the visit, use [the bilingual setup guide](FIRST_SHOP.md), [pilot record](PILOT.md) and [full manual](ONBOARDING.md). Check current deployment status before changing anything.
 
+**Deployed 2026-12-28.** [PR #10](https://github.com/abdelmoniem-saad/optical-pos/pull/10) merged as `52687ff`. The PR and main CI jobs passed. The production database has one 034 stamp. The three functions are active with the JWT settings below. The claim is service-only and the sync grants passed. The 105 assets and both workers matched the reviewed builds after accounting for lossless PNG compression and cache entry order. Signed-in History loaded after deployment. Private image reads worked and six anonymous requests for previously available files were denied.
+
+The database archive and object report are stored privately under `%LOCALAPPDATA%\LensyPOS\Release\before-034-20261227` on the setup PC. The archive was read and indexed. The restore rehearsal used separate disposable databases. Three available photos matched Storage checksums. Seven older test objects were already unavailable, including four with database references. The operator accepted this exception. All ten metadata entries remain. Keep the backup private and preserve the old paths.
+
+No shop was switched. Use the live project's recorded time plus seven days. The first possible supervised activation is **2027-01-04 at 00:14 UTC** rounded up, subject to the rehearsal and hardware checks. The development PC stays separate.
+
 | Environment | Current scope |
 |---|---|
 | [Live website](https://lensy-web.onrender.com/) | Online checkout. The cloud client can run on 033 while 034 rolls out. Existing shops stay online until a deliberate claim. [PR #9](https://github.com/abdelmoniem-saad/optical-pos/pull/9) corrected both printed eye groups. |
@@ -13,9 +19,9 @@ Verified all 110 precached files against the local builds. A fresh staging shop 
 ## 1. Before a production change
 
 - [x] Reserve a separate HTTPS origin for the register. The pilot owner chose the Render address. Preserve the service and its hostname. Changing the origin requires a verified backup and transfer.
-- [ ] Start from current main. Keep the eye correction and its test when reconciling branches. Review and release the cloud backend changes first. Verify existing checkout recovery, History cashier joins, login routing and signed-in photo viewing. Preserve existing web checkout storage and cache keys.
-- [ ] Review the [Phase 4 SQL](web/supabase/034_register_ingest.sql) and [contract](docs/offline-v2/034-contract.md) together. The early draft of 034 lacks the installation claim. Check the next free migration number, its stamp, client minimum versions and tests together. Run the [repository gates](HANDOFF.md#tests-all-must-be-green-before-a-pr) including PostgreSQL 16 CI and the schema fingerprint on the exact release candidate. A green receipt PR only covers schema 033.
-- [ ] Agree a release window. Verify the selected Supabase project and both Render services. Back up the database and Storage objects separately and check restore access. Stop if the target, rollback build or recovery contact is uncertain.
+- [x] Start from current main. Keep the eye correction and its test when reconciling branches. Review and release the cloud backend changes first. Verify existing checkout recovery, History cashier joins, login routing and signed-in photo viewing. Preserve existing web checkout storage and cache keys.
+- [x] Review the [Phase 4 SQL](web/supabase/034_register_ingest.sql) and [contract](docs/offline-v2/034-contract.md) together. The early draft of 034 lacks the installation claim. Check the next free migration number, its stamp, client minimum versions and tests together. Run the [repository gates](HANDOFF.md#tests-all-must-be-green-before-a-pr) including PostgreSQL 16 CI and the schema fingerprint on the exact release candidate. A green receipt PR only covers schema 033.
+- [x] Confirm the project and both services, the authorized release window, the backup and the accepted missing-file exception. Keep earlier compatible builds and recheck support contacts before the visit.
 
 ## 2. Server and hosting sequence
 

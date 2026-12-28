@@ -1,11 +1,23 @@
 # ST💫R Optics | First day • أول يوم
 
-**Wait for release approval.** A page saying “The register is being prepared” means stop. Keep selling the current way. Never put a real customer on TEST.
+**Server release complete · Shop activation pending.** The seven-day observation ends **4 January 2027 at 02:14 Cairo time** (rounded up). Arrange the visit during opening hours after the checks below pass. Use [Platform](https://lensy-web.onrender.com/platform), [the owner's phone](https://lensy-web.onrender.com/login) and [the shop PC](https://star-optics.onrender.com/) for their separate tasks.
 
-**استنّى تأكيد التشغيل.** لو لقيت «جاري تجهيز برنامج الكاشير» توقّف وكمّل البيع بالطريقة الحالية. ما تدخلش بيانات زبون حقيقي على TEST.
+**تحديث السيرفر تمّ ولسه المحل ما اتفعّلش.** فترة المتابعة بتخلص **٤ يناير ٢٠٢٧ الساعة ٢:١٤ صباحًا بتوقيت القاهرة**. اختار وقت مناسب أثناء العمل بعد نجاح الفحوصات. [المنصة على جهازك](https://lensy-web.onrender.com/platform) و[موبايل المالك](https://lensy-web.onrender.com/login) و[كمبيوتر المحل](https://star-optics.onrender.com/) لكل واحد منهم استخدام مختلف.
 
 Use a private copy outside Git for the visit. Leave passwords, PINs, personal details and photos out.<br>
 احتفظ بنسخة خاصة خارج Git للزيارة. ما تكتبش فيها كلمات السر أو الأرقام السرية أو بيانات العملاء أو الصور.
+
+## Rehearse once before the visit | جرّب مرة قبل الزيارة
+
+1. Use your production Platform account to create a **separate fictional shop** with a unique owner and standard plan. Give it a clear rehearsal name. Follow [FIRST_SHOP steps 2–6](FIRST_SHOP.md#english) with the live links above and a spare Chrome profile. Never select the real shop for practice. Keep the owner’s future Chrome profile empty.
+2. Repeat the example sale with invented data. Check one receipt, **100 total, 40 paid, 60 due**, stock **5 → 4**, two photos, offline restart, sync and a private phone view. Confirm another shop cannot open the images and web checkout is blocked for the rehearsal shop. Test recovery on a second offline profile. Keep that spare offline.
+3. Record the result and review all exceptions before the real installation. For the fictional shop only, follow the [return instructions](ONBOARDING.md#recovery-and-moves). Do not delete or rename an existing shop to reuse it.
+
+١. من حساب المنصة الفعلية اعمل **محل وهمي منفصل** باسم واضح للتجربة ومالك مختلف وخطة قياسية. اتبع [الخطوات ٢–٦](FIRST_SHOP.md#arabic) بالروابط الفعلية فوق وملف كروم منفصل. ما تختارش المحل الحقيقي للتجربة. سيب ملف كروم بتاع المالك فاضي لحد التركيب.
+
+٢. جرّب بمعلومات وهمية. راجع فاتورة واحدة، **١٠٠ إجمالي و٤٠ مدفوع و٦٠ باقي**، والمخزون من **٥ إلى ٤**. راجع الصورتين وإعادة التشغيل من غير نت والمزامنة وظهور البيع على موبايل المالك. اتأكد إن محل تاني مش شايف الصور وإن البيع من الموقع اتقفل للمحل الوهمي. جرّب الاسترجاع على ملف احتياطي يفضل مفصول عن النت.
+
+٣. دوّن النتيجة وراجع أي مشكلة قبل التركيب الحقيقي. اتبع [تعليمات الرجوع](ONBOARDING.md#recovery-and-moves) للمحل الوهمي بس. ما تمسحش محل قديم ولا تغيّر اسمه عشان تستخدمه من جديد.
 
 ## Before you travel | قبل الزيارة
 

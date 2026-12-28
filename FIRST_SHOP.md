@@ -4,10 +4,18 @@
 
 **ST💫R Optics** · [First-day checklist / قائمة أول يوم](PILOT.md)
 
+**The websites are live. The shop has not been activated.** The earliest supervised start is **Monday 4 January 2027 after 02:14 Cairo time** once the rehearsal and equipment checks pass. Use your PC for Platform. Install the real register only on the owner’s shop PC.
+
+**الموقعان شغّالان، لكن المحل لسه ما اتفعّلش.** أقرب موعد للتشغيل تحت إشرافك هو **الاثنين ٤ يناير ٢٠٢٧ بعد الساعة ٢:١٤ صباحًا بتوقيت القاهرة** بشرط نجاح التجربة وفحص الأجهزة. استخدم جهازك أنت لإدارة المنصة. ثبّت الكاشير الحقيقي على كمبيوتر المحل عند المالك فقط.
+
 | Device / الجهاز | Address / الرابط |
 |---|---|
 | Owner's phone and your Platform login / موبايل المالك وحساب الإدارة عندك | [lensy-web.onrender.com](https://lensy-web.onrender.com/login) |
 | Shop PC after approval / كمبيوتر المحل بعد الموافقة | [star-optics.onrender.com](https://star-optics.onrender.com/) |
+
+The [live Platform account](https://lensy-web.onrender.com/platform) already exists. Open a private window and use your production Platform login. If you see the sales screen, you signed in as a shop user. [Find your existing Platform account](ONBOARDING.md#first-platform-login) before continuing. No new Supabase project, Render site or Platform administrator is needed.
+
+حساب [إدارة المنصة الفعلية](https://lensy-web.onrender.com/platform) موجود بالفعل. افتح نافذة خاصة وادخل بحساب إدارة المنصة الفعلية. لو ظهرت شاشة البيع يبقى ده حساب محل. [اعرف مكان حساب المنصة](ONBOARDING.md#first-platform-login) قبل ما تكمّل. مش محتاج تعمل مشروع أو موقع أو حساب إدارة جديد.
 
 Use **ST💫R Optics** in **Store name**. Use a separate login in English letters and digits. A holding page means setup is closed. Never use the TEST password or PIN for the real shop.
 
@@ -60,7 +68,10 @@ You create the shop once on **your PC**. The owner checks sales on **their phone
 
 1. Connect the PC to the internet. Sign in to the Windows account the shop will use every day. Check the clock and connect the printer.
 2. In **Chrome** click the profile picture at the top right → **Add Chrome profile**. Name it after the shop and branch. Use a normal window in this new profile. [Chrome profile help](https://support.google.com/chrome/answer/2364824?hl=en)
-3. Open the **register link**. Click the install icon near the address, or use **⋮ → Cast, save, and share → Install page as app**. Confirm **Install**. Open the installed LensyPOS window. Pin its icon to the taskbar. [Chrome installation help](https://support.google.com/chrome/answer/9658361?hl=en)
+3. Open the **register link**. Click the install icon near the address, or use **⋮ → Cast, save, and share → Install page as app**. Confirm **Install**. On the shop PC look for **ST💫R Optics Register**. During TEST practice look for **LensyPOS Register TEST**. Open the installed window. Pin its icon to the taskbar. [Chrome installation help](https://support.google.com/chrome/answer/9658361?hl=en)
+
+   On a **new** PC, “Register setup required” and “This profile has no shop data” are expected. If this PC has sold before, stop and check the Chrome profile. Do not start a second setup.
+
 4. Click **Set up or restore → Action → Set up this shop**. The owner enters the same online username and password used on the phone.
 5. Confirm all previous checkouts are finished. Explain that sales will now happen on this PC, the phone will show sales read-only and staff will use PINs. Tick that warning and click **Continue**.
 6. **Pause here.** Compare the username and full **Shop ID** with step 2. If either differs, click **Cancel**. If both match, click **Continue**. This switches the shop to register mode. Accept the download and stay online.
@@ -156,7 +167,10 @@ Only after live approval, repeat steps 2–5 with real details. Supervise the fi
 
 1. وصّل الكمبيوتر بالإنترنت. ادخل بحساب ويندوز الذي سيستخدمه المحل كل يوم. تأكد من الوقت والتاريخ ووصّل الطابعة.
 2. افتح **Google Chrome**. اضغط على صورة الملف الشخصي بالأعلى ثم **إضافة ملف شخصي في Chrome**. سمّه باسم المحل والفرع. افتح نافذة عادية بهذا الملف. لا تستخدم التصفّح المتخفي. [شرح ملفات كروم](https://support.google.com/chrome/answer/2364824?hl=ar)
-3. افتح **رابط الكاشير**. اضغط علامة التثبيت بجوار العنوان. إذا لم تظهر، افتح قائمة **⋮** ثم قسم البث والحفظ والمشاركة، واختر **تثبيت الصفحة كتطبيق**. اضغط **تثبيت**. افتح التطبيق في نافذته الخاصة وثبّت أيقونته على شريط المهام. [شرح التثبيت في كروم](https://support.google.com/chrome/answer/9658361?hl=ar)
+3. افتح **رابط الكاشير**. اضغط علامة التثبيت بجوار العنوان. إذا لم تظهر، افتح قائمة **⋮** ثم قسم البث والحفظ والمشاركة، واختر **تثبيت الصفحة كتطبيق**. اضغط **تثبيت**. على جهاز المحل شوف اسم **ST💫R Optics Register**. في التدريب شوف **LensyPOS Register TEST**. افتح التطبيق في نافذته الخاصة وثبّت أيقونته على شريط المهام. [شرح التثبيت في كروم](https://support.google.com/chrome/answer/9658361?hl=ar)
+
+   في أول مرة على **جهاز جديد** طبيعي تشوف «يلزم إعداد جهاز الكاشير» و«لا توجد بيانات للمحل في هذا الملف». لو الجهاز اشتغل قبل كده، توقّف وراجع ملف كروم. ما تفعّلش من جديد.
+
 4. اضغط **الإعداد أو الاستعادة**. من **الإجراء** اختر **إعداد هذا المحل**. خلّي المالك يكتب نفس اسم المستخدم وكلمة مرور الموقع اللذين جرّبهما على الموبايل.
 5. تأكد أن جميع عمليات البيع السابقة انتهت. وضّح للمالك أن البيع سيكون على هذا الكمبيوتر، والمبيعات على الموبايل للعرض فقط، وكل موظف سيدخل برقمه السري. ضع علامة صح أمام التنبيه ثم اضغط **متابعة**.
 6. **توقّف لحظة.** طابق اسم المستخدم و**معرّف المتجر** كاملًا مع الخطوة ٢. لو فيه اختلاف، اضغط **إلغاء**. لو البيانات صحيحة، اضغط **متابعة**. الآن يتحوّل المحل إلى وضع الكاشير. وافق على تنزيل البيانات واترك الإنترنت متصلًا.

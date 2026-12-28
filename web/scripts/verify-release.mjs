@@ -4,6 +4,7 @@ import { loadEnv } from 'vite'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { brand, browserKey, phone, project, registerAddress, verifyBundle } from './release-settings.mjs'
+import { sameFile, sameWorker } from './compare-release.mjs'
 import assert from 'node:assert/strict'
 
 const [step] = process.argv.slice(2)
@@ -36,12 +37,12 @@ async function checkApp(site, origin) {
         'Missing static asset ' + file)
       if (released) {
         const local = readFileSync((origin ? 'dist-register/' : 'dist/') + file)
-        assert(local.equals(data), 'Deployed asset differs from the reviewed build ' + file)
+        assert(sameFile(file, local, data), 'Deployed asset differs from the reviewed build ' + file)
       }
       assets.set(file, data)
     }
   }))
-  if (released) assert.equal(sw, readFileSync((origin ? 'dist-register/' : 'dist/') + 'sw.js', 'utf8'), 'Wrong worker')
+  if (released) assert(sameWorker(sw, readFileSync((origin ? 'dist-register/' : 'dist/') + 'sw.js', 'utf8')), 'Wrong worker')
   const html = assets.get('index.html').toString()
   const entry = html.match(/src="\/(assets\/index-[\w-]+\.js)"/)?.[1]
   assert(assets.has(entry), 'Entrypoint missing from precache')
