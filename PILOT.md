@@ -1,19 +1,19 @@
 # ST💫R Optics | First day • أول يوم
 
-**Server release complete · Shop activation pending.** The seven-day observation ends **4 January 2027 at 02:14 Cairo time** (rounded up). Arrange the visit during opening hours after the checks below pass. Use [Platform](https://lensy-web.onrender.com/platform), [the owner's phone](https://lensy-web.onrender.com/login) and [the shop PC](https://star-optics.onrender.com/) for their separate tasks.
+**Waiting for Star’s separate cloud project.** Use only the [approved Star pair](START_HERE.md) after verification. The old observation date applied to the shared database. Count seven full days from migration 034 on Star’s project before the real visit.
 
-**تحديث السيرفر تمّ ولسه المحل ما اتفعّلش.** فترة المتابعة بتخلص **٤ يناير ٢٠٢٧ الساعة ٢:١٤ صباحًا بتوقيت القاهرة**. اختار وقت مناسب أثناء العمل بعد نجاح الفحوصات. [المنصة على جهازك](https://lensy-web.onrender.com/platform) و[موبايل المالك](https://lensy-web.onrender.com/login) و[كمبيوتر المحل](https://star-optics.onrender.com/) لكل واحد منهم استخدام مختلف.
+**مستنيين سيرفر ستار المنفصل.** استخدم [روابط ستار](START_HERE.md) بعد التأكد منها. ميعاد المتابعة القديم كان لقاعدة المحلات التانية. استنى ٧ أيام كاملة من تطبيق تحديث 034 على قاعدة ستار قبل التشغيل الحقيقي.
 
 Use a private copy outside Git for the visit. Leave passwords, PINs, personal details and photos out.<br>
 احتفظ بنسخة خاصة خارج Git للزيارة. ما تكتبش فيها كلمات السر أو الأرقام السرية أو بيانات العملاء أو الصور.
 
 ## Rehearse once before the visit | جرّب مرة قبل الزيارة
 
-1. Use your production Platform account to create a **separate fictional shop** with a unique owner and standard plan. Give it a clear rehearsal name. Follow [FIRST_SHOP steps 2–6](FIRST_SHOP.md#english) with the live links above and a spare Chrome profile. Never select the real shop for practice. Keep the owner’s future Chrome profile empty.
+1. Use your Star Platform account to create a **separate fictional shop** with a unique owner and perpetual Pro plan. Give it a clear rehearsal name. Follow [FIRST_SHOP steps 2–6](FIRST_SHOP.md#english) with the verified Star links and a spare Chrome profile. Never select the real shop for practice. Keep the owner’s future Chrome profile empty.
 2. Repeat the example sale with invented data. Check one receipt, **100 total, 40 paid, 60 due**, stock **5 → 4**, two photos, offline restart, sync and a private phone view. Confirm another shop cannot open the images and web checkout is blocked for the rehearsal shop. Test recovery on a second offline profile. Keep that spare offline.
 3. Record the result and review all exceptions before the real installation. For the fictional shop only, follow the [return instructions](ONBOARDING.md#recovery-and-moves). Do not delete or rename an existing shop to reuse it.
 
-١. من حساب المنصة الفعلية اعمل **محل وهمي منفصل** باسم واضح للتجربة ومالك مختلف وخطة قياسية. اتبع [الخطوات ٢–٦](FIRST_SHOP.md#arabic) بالروابط الفعلية فوق وملف كروم منفصل. ما تختارش المحل الحقيقي للتجربة. سيب ملف كروم بتاع المالك فاضي لحد التركيب.
+١. من حساب منصة ستار اعمل **محل وهمي منفصل** باسم واضح للتجربة ومالك مختلف وخطة احترافية بدون تاريخ انتهاء. اتبع [الخطوات ٢–٦](FIRST_SHOP.md#arabic) بروابط ستار المعتمدة وملف كروم منفصل. ما تختارش المحل الحقيقي للتجربة. سيب ملف كروم بتاع المالك فاضي لحد التركيب.
 
 ٢. جرّب بمعلومات وهمية. راجع فاتورة واحدة، **١٠٠ إجمالي و٤٠ مدفوع و٦٠ باقي**، والمخزون من **٥ إلى ٤**. راجع الصورتين وإعادة التشغيل من غير نت والمزامنة وظهور البيع على موبايل المالك. اتأكد إن محل تاني مش شايف الصور وإن البيع من الموقع اتقفل للمحل الوهمي. جرّب الاسترجاع على ملف احتياطي يفضل مفصول عن النت.
 
@@ -21,12 +21,12 @@ Use a private copy outside Git for the visit. Leave passwords, PINs, personal de
 
 ## Before you travel | قبل الزيارة
 
-- [ ] **Release engineer** — Confirm the [release checks](RELEASE_034.md), verified database and photo backups, and seven full days after 034. Rehearse on a fictional shop in the live project using a separate Chrome profile. Verify the owner's phone can view sales and photos. Confirm another shop cannot read them. Restore a rehearsal backup on a spare offline profile.<br>
+- [ ] **Release engineer** — Confirm the [release checks](START_HERE.md), verified database and photo backups, and seven full days after 034. Rehearse on a fictional shop in the live project using a separate Chrome profile. Verify the owner's phone can view sales and photos. Confirm another shop cannot read them. Restore a rehearsal backup on a spare offline profile.<br>
   **مسؤول التشغيل** — اتأكد من فحوصات الإصدار ونسخة قاعدة البيانات والصور ومرور ٧ أيام كاملة بعد تحديث 034. جرّب بمحل وهمي في نفس النظام الفعلي بملف كروم منفصل. راجع البيع والصور على موبايل المالك وتأكد إن محل تاني ما يقدرش يفتحها. جرّب استرجاع نسخة التجربة على ملف احتياطي من غير إنترنت.
 - [ ] **You and the owner** — Agree a quiet time and a support contact. Bring the shop PC, printer, paper, camera or phone, charger and a separate backup drive. Test a real print, photo, restart without internet, reconnection and file restore with invented data first.<br>
   **أنت وصاحب المحل** — اختاروا وقت هادي وحددوا مين هيساعدكم لو حصلت مشكلة. جهّز الكمبيوتر والطابعة والورق والكاميرا أو الموبايل والشاحن ووحدة تخزين للنسخ الاحتياطية. جرّب الطباعة والتصوير وإعادة تشغيل ويندوز من غير نت ورجوع النت واسترجاع نسخة ببيانات وهمية الأول.
-- [ ] **Your PC** — Follow [steps 1–3](FIRST_SHOP.md#english). Look for an existing shop before creating one. Use **ST💫R Optics** as the display name. Give the owner a separate simple username. Check the exact Shop ID, owner assignment and more than 30 days of licence. Have the owner sign in on the phone with the **online password**.<br>
-  **جهازك أنت** — اتبع [الخطوات ١–٣](FIRST_SHOP.md#arabic). ابحث عن المحل قبل إنشائه. اكتب **ST💫R Optics** في اسم المحل واختار اسم مستخدم بسيط ومنفصل للمالك. راجع رقم المحل وتعيين المالك وإن باقي أكتر من ٣٠ يوم في الاشتراك. المالك يفتح الموبايل **بكلمة سر الحساب**.
+- [ ] **Your PC** — Follow [steps 1–3](FIRST_SHOP.md#english). Look for an existing shop before creating one. Use **ST💫R Optics** as the display name. Give the owner a separate simple username. Check the exact Shop ID, owner assignment and **No expiry**. Have the owner sign in on the phone with the **online password**.<br>
+  **جهازك أنت** — اتبع [الخطوات ١–٣](FIRST_SHOP.md#arabic). ابحث عن المحل قبل إنشائه. اكتب **ST💫R Optics** في اسم المحل واختار اسم مستخدم بسيط ومنفصل للمالك. راجع رقم المحل وتعيين المالك وإن الترخيص بدون تاريخ انتهاء. المالك يفتح الموبايل **بكلمة سر الحساب**.
 
 ## At the counter | في المحل
 

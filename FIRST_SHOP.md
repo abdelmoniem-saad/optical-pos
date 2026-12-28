@@ -4,18 +4,18 @@
 
 **ST💫R Optics** · [First-day checklist / قائمة أول يوم](PILOT.md)
 
-**The websites are live. The shop has not been activated.** The earliest supervised start is **Monday 4 January 2027 after 02:14 Cairo time** once the rehearsal and equipment checks pass. Use your PC for Platform. Install the real register only on the owner’s shop PC.
+**Stop before creating the real shop.** The current Star register still connects to the regular shops’ database. Read [Start here](START_HERE.md) first. Install only after the dedicated project, phone and register have been verified together on a fictional shop.
 
-**الموقعان شغّالان، لكن المحل لسه ما اتفعّلش.** أقرب موعد للتشغيل تحت إشرافك هو **الاثنين ٤ يناير ٢٠٢٧ بعد الساعة ٢:١٤ صباحًا بتوقيت القاهرة** بشرط نجاح التجربة وفحص الأجهزة. استخدم جهازك أنت لإدارة المنصة. ثبّت الكاشير الحقيقي على كمبيوتر المحل عند المالك فقط.
+**ما تعملش المحل الحقيقي دلوقتي.** الكاشير الحالي لسه متصل بقاعدة بيانات المحلات التانية. اقرأ [ابدأ هنا](START_HERE.md) واستنى لحد ما نتأكد إن قاعدة بيانات ستار وموقع الموبايل والكاشير شغّالين مع بعض بتجربة على محل وهمي.
 
 | Device / الجهاز | Address / الرابط |
 |---|---|
-| Owner's phone and your Platform login / موبايل المالك وحساب الإدارة عندك | [lensy-web.onrender.com](https://lensy-web.onrender.com/login) |
+| Planned phone and Platform / موبايل المالك والمنصة بعد التجهيز | `star-optics-phone.onrender.com` · pending / لسه مش جاهز |
 | Shop PC after approval / كمبيوتر المحل بعد الموافقة | [star-optics.onrender.com](https://star-optics.onrender.com/) |
 
-The [live Platform account](https://lensy-web.onrender.com/platform) already exists. Open a private window and use your production Platform login. If you see the sales screen, you signed in as a shop user. [Find your existing Platform account](ONBOARDING.md#first-platform-login) before continuing. No new Supabase project, Render site or Platform administrator is needed.
+After approval, open the verified **Star phone site** in a private window on your own PC. Use the separate **Star Platform** account. If you see the sales screen, you signed in as a shop user. If you see regular shops or a TEST banner, stop.
 
-حساب [إدارة المنصة الفعلية](https://lensy-web.onrender.com/platform) موجود بالفعل. افتح نافذة خاصة وادخل بحساب إدارة المنصة الفعلية. لو ظهرت شاشة البيع يبقى ده حساب محل. [اعرف مكان حساب المنصة](ONBOARDING.md#first-platform-login) قبل ما تكمّل. مش محتاج تعمل مشروع أو موقع أو حساب إدارة جديد.
+بعد الموافقة، افتح موقع موبايل ستار المعتمد في نافذة خاصة على جهازك وادخل بحساب إدارة منصة ستار المنفصل. لو ظهرت شاشة البيع يبقى ده حساب محل. لو شوفت محلات تانية من شغلك أو علامة TEST، وقف.
 
 Use **ST💫R Optics** in **Store name**. Use a separate login in English letters and digits. A holding page means setup is closed. Never use the TEST password or PIN for the real shop.
 
@@ -23,9 +23,9 @@ Use **ST💫R Optics** in **Store name**. Use a separate login in English letter
 
 ## English
 
-**Practice on TEST with invented information.** Before a real installation, wait for the [release checks](RELEASE_034.md) and pilot approval. A TEST shop stays on TEST.
+**Practice on TEST only while its server is active.** Use invented information. A TEST shop stays on TEST.
 
-You create the shop once on **your PC**. The owner checks sales on **their phone**. Everyone sells from **one shop PC**. You don’t need a new website or database for each shop.
+You create the shop once on **your PC**. The owner checks sales on **their phone**. Everyone sells from **one shop PC**.
 
 | Where you are | Which login to use |
 |---|---|
@@ -39,7 +39,7 @@ You create the shop once on **your PC**. The owner checks sales on **their phone
 - **Want to see your existing sale?** Open **2 - Show test login** instead. Use those two values on [Phone TEST](https://lensy-phone-test.onrender.com/login) and go to **History → All Time**. **1** opens the existing register. **5** belongs to another practice shop. Keep these accounts and files on your PC.
 - **Want to see the example from step 6?** Open **7 - Show first shop practice login**. Use a fresh private window for [Phone TEST](https://lensy-phone-test.onrender.com/login). Check the name starts with **Lensy Practice**. Open **History → All Time → 000001**. Expect **100 total, 40 paid, 60 due** and two sample images. This practice shop is back online. Keep it separate from the installed register.
 - **Want to practice creating a shop?** Follow steps 2–7 with invented details, [Phone TEST](https://lensy-phone-test.onrender.com/login) and [Register TEST](https://lensy-register-test.onrender.com/). Look for **TEST ONLY**. Use a fresh Chrome profile. Leave your installed test shop alone.
-- **Real installation later** — Confirm your [live Platform login](ONBOARDING.md#first-platform-login), the owner's phone link and the permanent register link with the person releasing LensyPOS. Write both links on a private handover sheet. Neither should say TEST. The [existing site](https://lensy-web.onrender.com/) is for online use. **Stop if you’re missing a link or login.** For an existing shop, use [the transfer steps](ONBOARDING.md#prepare-an-existing-shop).
+- **Real installation later** — Confirm your Star Platform login, the owner's phone link and the permanent register link with the person releasing LensyPOS. Write both links on a private handover sheet. Neither should say TEST. **Stop if you’re missing a link or login.** For an existing shop, use [the transfer steps](ONBOARDING.md#prepare-an-existing-shop).
 
 ### 2. On your PC, create the shop
 
@@ -51,7 +51,7 @@ You create the shop once on **your PC**. The owner checks sales on **their phone
 |---|---|
 | Store name | A clear name including the branch. For practice use a made-up name. |
 | Owner name, phone, email | The contact details. The email field is for contact only. |
-| Plan | **standard** is selected. **standard** and **pro** give 365 days. The 14-day **trial** is too short for live setup, which needs more than 30 days left. |
+| Plan | On Star check **Pro** and **No expiry**. For practice on TEST use **standard**. Paying shops use the [regular Platform](START_HERE.md) and dated licences. |
 | Store admin username | Choose a new, unique login for this owner. Use simple lowercase English letters and digits. |
 | Store admin password | Set a long unique online password. Save it securely before clicking. Give it privately to this owner only. |
 | Make this first admin the shop owner | **Tick this box.** It starts empty. This gives the owner the right to activate the PC. |
@@ -111,7 +111,7 @@ Only after live approval, repeat steps 2–5 with real details. Supervise the fi
 - [ ] The owner can open the shortcut, unlock, start a **New Sale** and **Lock** the PC.
 - [ ] They can sign in on the phone with the online password and find a receipt.
 - [ ] They know where backups go and who checks the file after each shift.
-- [ ] They have the phone link, shop ID, renewal date and your support number. Keep passwords and PINs off this sheet.
+- [ ] They have the phone link, shop ID, licence status and your support number. Keep passwords and PINs off this sheet.
 - [ ] Agree when to check the first shift together and review sync and backups daily for the first two weeks.
 
 **If setup appears again or a sale is missing**, stop. Keep the original Windows account, Chrome profile, shortcut and data. Never clear browser data or choose Replace or Restore as a quick fix. [Problems and recovery](ONBOARDING.md#troubleshooting) · [Corrections and deletion](ONBOARDING.md#corrections-and-deletion)
@@ -122,9 +122,9 @@ Only after live approval, repeat steps 2–5 with real details. Supervise the fi
 
 ## العربية
 
-**اتدرّب على نسخة TEST ببيانات وهمية فقط.** قبل تركيب الكاشير لمحل حقيقي انتظر [اكتمال تجهيز النسخة الفعلية](RELEASE_034.md) والموافقة على أول تشغيل. المحل التجريبي يظل في بيئة التجربة.
+**اتدرّب على نسخة TEST ببيانات وهمية فقط لما يكون سيرفر التجربة شغّال.** أي محل تجريبي يفضل على نسخة التجربة.
 
-أنت تنشئ المحل مرة واحدة من **جهازك**. صاحب المحل يتابع المبيعات من **موبايله**. البيع يتم من **كمبيوتر واحد في المحل**. لا تحتاج لإنشاء موقع أو قاعدة بيانات لكل محل.
+أنت تنشئ المحل مرة واحدة من **جهازك**. صاحب المحل يتابع المبيعات من **موبايله**. البيع يتم من **كمبيوتر واحد في المحل**.
 
 | أين أنت الآن؟ | بماذا تدخل؟ |
 |---|---|
@@ -138,7 +138,7 @@ Only after live approval, repeat steps 2–5 with real details. Supervise the fi
 - **لو عايز تشوف فاتورتك السابقة**، افتح الملف **2 - Show test login**. استخدم اسم المستخدم وكلمة المرور الظاهرين فيه على [موقع الموبايل التجريبي](https://lensy-phone-test.onrender.com/login). افتح **السجل** واختر **كل الوقت**. الملف رقم **1** يفتح الكاشير الموجود عندك، ورقم **5** يخص محل تدريب آخر. احتفظ بهذه الملفات والحسابات على جهازك.
 - **لو عايز تشوف مثال الخطوة ٦ جاهز**، افتح الملف **7 - Show first shop practice login**. افتح [موقع الموبايل التجريبي](https://lensy-phone-test.onrender.com/login) في نافذة خاصة جديدة وسجّل الدخول ببيانات الملف. تأكد أن اسم المحل يبدأ بـ **Lensy Practice**. افتح **السجل** ثم **كل الوقت** ثم الفاتورة **000001**. ستجد **الإجمالي ١٠٠ والمدفوع ٤٠ والباقي ٦٠** وصورتين للتجربة. هذا المحل رجع لوضع الأونلاين. اتركه منفصلًا عن الكاشير المثبّت عندك.
 - **لو عايز تتدرّب على محل جديد**، اتبع الخطوات من ٢ إلى ٧ ببيانات وهمية. استخدم [موقع الموبايل التجريبي](https://lensy-phone-test.onrender.com/login) و[رابط الكاشير التجريبي](https://lensy-register-test.onrender.com/). تأكد من ظهور **TEST ONLY**. استخدم ملفًا شخصيًا جديدًا في كروم واترك الكاشير الموجود عندك كما هو.
-- **عند التركيب الحقيقي لاحقًا**، راجع مع مسؤول تجهيز النسخة الفعلية [حسابك على المنصة](ONBOARDING.md#first-platform-login) ورابط الموبايل ورابط الكاشير الدائم. اكتب الرابطين في ورقة تسليم خاصة بالمحل. يجب ألا تظهر كلمة TEST. [الموقع الحالي](https://lensy-web.onrender.com/) يعمل أونلاين. **إذا كان ينقصك رابط أو حساب، توقّف هنا.** لو المحل موجود بالفعل، اتبع [خطوات نقل المحل](ONBOARDING.md#prepare-an-existing-shop).
+- **عند التركيب الحقيقي لاحقًا**، راجع مع مسؤول تجهيز النسخة الفعلية حسابك على منصة ستار ورابط الموبايل ورابط الكاشير الدائم. اكتب الرابطين في ورقة تسليم خاصة بالمحل. يجب ألا تظهر كلمة TEST. **إذا كان ينقصك رابط أو حساب، توقّف هنا.** لو المحل موجود بالفعل، اتبع [خطوات نقل المحل](ONBOARDING.md#prepare-an-existing-shop).
 
 ### ٢. على جهازك أنت، أنشئ المحل
 
@@ -150,7 +150,7 @@ Only after live approval, repeat steps 2–5 with real details. Supervise the fi
 |---|---|
 | اسم المتجر | اسم واضح مع الفرع. استخدم اسمًا وهميًا للتدريب. |
 | اسم المالك، هاتف المالك، بريد المالك | بيانات التواصل. البريد هنا للتواصل فقط. |
-| الخطة | الاختيار الأول هو **قياسي**. **قياسي** و**احترافي** مدتهما ٣٦٥ يومًا. **تجريبي** مدته ١٤ يومًا فقط. التركيب الفعلي يحتاج إلى أكثر من ٣٠ يومًا متبقية. |
+| الخطة | لستار اتأكد إن الخطة **احترافي** والترخيص بدون تاريخ انتهاء. للتدريب على TEST اختار **قياسي**. المحلات اللي بتدفع ليها [منصة منفصلة](START_HERE.md) وميعاد تجديد. |
 | اسم مستخدم مدير المتجر | اختر اسم دخول جديدًا لهذا المالك وحده، بحروف إنجليزية صغيرة وأرقام. |
 | كلمة مرور مدير المتجر | اختر كلمة مرور طويلة ومختلفة. احفظها بأمان قبل الضغط على الزر وسلّمها للمالك وحده بطريقة خاصة. |
 | تعيين هذا المدير الأول مالكًا للمتجر | **ضع علامة صح بنفسك.** المربع يكون فارغًا في البداية. هذه الخطوة تتيح للمالك تفعيل الكاشير. |
@@ -210,7 +210,7 @@ Only after live approval, repeat steps 2–5 with real details. Supervise the fi
 - [ ] المالك يعرف يفتح الأيقونة ويدخل برقمه ويبدأ **بيع جديد** ويضغط **قفل**.
 - [ ] يقدر يدخل من الموبايل بكلمة مرور الموقع ويلاقي الفاتورة.
 - [ ] يعرف مكان النسخ الاحتياطية ومَن سيراجع الملف بعد كل وردية.
-- [ ] معاه رابط الموبايل ومعرّف المتجر وموعد التجديد ورقمك للدعم. لا تكتب كلمات المرور أو الأرقام السرية على ورقة التسليم.
+- [ ] معاه رابط الموبايل ومعرّف المتجر وحالة الترخيص ورقمك للدعم. لا تكتب كلمات المرور أو الأرقام السرية على ورقة التسليم.
 - [ ] اتفقتما على مراجعة أول إقفال وردية معًا، ومتابعة المزامنة والنسخ يوميًا أول أسبوعين.
 
 **لو ظهرت شاشة الإعداد من جديد أو اختفت فاتورة، توقّف.** ارجع لنفس حساب ويندوز وملف كروم والأيقونة. لا تمسح بيانات المتصفح ولا تختَر الاستبدال أو الاستعادة لحل سريع. [حل المشاكل](ONBOARDING.md#troubleshooting) · [التصحيح والحذف](ONBOARDING.md#corrections-and-deletion)

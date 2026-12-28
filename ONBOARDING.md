@@ -4,7 +4,7 @@
 
 Use this guide to set up a shop, train the cashier, manage access and close a shop safely. The English button names match the app. Arabic names appear alongside the main controls. On a phone, swipe sideways along the bottom menu to see more tabs.
 
-> **Release 034 is live. No real register was activated.** The [phone website](https://lensy-web.onrender.com/) loads sales history with signed-in photo access. Public signup is off. [ST💫R Optics Register](https://star-optics.onrender.com/) has a separate permanent address. Follow the [pilot checklist](PILOT.md) before using it in a shop. Keep practice data separate from the owner's real shop.
+> **Read [Start here](START_HERE.md) before creating any shop.** Release 034 uses the regular shops’ database for both sites. Star’s dedicated deployment is pending. Never create Star in the shared Platform. TEST instructions require an active TEST project.
 
 **Already have the test register installed?** Start with [Check the current shop](#check-the-current-shop). If you see the shop name and a list of people, setup has already happened. Keep that profile.
 
@@ -18,7 +18,7 @@ Use this guide to set up a shop, train the cashier, manage access and close a sh
 
 **What has been checked on TEST** — The installed register reopened in the right shop after an update. A fresh rehearsal with public signup off and private photos covered shop creation, first owner, cashier, two one-use uploads, offline checkout, shift close and sync. Restores matched before and after sync. The signed-in phone view showed the correct totals and two photos in Arabic and English. You can view that example using helper 7 below. It used simulated camera input.
 
-**Still needed before handover** — On the actual equipment, check the phone camera, receipt printer, offline sale and restart, then check storage protection, backup folder access after restarting Windows and recovery from a real backup file. See the [handover checklist](#handover-checklist). Support can use the [release checklist](RELEASE_034.md) to prepare the live services. Keep real customer data off TEST.
+**Still needed before handover** — On the actual equipment, check the phone camera, receipt printer, offline sale and restart, then check storage protection, backup folder access after restarting Windows and recovery from a real backup file. See the [handover checklist](#handover-checklist). Support can use the [release checklist](START_HERE.md) to prepare the live services. Keep real customer data off TEST.
 
 | I want to… | Go to |
 |---|---|
@@ -51,9 +51,9 @@ Use this guide to set up a shop, train the cashier, manage access and close a sh
 | [History on TEST](https://lensy-phone-test.onrender.com/history) for the separate rehearsal shop | You practicing as the second owner | **5 - Show rehearsal owner login**. This shop has returned to online mode. |
 | [Phone TEST](https://lensy-phone-test.onrender.com/login) for the worked example in [FIRST_SHOP.md](FIRST_SHOP.md) | You checking the partially paid sale | **7 - Show first shop practice login**. This shop has returned to online mode. |
 | [Current live website](https://lensy-web.onrender.com/) | Existing online shops | Their normal live credentials. Keep test credentials and experiments on TEST. |
-| [Live Platform](https://lensy-web.onrender.com/platform) | You on your own PC, in a private window | Existing production Platform login. The TEST helper does not work here. |
-| [Owner phone](https://lensy-web.onrender.com/login) | Owner | The live shop username and online password. |
-| [ST💫R Optics Register](https://star-optics.onrender.com/) | The owner's actual shop PC after approval | Install in a dedicated Chrome profile. Use the owner’s online login for setup and a personal PIN for daily access. |
+| [Regular shops’ Platform](https://lensy-web.onrender.com/platform) | You on your own PC, in a private window | Existing production Platform login. The TEST helper does not work here. |
+| [Regular shops’ phone](https://lensy-web.onrender.com/login) | Owner | The live shop username and online password. |
+| [Star setup status](START_HERE.md) | Star only | Wait for its own cloud project, Platform and verified pair of sites. |
 
 **Find the private test password on this PC**
 
@@ -94,7 +94,7 @@ For a fresh practice run, follow [Create a new shop](#create-a-new-shop) with fi
 |---|---|
 | Store name | The shop's recognizable name, including the branch if needed. |
 | Owner name, phone, email | Contact details. The email field alone does not create a sign-in. Use fictional contacts on TEST. |
-| Plan | **trial** starts with 14 days. **standard** and **pro** start with 365 days. This form creates a licence. Billing is separate. |
+| Plan | For regular shops **trial** starts with 14 days. **standard** and **pro** start with 365 days. This form creates a licence. Billing is separate. On the dedicated Star build, verify **Pro** and **No expiry**. |
 | Store admin username | A unique online login for the owner, for example `sampleoptics_owner`. Avoid generic names already used by another shop. |
 | Store admin password | A unique online password of at least six characters. Use a long password and give it to the owner privately. |
 | Make this first admin the shop owner | **Check this for a new register shop.** It starts unchecked. Select it only if this login belongs to the person who should control setup and recovery. |
@@ -116,7 +116,7 @@ For a fresh practice run, follow [Create a new shop](#create-a-new-shop) with fi
 **For a new PC only.** If this PC used to show the shop and now asks for setup, first check the Windows account, Chrome profile, address and shortcut. Do not reinstall or clear anything. See [Recovery and moves](#recovery-and-moves).
 
 1. **Owner and installer, online.** On the Windows shop PC open Chrome. Use the profile icon at the top right to add a dedicated shop profile. Give it a distinctive name, such as “Branch A Register TEST”. Keep it separate from everyday browsing and other shops. Never use a private window.
-2. Open [Register TEST](https://lensy-register-test.onrender.com/) for training and check the yellow TEST banner. On the owner's PC after pilot approval use [ST💫R Optics Register](https://star-optics.onrender.com/). Stop if the live app says TEST.
+2. Open [Register TEST](https://lensy-register-test.onrender.com/) for training and check the yellow TEST banner. On the owner's PC after pilot approval use only the [matching register](START_HERE.md) for this shop. Stop if the live app says TEST.
 3. Use the install icon in Chrome's address bar, or open Chrome's menu and look for **Install** or **Install page as app**. Open the installed shortcut in its own window. If the app says **Install and open this app in Chrome**, check the profile and shortcut.
 4. Click **Set up or restore / الإعداد أو الاستعادة**. Under **Action**, select **Set up this shop / إعداد هذا المحل**. Use this only for the first register. A replacement or restore follows a different path.
 5. Enter the owner's online username and password. Read the switch-to-register warning, then tick it only when every old checkout is finished and the backup is verified. Click **Continue**. If storage cannot be protected, stop and fix the issue before trading.
@@ -270,7 +270,7 @@ Find manual exports in the top bar under **Saved on this PC** while signed in as
 ### Renew a licence
 
 1. Use the correct **web portal → Platform** as the platform administrator. Scroll past the revenue report to the store list. Confirm the exact shop and plan.
-2. Find the expiry date field beside that shop. Selecting a date sends the change immediately. Pick the last intended trading date, then refresh and verify it saved. Avoid experimenting on a live shop.
+2. On the existing release, choosing an expiry date saves immediately. After the new release, use **Change expiry → Last trading day → Save**. The chosen day is included in the displayed shop time zone. Refresh and verify the result. Star’s dedicated licence has no renewal date.
 3. A revoked licence stays revoked when its expiry changes. An absent licence, wrong plan or revocation needs an authorized administrator to review. Do not create a second shop to fix it.
 4. Connect the shop PC, run **Sync now** and confirm the licence warning or read-only state clears. A date change on the website cannot instantly reach an offline PC.
 
@@ -321,7 +321,7 @@ There is **no supported Delete store or Reset shop button** in this build. For r
 
 ## First platform login
 
-**Production already has a Platform administrator.** Open **optical-pos** in the Supabase dashboard. Go to **Table Editor → platform_admins** and match the authorized account's **auth_uid** with **Authentication → Users → ID**. The login page accepts the full login email. If it ends in `@lensypos.local`, the part before the @ also works as the username. Use the existing online password. Supabase does not show the password. If lost, arrange account recovery with the project administrator. Never create another administrator to work around a missing password.
+**The regular shops’ project already has a Platform administrator.** Open **optical-pos** in the Supabase dashboard. Go to **Table Editor → platform_admins** and match the authorized account's **auth_uid** with **Authentication → Users → ID**. The login page accepts the full login email. If it ends in `@lensypos.local`, the part before the @ also works as the username. Use the existing online password. Supabase does not show the password. If lost, arrange account recovery with the project administrator. Never create another administrator to work around a missing password.
 
 **On this test PC, the platform account already exists.** Use [Try the rehearsal shop](#try-the-rehearsal-shop). Skip the database steps below. No customer needs the administrator login or access to Supabase or Render.
 

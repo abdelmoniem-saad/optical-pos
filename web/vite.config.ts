@@ -9,9 +9,9 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd())
   const register = dataMode(env) === 'register'
   const staging = env.VITE_LENSY_STAGING === 'true'
-  const brand = register && !staging ? env.VITE_APP_BRAND : undefined
-  const name = register ? (brand || 'LensyPOS') + ' Register' : 'LensyPOS'
-  const shortName = register ? (brand || 'Lensy Register') : 'LensyPOS'
+  const brand = !staging ? env.VITE_APP_BRAND : undefined
+  const name = (brand || 'LensyPOS') + (register ? ' Register' : '')
+  const shortName = brand || (register ? 'Lensy Register' : 'LensyPOS')
   if (mode === 'register' && !register) throw new Error('Register build requires VITE_DATA_MODE=register')
   return {
     build: { outDir: register ? 'dist-register' : 'dist' },

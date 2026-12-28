@@ -1,5 +1,7 @@
 # Offline register release and first pilot
 
+> **Historical deployment of 034.** The original pairing of the regular website and Star register is being retired. Do not use the old site pairing, build commands or dates to onboard a shop. Use [Start here](START_HERE.md) for deployment targets, checks and the pilot.
+
 **Release 034 — no automatic shop activation.** For the visit, use [the bilingual setup guide](FIRST_SHOP.md), [pilot record](PILOT.md) and [full manual](ONBOARDING.md). Check current deployment status before changing anything.
 
 **Deployed 2026-12-28.** [PR #10](https://github.com/abdelmoniem-saad/optical-pos/pull/10) merged as `52687ff`. The PR and main CI jobs passed. The production database has one 034 stamp. The three functions are active with the JWT settings below. The claim is service-only and the sync grants passed. The 105 assets and both workers matched the reviewed builds after accounting for lossless PNG compression and cache entry order. Signed-in History loaded after deployment. Private image reads worked and six anonymous requests for previously available files were denied.

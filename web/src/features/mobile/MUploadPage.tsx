@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { appName } from '../../lib/appName'
 import { useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../../lib/supabase'
@@ -92,7 +93,7 @@ export function MUploadPage() {
   return (
     <div dir="rtl" className="min-h-full bg-surface pb-10">
       <header className="border-b border-line/40 bg-white px-4 py-3 text-center font-bold text-brand-dark">
-        LensyPOS · {t('Mobile upload')}
+          <bdi>{appName}</bdi> · {t('Mobile upload')}
       </header>
       <div className="mx-auto max-w-md p-4">
         <label className="mb-1 block text-sm text-muted">{t('Enter invoice number')}</label>
@@ -204,7 +205,7 @@ function MobileLogin() {
   return (
     <div dir="rtl" className="flex min-h-full flex-col items-center justify-center bg-surface p-6">
       <div className="w-full max-w-xs rounded-2xl bg-white p-5 text-center shadow-sm">
-        <div className="mb-3 font-bold text-brand-dark">LensyPOS</div>
+        <div className="mb-3 font-bold text-brand-dark">{appName}</div>
         <p className="mb-3 text-sm text-muted">{t('Sign in to upload')}</p>
         <div className="space-y-2 text-start">
           <input

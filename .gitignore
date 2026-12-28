@@ -60,3 +60,7 @@ cloudflared*.exe
 # Local throwaway Postgres for running the pgTAP suite (web/scripts/local-db-setup.ps1)
 web/.local-db/
 
+# Private, account-specific recovery tools on the operator's Windows PC
+/tools/Reset-PlatformLogin.ps1
+/web/scripts/platform-recovery.mjs
+

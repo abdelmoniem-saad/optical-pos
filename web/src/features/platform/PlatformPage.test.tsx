@@ -15,6 +15,7 @@ vi.mock('../../data/platformReports', () => ({ usePlatformReport: () => ({}) }))
 vi.mock('../../data/storageCleanup', () => ({ useOrphanScan: () => ({}), useDeleteOrphans: () => ({}) }))
 
 const fresh = vi.fn()
+const insertLicence = vi.fn()
 const client = new QueryClient()
 const el = document.createElement('div')
 let root: ReturnType<typeof createRoot>
@@ -28,7 +29,8 @@ beforeEach(async () => {
   api.functions.invoke.mockResolvedValue({ data: admin })
   api.rpc.mockResolvedValue({ error: null })
   api.from.mockImplementation((table: string) => ({
-    insert: () => ({ select: () => ({ single: () => ({ data: { id: table === 'stores' ? 'new-shop' : 'role' } }) }) }),
+    insert: table === 'store_licenses' ? insertLicence.mockResolvedValue({ error: null })
+      : () => ({ select: () => ({ single: () => ({ data: { id: table === 'stores' ? 'new-shop' : 'role' } }) }) }),
     select: () => ({
       eq: () => ({ single: fresh }),
       order: () => ({ returns: () => ({ data: [] }) }),
@@ -46,6 +48,7 @@ afterEach(() => {
   client.clear()
   localStorage.clear()
   vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
 })
 
 const field = (name: string) => el.querySelector<HTMLInputElement>(`[placeholder="${name}"]`)!
@@ -87,6 +90,55 @@ it('leaves ordinary web shops unassigned by default', async () => {
   await submit(false)
   expect(api.rpc).not.toHaveBeenCalled()
   expect(el.textContent).toContain('Admin login ready')
+  const [lic] = insertLicence.mock.calls[0]
+  expect(lic.plan).toBe('standard')
+  expect(Date.parse(lic.expires_at) - Date.now()).toBeCloseTo(365 * 86_400_000, -4)
+})
+
+it('creates a perpetual Pro licence only for a dedicated Star deployment', async () => {
+  vi.stubEnv('VITE_POS_DEPLOYMENT', 'star')
+  await submit(true)
+  expect(el.textContent).toContain('Pro · no expiry')
+  expect(insertLicence).toHaveBeenCalledWith(expect.objectContaining({
+    store_id: 'new-shop', plan: 'pro', expires_at: null,
+  }))
+})
+
+const licence = {
+  id: 'lic', plan: 'pro', starts_at: '2026-01-31T22:00:00Z', expires_at: '2027-02-28T22:00:00Z',
+  is_revoked: true, notes: 'keep', max_staff: 5,
+}
+const click = async (name: string) => act(async () => {
+  Array.from(el.querySelectorAll('button')).find(b => b.textContent === name)!.click()
+})
+async function showLicence(value: unknown) {
+  await act(async () => {
+    client.setQueryData(['platform-stores'], [{ id: 'shop', name: 'Sample', store_licenses: value }])
+    await new Promise(resolve => setTimeout(resolve, 5))
+  })
+}
+it('distinguishes a perpetual licence from an absent licence', async () => {
+  await showLicence({ ...licence, is_revoked: false, expires_at: null })
+  expect(el.textContent).toContain('No expiry')
+  expect(el.textContent).not.toContain('No license')
+  await showLicence([])
+  expect(el.textContent).toContain('No license')
+})
+it('uses inclusive shop dates, preserves the staff cap and notes and reports failed saves', async () => {
+  await showLicence([licence])
+  api.rpc.mockResolvedValueOnce({ data: 'Africa/Cairo' }).mockResolvedValueOnce({ error: { code: '42501' } })
+  await click('Change expiry')
+  const picker = el.querySelector<HTMLInputElement>('li input[type=date]')!
+  expect(picker.min).toBe('2026-02-01')
+  expect(picker.value).toBe('2027-02-28')
+  expect(api.rpc).toHaveBeenCalledTimes(1)
+  await click('Save')
+  expect(api.rpc).toHaveBeenLastCalledWith('set_license_window', {
+    p_store: 'shop', p_starts_on: '2026-02-01', p_expires_on: '2027-02-28',
+    p_plan: 'pro', p_notes: 'keep', p_max_staff: 5,
+  })
+  expect(el.textContent).toContain('Revoked')
+  expect(el.textContent).toContain('Could not save')
 })
 
 it.each([

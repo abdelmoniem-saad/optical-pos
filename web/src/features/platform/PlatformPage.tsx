@@ -5,6 +5,7 @@ import { useI18n } from '../../i18n/LanguageContext'
 import { useIsPlatformAdminQuery } from '../../lib/licensing'
 import { usePlatformReport } from '../../data/platformReports'
 import { useOrphanScan, useDeleteOrphans } from '../../data/storageCleanup'
+import { ShopLicenceEditor, type ShopLicence } from './ShopLicence'
 
 type StoreRow = {
   id: string
@@ -14,9 +15,7 @@ type StoreRow = {
   owner_uid: string | null
   register_only: boolean
   created_at: string | null
-  store_licenses:
-    | { id: string; plan: string; starts_at: string | null; expires_at: string | null; is_revoked: boolean }[]
-    | null
+  store_licenses: ShopLicence[] | ShopLicence | null
 }
 
 function StoreId({ id }: { id: string }) {
@@ -34,6 +33,7 @@ function StoreId({ id }: { id: string }) {
  * Edge Function. Completely separate from store staff and permissions.
  */
 export function PlatformPage() {
+  const perpetual = import.meta.env.VITE_POS_DEPLOYMENT === 'star'
   const { t } = useI18n()
   const qc = useQueryClient()
   const platform = useIsPlatformAdminQuery()
@@ -100,14 +100,14 @@ export function PlatformPage() {
       if (sErr) throw sErr
       createdId = store.id
 
-      // License by plan: trial = 14 days, paid plans = 1 year (renewable).
+      // Only the dedicated Star build defaults to a perpetual Pro licence.
       const days = form.plan === 'trial' ? 14 : 365
-      const expires = new Date(Date.now() + days * 86_400_000).toISOString()
+      const expires = perpetual ? null : new Date(Date.now() + days * 86_400_000).toISOString()
       const { error: lErr } = await supabase.from('store_licenses').insert({
         store_id: store.id,
         license_key:
           'STORE-' + store.id.slice(0, 8) + '-' + Math.random().toString(36).slice(2, 6).toUpperCase(),
-        plan: form.plan,
+        plan: perpetual ? 'pro' : form.plan,
         expires_at: expires,
       })
       if (lErr) throw lErr
@@ -254,15 +254,15 @@ const money = (n: number) => n.toFixed(2)
             value={form.owner_email}
             onChange={(e) => setForm({ ...form, owner_email: e.target.value })}
           />
-          <select
+          {perpetual ? <div className={field}>{t('Pro · no expiry')}</div> : <select
             className={field}
             value={form.plan}
             onChange={(e) => setForm({ ...form, plan: e.target.value })}
           >
-            <option value="trial">{t('trial')}</option>
-            <option value="standard">{t('standard')}</option>
-            <option value="pro">{t('pro')}</option>
-          </select>
+            <option value="trial">{t('Trial · 14 days')}</option>
+            <option value="standard">{t('Standard · 365 days')}</option>
+            <option value="pro">{t('Pro · 365 days')}</option>
+          </select>}
           <input
             className={field}
             placeholder={t('Store admin username')}
@@ -368,7 +368,7 @@ describing the same stretch of wall-clock time. */}
         ) : (
           <ul className="divide-y divide-line/40">
             {(stores.data ?? []).map((s) => {
-              const lic = s.store_licenses?.[0]
+              const lic = Array.isArray(s.store_licenses) ? s.store_licenses[0] ?? null : s.store_licenses
               return (
                 <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
                   <div className="min-w-0">
@@ -381,47 +381,25 @@ describing the same stretch of wall-clock time. */}
                       {lic ? ` · ${lic.plan}` : ''}
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
-                        lic && !lic.is_revoked && (!lic.expires_at || lic.expires_at > new Date().toISOString())
-                          ? 'bg-success-bg text-success'
-                          : 'bg-danger/10 text-danger'
-                      }`}
-                    >
-                      {lic?.is_revoked
-                        ? t('Revoked')
-                        : lic?.expires_at
-                          ? `${t('Expires')}: ${lic.expires_at.slice(0, 10)}`
-                          : t('No license')}
-                    </span>
-                    <input
-                      type="date"
-                      value={lic?.expires_at?.slice(0, 10) ?? ''}
-                      onChange={(e) => {
-                        if (!e.target.value || !lic) return
-                        // Through set_license_window (026), NOT a direct update.
-                        // The old code wrote { expires_at, is_revoked: false }
-                        // here, which silently UN-REVOKED a revoked licence the
-                        // moment anyone touched its date - the exact defect 026
-                        // exists to remove. The RPC converts the bare date in
-                        // the store's own zone to an exclusive end day and
-                        // leaves is_revoked alone. starts_at and plan are read
-                        // back so the window is set, not invented.
-                        const start =
-                          lic.starts_at?.slice(0, 10) ?? e.target.value
-                        void supabase
-                          .rpc('set_license_window', {
-                            p_store: s.id,
-                            p_starts_on: start,
-                            p_expires_on: e.target.value,
-                            p_plan: lic.plan,
-                          })
-                          .then(() => stores.refetch())
-                      }}
-                      className="rounded-md border border-line px-2 py-1 text-xs"
-                    />
-                  </div>
+                  <ShopLicenceEditor
+                    key={[s.id, lic?.id, lic?.starts_at, lic?.expires_at, lic?.is_revoked].join(':')}
+                    licence={lic} perpetual={perpetual}
+                    loadZone={async () => {
+                      const { data, error } = await supabase.rpc('store_time_zone_for', { p_store: s.id })
+                      if (error) throw error
+                      return data
+                    }}
+                    save={async (start, end) => {
+                      if (!lic) throw Error()
+                      // 026 keeps revocation independent, but omitted notes and staff limits default to null.
+                      const { error } = await supabase.rpc('set_license_window', {
+                        p_store: s.id, p_starts_on: start, p_expires_on: end,
+                        p_plan: lic.plan, p_max_staff: lic.max_staff, p_notes: lic.notes,
+                      })
+                      if (error) throw error
+                      await stores.refetch()
+                    }}
+                  />
                 </li>
               )
             })}

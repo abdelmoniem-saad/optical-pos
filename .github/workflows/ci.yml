@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, release/star-optics]
   pull_request:
-    branches: [main]
+    branches: [main, release/star-optics]
 
 jobs:
   web:
@@ -39,7 +39,7 @@ jobs:
       - name: Unit tests (vitest)
         run: npm run test
 
-      - name: Check production register settings
+      - name: Check phone and register deployment boundaries
         run: npm run test:release
 
       - name: Production build (vite)

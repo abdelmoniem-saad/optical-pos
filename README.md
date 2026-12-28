@@ -1,6 +1,6 @@
 # LensyPOS — Optical Shop Point of Sale
 
-> **New here (person or AI)?** Read [`HANDOFF.md`](HANDOFF.md) first: what is live, what is waiting, what comes next, and how to work in this repo.
+> [Start here · ابدأ هنا](START_HERE.md) for shop setup, licence types and deployment status. Developers can continue to [HANDOFF.md](HANDOFF.md).
 
 LensyPOS is a web-based point-of-sale system for optical shops: a multi-step sale
 wizard with optical examinations, inventory, customers, lab tracking, sales

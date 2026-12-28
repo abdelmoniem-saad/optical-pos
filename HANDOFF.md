@@ -1,5 +1,7 @@
 # LensyPOS - handoff and current status
 
+**Current work · 2026-12-28** — [Deployment map and operator steps](START_HERE.md) take priority over the historical notes below. The new build targets and licence controls are local. No separate Star project or register activation yet. Never create Star in the shared Platform or apply a shared release to Star. Treat the earlier pilot date as obsolete for Star.
+
 Read this first if you are picking the project up with no history. It says what
 is live, what is waiting, what comes next and how to work in this repository
 without tripping over its quirks. Last updated 2026-12-28 after production deployment.
@@ -10,7 +12,7 @@ reconciles current main with the Phase 4 claim and the receipt fix. PostgreSQL
 status using [RELEASE_034.md](RELEASE_034.md). Do not merge the earlier draft
 of 034 or reapply the SQL if the server already reports 34.
 
-The production PC origin is [ST💫R Optics](https://star-optics.onrender.com).
+The original shared release used the Star register address. That is a temporary configuration until the split.
 The existing web origin stays separate. A holding page is a stop signal.
 See the [first-day checklist](PILOT.md). No change to web hosting, server
 schema or register hosting by itself approves shop activation.
@@ -21,7 +23,7 @@ or [دليل أول محل بالعربي](FIRST_SHOP.md#arabic). Use synthetic 
 For setup, operating instructions, deletion and offboarding, start with
 [the shop owner's guide](ONBOARDING.md). The short [staff reference](web/OFFLINE.md)
 also has Arabic reminders. Use the [Phase 4 release checklist](RELEASE_034.md)
-for the current environment split, read-only checks and pilot gates.
+for historical release checks. Use the deployment map for the current environments.
 
 ## 1. What the project is
 
@@ -39,7 +41,7 @@ the owner's phone), built so it can host more stores later.
   logins (`index.ts` does the I/O, `authz.ts` the decisions, tested from
   `web/src/lib/createUser*.test.ts`).
 - Production: Supabase project ref `qhbprvavoudetjbyxrsn`; the web app is a
-  [Render static site](https://lensy-web.onrender.com/) (`render.yaml`) that rebuilds from `main` on every merge.
+  [Render static site](https://lensy-web.onrender.com/) currently tracking `main`. The split Blueprints require manual releases.
   Public sign-up is OFF (staff logins are made by `create-user`).
 - GitHub: `abdelmoniem-saad/optical-pos`. Work happens on a branch, lands by PR.
 
@@ -53,7 +55,7 @@ the owner's phone), built so it can host more stores later.
 | 032 + 033 | Offline register groundwork, shipped dark; read-only phone client (PR #5) | Live (applied 2026-11-28, `create-user` deployed, merged as 1499640) |
 | 034 | Register ingest and Phase 4 claim | **Live** on 2026-12-28 via PR #10 and the verified migration. Draft PR #7 is superseded. |
 
-Production database version at release: **34**. Private image bucket, signup off, all three functions deployed. No store is register-only. No real shop was created or claimed. The seven-day wait ends 2027-01-04 at 00:14 UTC, rounded up. The remaining gates are in [PILOT.md](PILOT.md).
+Shared database version at release was **34**. Private image bucket, signup off, all three functions deployed. No real shop was created or claimed. Use the [pilot checklist](PILOT.md) against the dedicated project before activating Star.
 
 **Store owner.** Main Store (`d2fa0efc-5aab-445d-8888-ac68f8088928`) has two admin logins (`admin`, `d`), so 033's backfill left `owner_uid` empty. The owner chose `admin` (`c6abb73f-3f73-4aef-8bbe-b07bc88ab268`); the vendor set it with `set_store_owner` on 2026-11-28 (command in `RELEASE_033.md`, run as the `superadmin` platform account) and the owner confirmed `owner_uid` reads it. Re-check with `select id, name, owner_uid from public.stores;` before Phase 4 setup. Production `teststore` has no owner. Run drills only on the isolated project described below. Staff row `o` has no login (cannot sign in): recreate or switch off.
 
@@ -253,9 +255,8 @@ user and Chrome profile. Unanswered items keep the defaults in brackets.
   Staff see basic freshness. SQL 033 allows store members to read the same
   short summaries. The owner-only presentation is a UI choice.
 - The web app serves `/photo-drop` separately from login and checkout.
-  The future shop QR destination is `VITE_CLOUD_URL=https://lensy-web.onrender.com`.
-  The route and `register-photo-drop` are live on staging only. The test
-  register points exclusively at the test phone site.
+  The QR destination comes from the target's phone origin in `web/scripts/release-settings.mjs`.
+  The test register points exclusively at the test phone site.
 - [Register notes](web/src/lib/register/README.md) describe ticket binding,
   tests and deployment. [Shop guide](web/OFFLINE.md) covers phone photos and
   changing addresses. No new SQL is required for these features.

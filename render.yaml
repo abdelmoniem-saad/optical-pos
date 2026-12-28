@@ -1,30 +1,83 @@
-# Render Blueprint — LensyPOS web app (React + Supabase), a STATIC site.
-#
-# The old Flet/Python service has been RETIRED from this repo (its code, Procfile
-# and requirements are gone). This file manages only the existing phone/web
-# service. The PC uses render-register.yaml. TEST uses render-staging.yaml.
-#
-# Setup: Render Dashboard → New → Blueprint → select this repo (deploys
-# "lensy-web"), then set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in the
-# service's environment. If the legacy "lensy-pos" Python service still shows in
-# the dashboard, suspend/delete it there - it can no longer build from main.
-
+# Multi-shop production only. Keep Star in its own Blueprint and project.
+# For each approved release deploy the phone and register from the same main commit.
 services:
   - type: web
-    name: lensy-web
     runtime: static
+    name: lensy-web
+    branch: main
+    autoDeployTrigger: "off"
     rootDir: web
-    buildCommand: npm install && npm run build
+    buildCommand: npm ci && npm run build:phone:production
     staticPublishPath: dist
     envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: POS_DEPLOYMENT
+        value: shared
       - key: VITE_SUPABASE_URL
-        sync: false # set in dashboard
+        sync: false
       - key: VITE_SUPABASE_ANON_KEY
-        sync: false # set in dashboard
-      - key: VITE_AUTH_EMAIL_DOMAIN
-        value: lensypos.local
+        sync: false
+    headers:
+      - path: /*
+        name: X-Robots-Tag
+        value: noindex, nofollow
+      - path: /*
+        name: Referrer-Policy
+        value: no-referrer
+      - path: /sw.js
+        name: Cache-Control
+        value: no-cache
+      - path: /index.html
+        name: Cache-Control
+        value: no-cache
+      - path: /manifest.webmanifest
+        name: Cache-Control
+        value: no-cache
     routes:
-      # SPA fallback so client-side routes (/pos, /history, …) resolve to index.html
+      - type: rewrite
+        source: /*
+        destination: /index.html
+  - type: web
+    runtime: static
+    name: lensy-register
+    branch: main
+    autoDeployTrigger: "off"
+    rootDir: web
+    buildCommand: npm ci && npm run build:register:production
+    staticPublishPath: dist-register
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: POS_DEPLOYMENT
+        value: shared
+      - key: VITE_SUPABASE_URL
+        fromService:
+          type: web
+          name: lensy-web
+          envVarKey: VITE_SUPABASE_URL
+      - key: VITE_SUPABASE_ANON_KEY
+        fromService:
+          type: web
+          name: lensy-web
+          envVarKey: VITE_SUPABASE_ANON_KEY
+    headers:
+      - path: /*
+        name: X-Robots-Tag
+        value: noindex, nofollow
+      - path: /*
+        name: Referrer-Policy
+        value: no-referrer
+      - path: /sw.js
+        name: Cache-Control
+        value: no-cache
+      - path: /index.html
+        name: Cache-Control
+        value: no-cache
+      - path: /manifest.webmanifest
+        name: Cache-Control
+        value: no-cache
+    routes:
       - type: rewrite
         source: /*
         destination: /index.html

@@ -695,6 +695,18 @@ export const ar: Record<string, string> = {
   'Store name and admin login (6+ chars) are required':
     'اسم المتجر وبيانات دخول المدير (6 أحرف على الأقل) مطلوبة',
   'No license': 'لا يوجد ترخيص',
+  'No expiry': 'بدون تاريخ انتهاء',
+  'Change expiry': 'تعديل تاريخ الانتهاء',
+  'Last trading day': 'آخر يوم للبيع',
+  'Not started': 'لم يبدأ بعد',
+  'Expired': 'منتهي',
+  'Could not load the shop time zone.': 'تعذّر تحميل المنطقة الزمنية للمحل.',
+  'Could not save the licence. Check the dates and try again.': 'تعذّر حفظ الترخيص. راجع التواريخ وحاول مرة أخرى.',
+  'The register receives changes when it syncs.': 'يستقبل الكاشير التغييرات عند المزامنة.',
+  'Pro · no expiry': 'احترافي · بدون تاريخ انتهاء',
+  'Standard · 365 days': 'قياسي · ٣٦٥ يومًا',
+  'Pro · 365 days': 'احترافي · ٣٦٥ يومًا',
+  'Trial · 14 days': 'تجريبي · ١٤ يومًا',
 
   // Storage maintenance: orphaned images
   'Orphaned images': 'صور غير مرتبطة',

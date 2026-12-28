@@ -8,6 +8,16 @@ const now = Date.parse('2026-01-01T12:00Z')
 const clock = contact(initialClock, now, now)
 const license: License = { state: 'active', expires_at: new Date(now + 40 * day).toISOString() }
 
+it('a perpetual shop can still trade after years offline, while a dated shop expires', () => {
+  const yearsLater = now + 20 * 365 * day
+  const star: License = { state: 'active', plan: 'pro', expires_at: null }
+  expect(evaluateLicense(star, clock, yearsLater)).toMatchObject({
+    state: 'active', syncWarning: 'red', renewalWarning: false,
+  })
+  expect(evaluateLicense(license, clock, yearsLater).state).toBe('expired')
+  expect(evaluateLicense({ ...star, is_revoked: true }, clock, yearsLater).state).toBe('expired')
+})
+
 it('recovers after a fast year and warns on rollback without redating a sale', () => {
   const fast = now + 365 * day
   const high = { ...clock, high: fast }

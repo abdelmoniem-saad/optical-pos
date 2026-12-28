@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { appInitial, appName } from '../../lib/appName'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../lib/auth'
 import { useI18n } from '../../i18n/LanguageContext'
@@ -50,9 +51,9 @@ export function LoginPage() {
       >
         <div className="mb-6 text-center">
           <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-xl bg-brand text-2xl font-bold text-white">
-            L
+            {appInitial}
           </div>
-          <h1 dir="ltr" className="text-xl font-semibold text-brand-dark">LensyPOS{staging && ' · Phone TEST'}</h1>
+          <h1 dir="ltr" className="text-xl font-semibold text-brand-dark">{appName}{staging && ' · Phone TEST'}</h1>
           <p className="mt-1 text-sm text-muted">{t(staging
             ? 'New test shop? Use the username and online password created for that shop.'
             : 'Sign in to continue')}</p>

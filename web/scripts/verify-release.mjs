@@ -3,14 +3,17 @@
 import { loadEnv } from 'vite'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
-import { brand, browserKey, phone, project, registerAddress, verifyBundle } from './release-settings.mjs'
+import { browserKey, deployment, verifyBundle } from './release-settings.mjs'
 import { sameFile, sameWorker } from './compare-release.mjs'
 import assert from 'node:assert/strict'
 
 const [step] = process.argv.slice(2)
 assert(['before', 'hold', 'released'].includes(step), 'Choose before, hold or released')
 const released = step === 'released'
-const apiKey = browserKey(loadEnv('production', process.cwd()).VITE_SUPABASE_ANON_KEY)
+const target = deployment(process.env)
+const { phone, project, brand, register } = target
+const apiKey = step === 'hold' ? null : browserKey(
+  target.id === 'star' ? process.env.VITE_SUPABASE_ANON_KEY : loadEnv('production', process.cwd()).VITE_SUPABASE_ANON_KEY, target)
 const options = () => ({ redirect: 'error', signal: AbortSignal.timeout(25000) })
 async function get(url, api = false) {
   const r = await fetch(url, { ...options(), headers: api ? { apikey: apiKey } : {} })
@@ -50,13 +53,14 @@ async function checkApp(site, origin) {
     assert((await get(site + path)).toString() === html, 'Check rewrite for ' + path)
   }
   const js = [...assets].filter(([name]) => name.endsWith('.js')).map(([, b]) => b.toString()).join('\n')
-  verifyBundle({ js, manifest: JSON.parse(assets.get('manifest.webmanifest')), key: apiKey, origin })
+  verifyBundle({ js, manifest: JSON.parse(assets.get('manifest.webmanifest')), key: apiKey, origin, target })
   if (released && !origin) assert(js.includes('users!user_id'), 'Missing History cashier join')
   console.log(site, entry, assets.size, 'assets checked. Worker SHA-256', createHash('sha256').update(sw).digest('hex'))
 }
 
 if (step === 'hold') {
-  const site = registerAddress(process.env)
+  assert.equal(target.id, 'star')
+  const site = register
   const page = await get(site + '/')
   assert(page.toString().replaceAll('\r\n', '\n') === readFileSync('register-hold/index.html', 'utf8').replaceAll('\r\n', '\n') && page.toString().includes(brand),
     'Unexpected content on the reserved address')
@@ -76,7 +80,6 @@ if (step === 'hold') {
   }
   await checkApp(phone)
   if (released) {
-    const origin = registerAddress(process.env)
-    await checkApp(origin, origin)
+    await checkApp(register, register)
   }
 }
